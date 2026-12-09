@@ -490,6 +490,9 @@
       background: var(--glass-solid); border: 1px solid var(--glass-border); box-shadow: var(--shadow);
       color: var(--ink); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.24s ease;
     }
+    @media (min-width: 980px) {
+      body.has-drawer .toast { left: calc(50% - 260px); }
+    }
     .toast .gi { color: #10b981; }
     .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1339,7 +1342,9 @@
       const oceanMat = new THREE.ShaderMaterial({
         uniforms, fog: true,
         vertexShader: `
-          uniform float uTime; varying vec3 vWorld; #include <fog_pars_vertex>
+          uniform float uTime;
+          varying vec3 vWorld;
+          #include <fog_pars_vertex>
           void main() {
             vec3 p = position;
             p.y += sin(dot(p.xz, vec2(0.21, 0.13)) + uTime * 1.1) * 0.045 + sin(dot(p.xz, vec2(-0.12, 0.27)) + uTime * 1.45) * 0.035;
@@ -1350,7 +1355,8 @@
         fragmentShader: `
           uniform float uTime; uniform vec3 uDeep, uShallow, uSky, uSunColor, uSunDir, uFoam;
           uniform float uSunStrength; uniform sampler2D uHeight; uniform vec4 uHeightRect;
-          varying vec3 vWorld; #include <fog_pars_fragment>
+          varying vec3 vWorld;
+          #include <fog_pars_fragment>
           float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float noise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
           float ripples(vec2 q, float t) { return noise(q + vec2(t*0.35, t*0.22)) + 0.5 * noise(q*2.3 - vec2(t*0.5, -t*0.3)); }
@@ -2190,9 +2196,12 @@
         }).join("");
       }
       if (tab === "join") {
+        let localB = [];
+        try { localB = JSON.parse(localStorage.getItem(STORAGE_KEYS.BALLOONS) || "[]"); } catch (e) {}
+        const totalBalloons = localB.length + (APP_STATE.data.balloons || []).length;
         return `
           <div class="editorial-card" style="--card-accent:#06b6d4">
-            <div class="editorial-card-title"><span>Launch Your UM Squad Balloon</span><span class="tag-pill">${(APP_STATE.data.balloons || []).length} Aloft</span></div>
+            <div class="editorial-card-title"><span>Launch Your UM Squad Balloon</span><span class="tag-pill">${totalBalloons} Aloft</span></div>
             <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">Register your callsign &amp; primary CTF island to fly your balloon over the 3D ocean.</p>
             <form onsubmit="submitSquadBalloon(event)" style="display:flex;flex-direction:column;gap:9px;">
               <div><label class="field-label" style="font-size:12px;font-weight:700;">Callsign</label><input id="sq-callsign" class="field-input" maxlength="20" required placeholder="e.g. FSKTM-Vanguard" /></div>
@@ -2226,6 +2235,7 @@
       refresh3DBalloons();
       triggerIslandShockwave(domain_id);
       playSfx("capture");
+      renderWorkbenchBody();
       showToast("Balloon '" + callsign + "' launched over " + ISLAND_BY_ID[domain_id].name + "!", "rocket_launch");
     }
 
