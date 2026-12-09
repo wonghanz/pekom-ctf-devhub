@@ -1,0 +1,9 @@
+00000000004011d6 <summit_win>:
+  4011d6: 55                    push   rbp
+  4011d7: 48 89 e5              mov    rbp, rsp
+  ; NOTE: requires 16-byte stack alignment (use ret @ 0x40101a before win)
+0000000000401210 <vuln>:
+  401214: 48 83 ec 20           sub    rsp, 0x20   ; char buf[32]
+  401222: e8 b9 fe ff ff        call   gets@plt
+  401228: c9                    leave
+  401229: c3                    ret

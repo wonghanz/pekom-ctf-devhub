@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PEKOM CTF Archipelago &amp; DevHub — UM Cybersecurity Summit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --ink: #071b2e;
+      --ink-2: #1e3a56;
+      --muted: #4b6782;
+      --soft: #6e8aa6;
+      --cyan: #0891b2;
+      --cyan-2: #06b6d4;
+      --blue: #2563eb;
+      --violet: #7c3aed;
+      --rose: #e11d48;
+      --amber: #d97706;
+      --emerald: #059669;
+      --orange: #ea580c;
+
+      --glass: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(238, 250, 255, 0.88));
+      --glass-solid: linear-gradient(160deg, rgba(255, 255, 255, 0.985), rgba(242, 251, 255, 0.975));
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --line: rgba(8, 145, 178, 0.16);
+      --line-strong: rgba(8, 145, 178, 0.42);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --code-bg: #0b1628;
+      --code-ink: #dbeafe;
+      --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 16px 38px rgba(7, 27, 46, 0.16), 0 0 0 1px rgba(8, 145, 178, 0.12);
+      --glow: 0 0 0 3px rgba(6, 182, 212, 0.2), 0 10px 28px rgba(8, 145, 178, 0.24);
+      --radius: 18px;
+    }
+
+    body[data-theme="night"] {
+      --ink: #ecf5ff;
+      --ink-2: #c6ddf5;
+      --muted: #8fb1d4;
+      --soft: #6b8eb3;
+      --glass: linear-gradient(145deg, rgba(10, 22, 42, 0.9), rgba(14, 30, 56, 0.86));
+      --glass-solid: linear-gradient(160deg, rgba(10, 22, 42, 0.97), rgba(14, 29, 54, 0.96));
+      --glass-border: rgba(56, 189, 248, 0.24);
+      --line: rgba(56, 189, 248, 0.18);
+      --line-strong: rgba(56, 189, 248, 0.48);
+      --card-bg: rgba(15, 31, 58, 0.82);
+      --shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16), 0 18px 42px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, button, input, select, textarea { font-family: var(--font-sans); }
+    code, pre, .mono { font-family: var(--font-mono); }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      color: var(--ink); background: #091d33;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    button { font: inherit; color: inherit; }
+
+    .gi {
+      font-family: "Material Symbols Rounded";
+      font-weight: 500; font-style: normal; font-size: 18px; line-height: 1;
+      letter-spacing: normal; text-transform: none; display: inline-block;
+      white-space: nowrap; direction: ltr;
+      -webkit-font-feature-settings: "liga"; font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+      flex-shrink: 0;
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    /* ---------- 3D stage ---------- */
+    #canvas-container { position: fixed; inset: 0; z-index: 1; touch-action: none; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
+    .vignette {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        radial-gradient(ellipse 130% 95% at 50% 45%, transparent 62%, rgba(6, 24, 48, 0.24) 100%),
+        linear-gradient(180deg, rgba(6, 24, 48, 0.14) 0%, transparent 16%, transparent 84%, rgba(6, 24, 48, 0.22) 100%);
+    }
+    #labels-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+
+    /* ---------- Loader ---------- */
+    .loader {
+      position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 38%, #0d2744 0%, #07162b 60%, #040c18 100%);
+      color: #f0f9ff;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-inner { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; }
+    .loader-logo {
+      width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; color: #fff;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      box-shadow: 0 0 0 6px rgba(6, 182, 212, 0.2), 0 18px 40px rgba(6, 182, 212, 0.35);
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+    .loader-logo .gi { font-size: 40px; }
+    .loader-title { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; }
+    .loader-sub { font-size: 13px; color: #93c5fd; font-family: var(--font-mono); min-height: 18px; }
+    .loader-bar { width: 220px; height: 4px; border-radius: 4px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+    .loader-bar span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg, #06b6d4, #38bdf8); animation: loadSweep 1.1s ease-in-out infinite; }
+    @keyframes loadSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    /* ---------- Island markers ---------- */
+    .island-pill-stack {
+      position: absolute; left: 0; top: 0;
+      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      pointer-events: none; will-change: transform, opacity; transition: opacity 0.25s ease;
+    }
+    .header-pill {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px 4px 4px; border-radius: 999px;
+      background: var(--glass-solid); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.6, 1), box-shadow 0.2s ease;
+    }
+    .header-pill:hover,
+    .island-pill-stack.is-hovered .header-pill,
+    .island-pill-stack.is-focused .header-pill {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: var(--shadow), 0 0 0 3px color-mix(in srgb, var(--pill-bg) 35%, transparent), 0 12px 28px color-mix(in srgb, var(--pill-bg) 35%, transparent);
+    }
+    .marker-icon {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--pill-bg) 55%, #fff), var(--pill-bg) 72%);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 14px color-mix(in srgb, var(--pill-bg) 55%, transparent);
+    }
+    .marker-icon .gi { font-size: 16px; }
+    .marker-progress {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: color-mix(in srgb, var(--pill-bg) 15%, transparent);
+      color: var(--pill-bg);
+      border: 1px solid color-mix(in srgb, var(--pill-bg) 30%, transparent);
+    }
+    .marker-progress.is-mastered {
+      background: #10b981; color: #fff; border-color: #10b981;
+    }
+    .marker-stem { width: 2px; height: 20px; background: linear-gradient(180deg, var(--pill-bg), transparent); position: relative; }
+    .marker-stem::after {
+      content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; border-radius: 50%;
+      transform: translateX(-50%); background: var(--pill-bg); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+    }
+
+    .balloon-tag {
+      position: absolute; left: 0; top: 0;
+      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
+      pointer-events: auto; cursor: pointer; padding: 1px 6px; border-radius: 999px;
+      background: rgba(7, 27, 46, 0.55); color: rgba(255, 255, 255, 0.94);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600; white-space: nowrap;
+      opacity: 0; transition: opacity 0.35s ease, transform 0.2s ease;
+    }
+    .balloon-tag.is-on { opacity: 0.78; }
+    .balloon-tag:hover, .balloon-tag.is-mine { opacity: 1; background: #06b6d4; color: #041322; font-weight: 700; }
+
+    /* ---------- Top HUD ---------- */
+    .top-hud {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 25;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .top-hud > * { pointer-events: auto; }
+    .brand-card { display: inline-flex; align-items: center; gap: 12px; padding: 8px 15px 8px 8px; border-radius: var(--radius); cursor: pointer; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; flex-shrink: 0;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .brand-badge .gi { font-size: 24px; }
+    .brand-title { font-size: 15.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+    .brand-meta { margin-top: 3px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; animation: pulseDot 2s infinite; flex-shrink: 0; }
+    .live-dot.is-off { background: #f59e0b; animation: none; }
+    @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+    .beginner-quest-pill {
+      display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, #059669, #0891b2); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35); cursor: pointer;
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+      transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.6, 1), filter 0.16s ease;
+    }
+    .beginner-quest-pill:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .beginner-quest-pill .quest-tag {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hud-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .stat-tile {
+      min-width: 102px; padding: 7px 12px; border-radius: 15px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 9px;
+      transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.6, 1), box-shadow 0.18s ease;
+    }
+    .stat-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow), var(--glow); }
+    .stat-tile .gi {
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+      color: var(--tile-color); background: color-mix(in srgb, var(--tile-color) 14%, transparent);
+    }
+    .stat-tile-value { font-size: 19px; font-weight: 700; line-height: 1.05; color: var(--ink); font-family: var(--font-mono); }
+    .stat-tile-label { margin-top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    /* ---------- Bottom HUD ---------- */
+    .bottom-left-bar { position: fixed; left: 14px; bottom: 46px; z-index: 25; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .minimap { width: 186px; padding: 8px; border-radius: var(--radius); }
+    .minimap-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 6px; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+    .minimap-head span:last-child { font-family: var(--font-mono); font-size: 10px; color: var(--soft); }
+    #minimap-svg { display: block; width: 100%; height: auto; border-radius: 10px; cursor: crosshair; }
+
+    .ctrl-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .atmo-switch { display: inline-flex; padding: 3px; border-radius: 12px; gap: 2px; }
+    .atmo-btn {
+      border: none; background: transparent; color: var(--muted); padding: 5px 9px; border-radius: 9px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .atmo-btn .gi { font-size: 15px; }
+    .atmo-btn:hover { color: var(--ink); }
+    .atmo-btn.is-active { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); }
+    .sfx-btn {
+      border: none; padding: 7px 10px; border-radius: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+    }
+    .sfx-btn .gi { font-size: 16px; color: var(--cyan-2); }
+
+    .bottom-right-dock {
+      position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 46px; z-index: 25;
+      display: flex; align-items: center; justify-content: center; gap: 2px; padding: 5px; border-radius: 20px;
+      flex-wrap: wrap; max-width: calc(100vw - 28px);
+    }
+    .dock-btn {
+      border: none; background: transparent; color: var(--ink-2); padding: 8px 11px; border-radius: 14px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; transition: background 0.16s ease, color 0.16s ease;
+    }
+    .dock-btn .gi { font-size: 18px; }
+    .dock-btn:hover { background: rgba(6, 182, 212, 0.12); color: var(--ink); }
+    .dock-btn.is-active { background: linear-gradient(140deg, rgba(6, 182, 212, 0.22), rgba(37, 99, 235, 0.18)); color: var(--blue); box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.24); }
+    body[data-theme="night"] .dock-btn.is-active { color: #38bdf8; }
+    .dock-divider { width: 1px; height: 20px; background: var(--line); margin: 0 3px; flex-shrink: 0; }
+    .dock-join-btn {
+      border: none; margin-left: 3px; color: #fff; padding: 8px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #06b6d4, #2563eb 65%, #7c3aed);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.6, 1), filter 0.16s ease;
+    }
+    .dock-join-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .ticker {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 34px; z-index: 24;
+      display: flex; align-items: center; overflow: hidden;
+      background: var(--glass-solid); border-top: 1px solid var(--line);
+    }
+    .ticker-badge {
+      flex-shrink: 0; height: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 0 13px;
+      font-size: 11.5px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #0891b2, #2563eb);
+      font-family: var(--font-mono);
+    }
+    .ticker-viewport {
+      flex: 1; overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+    }
+    .ticker-track { display: inline-flex; white-space: nowrap; animation: tickerScroll 85s linear infinite; will-change: transform; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-item { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; font-size: 12px; color: var(--ink-2); cursor: pointer; border-right: 1px solid var(--line); }
+    .ticker-item:hover { color: var(--cyan-2); }
+    .ticker-tier { font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: rgba(6, 182, 212, 0.14); color: var(--cyan); }
+
+    /* ---------- Guided tour ---------- */
+    .tour-banner {
+      position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%); z-index: 30;
+      width: min(560px, calc(100vw - 28px)); padding: 16px 18px; border-radius: 20px;
+      background: var(--glass-solid); border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .tour-banner.is-open { display: flex; animation: riseIn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    @keyframes riseIn { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.97); } to { opacity: 1; transform: translateX(-50%); } }
+    .tour-kicker { font-family: var(--font-mono); font-size: 11.5px; color: var(--cyan-2); font-weight: 700; }
+    .tour-title { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .tour-text { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+    .tour-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tour-progress { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .tour-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #06b6d4, #2563eb); }
+    .tour-progress span.is-running { animation: tourFill 4.8s linear forwards; }
+    @keyframes tourFill { from { width: 0; } to { width: 100%; } }
+    .tour-dots { display: flex; align-items: center; gap: 6px; }
+    .tour-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); cursor: pointer; transition: all 0.2s ease; }
+    .tour-dot.is-active { width: 22px; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #2563eb); }
+
+    /* ---------- Liquid morph blob ---------- */
+    .liquid-blob {
+      position: fixed; z-index: 70; pointer-events: none;
+      background:
+        radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--blob-accent) 22%, rgba(220, 248, 255, 0.85)));
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--blob-accent) 30%, transparent), 0 22px 54px color-mix(in srgb, var(--blob-accent) 30%, rgba(6, 30, 60, 0.24));
+      will-change: left, top, width, height, border-radius, opacity;
+      contain: strict;
+    }
+
+    /* ---------- Workbench Drawer ---------- */
+    .cream-drawer {
+      position: fixed; top: 14px; right: 14px; bottom: 102px; width: min(560px, calc(100vw - 28px)); z-index: 40;
+      border-radius: 24px;
+      background: var(--glass-solid); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow), 0 24px 64px rgba(6, 24, 48, 0.28);
+      display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+      user-select: text;
+    }
+    .cream-drawer.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s ease; }
+    .drawer-head {
+      padding: 16px 18px 14px; border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--drawer-accent, #06b6d4) 16%, transparent), transparent 72%);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .drawer-head-icon {
+      width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: #fff;
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--drawer-accent, #06b6d4) 55%, #fff), var(--drawer-accent, #06b6d4) 75%);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--drawer-accent, #06b6d4) 40%, transparent);
+    }
+    .drawer-head-icon .gi { font-size: 24px; }
+    .drawer-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--drawer-accent, #06b6d4); text-transform: uppercase; letter-spacing: 0.05em; }
+    .drawer-title { font-size: 21px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+    .drawer-sub { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-top: 4px; }
+
+    .drawer-tabs {
+      display: flex; gap: 4px; padding: 8px 14px; border-bottom: 1px solid var(--line);
+      background: rgba(6, 182, 212, 0.04); overflow-x: auto;
+    }
+    .dtab {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .dtab .gi { font-size: 16px; }
+    .dtab:hover { color: var(--ink); background: rgba(6, 182, 212, 0.08); }
+    .dtab.is-active {
+      background: var(--drawer-accent, #06b6d4); color: #fff;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--drawer-accent, #06b6d4) 35%, transparent);
+    }
+
+    .drawer-body {
+      padding: 14px 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      scrollbar-width: thin; scrollbar-color: rgba(6, 182, 212, 0.3) transparent;
+    }
+    .drawer-body > * { flex-shrink: 0; }
+
+    .circle-close {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card-bg);
+      color: var(--ink-2); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.2s ease;
+    }
+    .circle-close:hover { transform: rotate(90deg); border-color: var(--line-strong); }
+
+    /* ---------- Cards & Interactive X-Ray UI ---------- */
+    .editorial-card {
+      position: relative; padding: 14px 15px 14px 17px; border-radius: 15px;
+      background: var(--card-bg); border: 1px solid var(--line);
+      box-shadow: 0 2px 12px rgba(6, 30, 60, 0.06);
+      display: flex; flex-direction: column; gap: 9px; overflow: hidden;
+    }
+    .editorial-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--card-accent, var(--cyan-2)); }
+    .editorial-card-title { font-size: 15px; font-weight: 700; line-height: 1.35; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .tag-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tag-pill {
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(8, 145, 178, 0.1); color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tag-pill.tier-recruit { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .tag-pill.tier-operator { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .tag-pill.tier-apex { background: rgba(225, 29, 72, 0.14); color: #e11d48; }
+    .tag-pill.is-solved { background: #10b981; color: #fff; }
+
+    .code-panel {
+      background: var(--code-bg); color: var(--code-ink); border-radius: 11px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55; overflow-x: auto;
+      border: 1px solid rgba(56, 189, 248, 0.22); white-space: pre-wrap; word-break: break-word;
+    }
+    .xray-input, .xray-textarea, .field-input, .field-select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line-strong);
+      background: var(--card-bg); color: var(--ink); font-size: 12.5px; outline: none;
+    }
+    .xray-input, .xray-textarea { font-family: var(--font-mono); background: #091322; color: #e2e8f0; border-color: rgba(56, 189, 248, 0.35); }
+    .xray-input:focus, .xray-textarea:focus, .field-input:focus, .field-select:focus {
+      border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
+    }
+
+    .step-guide {
+      padding: 10px 12px; border-radius: 11px;
+      background: rgba(6, 182, 212, 0.08); border: 1px dashed rgba(6, 182, 212, 0.35);
+      font-size: 12.5px; line-height: 1.55; color: var(--ink-2);
+    }
+    .step-guide strong { color: var(--ink); }
+
+    .flag-banner {
+      padding: 10px 12px; border-radius: 11px; background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45); color: #047857;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    body[data-theme="night"] .flag-banner { color: #6ee7b7; }
+
+    .byte-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+    .byte-cell {
+      padding: 5px 2px; border-radius: 7px; text-align: center; font-family: var(--font-mono); font-size: 11px;
+      background: #0f1e36; color: #93c5fd; border: 1px solid rgba(56, 189, 248, 0.25); cursor: pointer;
+    }
+    .byte-cell.is-flipped { background: #eab308; color: #091322; font-weight: 700; border-color: #fde047; }
+    .byte-cell.is-pk { background: #10b981; color: #041b15; font-weight: 700; border-color: #34d399; }
+
+    .stack-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 10px;
+      border-radius: 8px; font-family: var(--font-mono); font-size: 11.5px; margin-bottom: 4px;
+      background: #0b1628; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .stack-row.is-hit { background: rgba(249, 115, 22, 0.22); border-color: #fb923c; color: #ffedd5; }
+    .stack-row.is-win { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #d1fae5; }
+
+    .btn {
+      border: 1px solid var(--line-strong); background: var(--card-bg); color: var(--ink);
+      padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .btn .gi { font-size: 17px; }
+    .btn:hover { border-color: var(--cyan-2); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #0d9488); border-color: transparent; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    /* ---------- Modals (Intelligence Explosion / Summit / Cmd-K) ---------- */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: rgba(6, 20, 38, 0.58); backdrop-filter: blur(6px);
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+      user-select: text;
+    }
+    .modal-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.24s ease; }
+    .report-paper {
+      width: min(840px, 100%); max-height: calc(100vh - 36px); border-radius: 26px;
+      background: var(--glass-solid); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), 0 32px 84px rgba(2, 10, 24, 0.45);
+      display: flex; flex-direction: column; overflow: hidden; opacity: 0; transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.is-open .report-paper.is-shown { opacity: 1; }
+    .report-scroll { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .report-headline { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+
+    .summit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .countdown-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .cd-box {
+      padding: 10px 6px; border-radius: 12px; text-align: center;
+      background: #0b1628; color: #f0f9ff; border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+    .cd-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: #38bdf8; }
+    .cd-lbl { font-size: 10.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .toast {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-12px); z-index: 90;
+      padding: 10px 16px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass-solid); border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      color: var(--ink); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.24s ease;
+    }
+    .toast .gi { color: #10b981; }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .webgl-fallback { position: fixed; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 20px; background: #07162b; color: #f0f9ff; }
+    .webgl-fallback.is-visible { display: flex; }
+
+    .name-short { display: none; }
+    @media (max-width: 1060px) {
+      .name-full { display: none; }
+      .name-short { display: inline; }
+      .stat-tile { min-width: 0; padding: 6px 10px; }
+    }
+    @media (max-width: 900px) {
+      .dock-btn .dock-label { display: none; }
+      .minimap { width: 146px; }
+      .bottom-left-bar { bottom: 100px; }
+    }
+    @media (max-width: 760px) {
+      .top-hud { top: 8px; left: 8px; right: 8px; gap: 6px; }
+      .hud-stats { display: none; }
+      .bottom-right-dock { left: 8px; right: 8px; width: auto; bottom: 40px; }
+      .bottom-left-bar { left: 8px; bottom: 104px; }
+      .minimap { display: none; }
+      .cream-drawer { top: 8px; left: 8px; right: 8px; bottom: 102px; width: auto; }
+      .report-headline { font-size: 21px; }
+    }
+  </style>
+</head>
+<body data-theme="day">
+  <div id="loader" class="loader" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-logo"><span class="gi">radar</span></div>
+      <div class="loader-title">PEKOM CTF Archipelago</div>
+      <div id="loader-status" class="loader-sub">Booting 6-domain training ocean…</div>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div id="canvas-container" aria-label="3D PEKOM CTF Archipelago. Drag to pan, scroll to zoom, click any island."></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="labels-layer"></div>
+
+  <div id="webgl-fallback" class="webgl-fallback">
+    <div class="editorial-card" style="max-width:440px;text-align:center;padding:24px;align-items:center;">
+      <span class="gi" style="font-size:36px;color:#06b6d4;">view_in_ar</span>
+      <h2>WebGL disabled in browser</h2>
+      <p style="font-size:13.5px;color:#93c5fd;line-height:1.5;">You can still open the Summit Command Center and all 6 X-Ray Labs.</p>
+      <button class="btn btn-primary" onclick="focusIsland('summit_hq')"><span class="gi">hub</span>Open Summit Hub</button>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="top-hud">
+    <header class="brand-card glass" onclick="goOverview()" title="Reset camera to archipelago overview">
+      <div class="brand-badge"><span class="gi">security</span></div>
+      <div>
+        <div class="brand-title">PEKOM CTF Archipelago</div>
+        <div class="brand-meta">
+          <span id="brand-live-dot" class="live-dot"></span>
+          <span id="brand-live-text">UM Cybersecurity Summit Prep</span>
+        </div>
+      </div>
+    </header>
+
+    <button class="beginner-quest-pill" onclick="launchBeginnerFirstFlag()" title="Year 1 Quick Start: Capture your first CTF flag in 60 seconds">
+      <span class="gi">bolt</span>
+      <span>Start Here: 60s First Flag</span>
+      <span class="quest-tag" id="quest-badge">web-01</span>
+    </button>
+
+    <div class="hud-stats">
+      <button class="stat-tile glass" style="--tile-color:#0891b2" onclick="focusIsland('summit_hq')">
+        <span class="gi">trophy</span>
+        <span><div id="stat-xp" class="stat-tile-value">0</div><div class="stat-tile-label">Your XP</div></span>
+      </button>
+      <button class="stat-tile glass" style="--tile-color:#10b981" onclick="focusIsland('summit_hq')">
+        <span class="gi">flag</span>
+        <span><div id="stat-solved" class="stat-tile-value">0/18</div><div class="stat-tile-label">Flags Solved</div></span>
+      </button>
+      <button class="stat-tile glass" style="--tile-color:#eab308" onclick="openManifestoModal(this)">
+        <span class="gi">auto_awesome</span>
+        <span><div id="stat-tools" class="stat-tile-value">30</div><div class="stat-tile-label">Pro Tools</div></span>
+      </button>
+      <button class="stat-tile glass" style="--tile-color:#7c3aed" onclick="openCmdPalette()">
+        <span class="gi">search</span>
+        <span><div class="stat-tile-value" style="font-size:14px;">Ctrl+K</div><div class="stat-tile-label">Quick Search</div></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom-Left: Minimap & Atmosphere/Audio Controls -->
+  <div class="bottom-left-bar">
+    <div class="minimap glass">
+      <div class="minimap-head"><span>Tactical Sea Chart</span><span id="minimap-coords">0.0, 0.0</span></div>
+      <svg id="minimap-svg" viewBox="0 0 172 116" aria-label="Minimap: click island or ocean to jump"></svg>
+    </div>
+    <div class="ctrl-strip">
+      <div class="atmo-switch glass" role="group" aria-label="Atmosphere lighting">
+        <button class="atmo-btn is-active" data-atmo="auto" onclick="setAtmosphere('auto')"><span class="gi">schedule</span>Auto</button>
+        <button class="atmo-btn" data-atmo="day" onclick="setAtmosphere('day')"><span class="gi">light_mode</span>Day</button>
+        <button class="atmo-btn" data-atmo="dusk" onclick="setAtmosphere('dusk')"><span class="gi">wb_twilight</span>Dusk</button>
+        <button class="atmo-btn" data-atmo="night" onclick="setAtmosphere('night')"><span class="gi">dark_mode</span>Night</button>
+      </div>
+      <button id="sfx-toggle-btn" class="sfx-btn glass" onclick="toggleAudioSfx()" title="Toggle Web Audio synth feedback">
+        <span id="sfx-icon" class="gi">volume_off</span><span id="sfx-label">SFX Off</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Dock -->
+  <nav class="bottom-right-dock glass" aria-label="Archipelago controls">
+    <button id="dock-overview" class="dock-btn is-active" onclick="goOverview()"><span class="gi">travel_explore</span><span class="dock-label">Overview</span></button>
+    <button id="dock-summit" class="dock-btn" onclick="focusIsland('summit_hq')"><span class="gi">hub</span><span class="dock-label">Summit Radar</span></button>
+    <button id="dock-manifesto" class="dock-btn" onclick="openManifestoModal(this)"><span class="gi">neurology</span><span class="dock-label">AI Thesis</span></button>
+    <button id="dock-tour" class="dock-btn" onclick="startGuidedTour()"><span class="gi">tour</span><span class="dock-label">6-Island Tour</span></button>
+    <button id="dock-search" class="dock-btn" onclick="openCmdPalette()"><span class="gi">terminal</span><span class="dock-label">Search</span></button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="dock-join" class="dock-join-btn" onclick="focusIsland('summit_hq', 'join')"><span class="gi">rocket_launch</span>Launch Squad Balloon</button>
+  </nav>
+
+  <!-- Live CTF Ticker -->
+  <div class="ticker" aria-label="CTF readiness cases">
+    <div class="ticker-badge"><span class="gi">sensors</span>SUMMIT OPS</div>
+    <div class="ticker-viewport"><div id="ticker-track" class="ticker-track"></div></div>
+  </div>
+
+  <!-- Guided Tour Banner -->
+  <section id="tour-banner" class="tour-banner" aria-live="polite">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <div>
+        <div id="tour-kicker" class="tour-kicker"></div>
+        <h2 id="tour-title" class="tour-title"></h2>
+      </div>
+      <button class="circle-close" aria-label="Close tour" onclick="stopGuidedTour()"><span class="gi">close</span></button>
+    </div>
+    <p id="tour-text" class="tour-text"></p>
+    <div class="tour-progress"><span id="tour-progress-bar"></span></div>
+    <div class="tour-footer">
+      <div id="tour-dots" class="tour-dots"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn btn-sm" onclick="prevTourStep()"><span class="gi">arrow_back</span>Back</button>
+        <button id="tour-pause-btn" class="btn btn-sm" onclick="toggleTourPause()"><span class="gi">pause</span>Pause</button>
+        <button class="btn btn-sm btn-primary" onclick="nextTourStep()">Next<span class="gi">arrow_forward</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Island Workbench Drawer -->
+  <aside id="cream-drawer" class="cream-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div class="drawer-head-icon"><span id="drawer-icon" class="gi">hub</span></div>
+        <div>
+          <div id="drawer-kicker" class="drawer-kicker"></div>
+          <h2 id="drawer-title" class="drawer-title"></h2>
+          <p id="drawer-sub" class="drawer-sub"></p>
+        </div>
+      </div>
+      <button class="circle-close" aria-label="Close workbench" onclick="closeDrawer()"><span class="gi">close</span></button>
+    </div>
+    <div id="drawer-tabs" class="drawer-tabs"></div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal (Intelligence Explosion Manifesto / Command Palette) -->
+  <div id="report-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('report-modal')">
+    <div class="report-paper">
+      <div id="report-scroll" class="report-scroll"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Three.js r145 UMD -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
+  <script>if (typeof window.THREE === "undefined") document.write('<script src="https://unpkg.com/three@0.145.0/build/three.min.js"><\/script>');</script>
+  <script>if (typeof window.THREE === "undefined") document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+
+  <script>
+    /* ==========================================================================
+       1. CONFIGURATION & LIVE GOOGLE SHEET BINDING
+       ========================================================================== */
+    const CONFIG = {
+      GOOGLE_SHEET_ID: "1nyeGzarGdHRWovM9oIFlmAHolF4cVg1GUWrecjxwUVY",
+      GOOGLE_SHEET_WEBAPP_URL: "", // Optional Apps Script /exec URL for remote balloon + solve persistence
+      GITHUB_REPO_URL: "https://github.com/wonghanz/pekom-ctf-devhub",
+      AUTO_REFRESH_MS: 5 * 60 * 1000,
+      LOCATION: { name: "Kuala Lumpur (UM)", lat: 3.1209, lon: 101.6538, utcOffsetHours: 8 }
+    };
+
+    const ISLAND_ICONS = {
+      summit_hq: "radar",
+      web: "language",
+      crypto: "key",
+      rev: "memory",
+      pwn: "terminal",
+      dfir: "troubleshoot",
+      osint: "travel_explore"
+    };
+
+    const ISLANDS = [
+      {
+        id: "summit_hq", short: "Summit HQ", name: "PEKOM Summit Citadel",
+        kicker: "UM Cybersecurity Summit Hub",
+        subtitle: "6-Axis Skill Mastery Radar, Countdown, Live CTFtime Radar & Squad Balloons.",
+        tourCaption: "Central Command: track your 6-domain Skill Radar, view upcoming CTFtime qualifiers, and launch your squad balloon.",
+        pos: [0, 0, -0.4], labelY: 5.5, color: "#06b6d4",
+        terrain: { radius: 4.5, peak: 1.9, exp: 1.25, seed: 1.7, type: "hill" },
+        pads: [[0, 0, 1.25], [1.9, 0.9, 0.7], [-1.9, 0.8, 0.7]]
+      },
+      {
+        id: "web", short: "Web", name: "Web Proxy Spire",
+        kicker: "Domain 01 · Web Exploitation",
+        subtitle: "JWT header verification, Boolean-blind SQLi binary search & Jinja2 MRO sandboxing.",
+        tourCaption: "Web Proxy Spire: inspect live HTTP tokens, SQL ASTs, and server-side template isolation.",
+        pos: [14.5, 0, -7.2], labelY: 5.0, color: "#f43f5e",
+        terrain: { radius: 4.1, peak: 1.6, exp: 1.1, seed: 3.1, type: "hill" },
+        pads: [[0, 0, 1.3], [-1.5, 0.7, 0.65]]
+      },
+      {
+        id: "crypto", short: "Crypto", name: "Lattice Prism Citadel",
+        kicker: "Domain 02 · Cryptography",
+        subtitle: "Exact BigInt RSA roots, AES-CBC XOR bit-flipping & ECDSA nonce-reuse algebra.",
+        tourCaption: "Lattice Prism Citadel: master modular arithmetic, CBC block XORs, and elliptic-curve forensics.",
+        pos: [15.8, 0, 5.2], labelY: 5.0, color: "#eab308",
+        terrain: { radius: 4.2, peak: 1.7, exp: 0.9, seed: 7.3, type: "mesa" },
+        pads: [[0, 0, 1.3], [-1.7, -0.5, 0.7]]
+      },
+      {
+        id: "rev", short: "Rev", name: "Decompiler Foundry",
+        kicker: "Domain 03 · Reverse Engineering",
+        subtitle: "x86-64 bitwise register tracing, Z3 BitVec constraint solving & custom VM disassembly.",
+        tourCaption: "Decompiler Foundry: step through CPU registers and invert custom bytecode checks.",
+        pos: [0, 0, 12.2], labelY: 4.8, color: "#8b5cf6",
+        terrain: { radius: 4.2, peak: 1.5, exp: 1.0, seed: 5.4, type: "mesa" },
+        pads: [[0, 0, 1.3], [1.8, -0.4, 0.7]]
+      },
+      {
+        id: "pwn", short: "Pwn", name: "Stack & Heap Volcano",
+        kicker: "Domain 04 · Binary Exploitation",
+        subtitle: "x86-64 stack frame offsets, 16-byte movaps alignment, format strings & ret2libc.",
+        tourCaption: "Stack & Heap Volcano: visualize stack overflows byte-by-byte and fix 16-byte ABI alignment.",
+        pos: [-15.8, 0, 5.2], labelY: 5.6, color: "#f97316",
+        terrain: { radius: 4.5, peak: 3.0, exp: 1.6, seed: 5.1, type: "volcano" },
+        pads: [[2.2, 1.1, 0.6]]
+      },
+      {
+        id: "dfir", short: "DFIR", name: "Packet Abyss Observatory",
+        kicker: "Domain 05 · Digital Forensics",
+        subtitle: "Magic-byte polyglot carving, DNS subdomain reassembly & Volatility 3 RAM forensics.",
+        tourCaption: "Packet Abyss Observatory: inspect raw PNG+ZIP polyglot headers and Wireshark DNS logs.",
+        pos: [-14.5, 0, -7.2], labelY: 4.9, color: "#10b981",
+        terrain: { radius: 4.3, peak: 1.65, exp: 1.1, seed: 11.2, type: "hill" },
+        pads: [[0, 0, 1.3], [1.8, 0.5, 0.75]]
+      },
+      {
+        id: "osint", short: "OSINT", name: "Orbital Signal Atoll",
+        kicker: "Domain 06 · OSINT & Recon",
+        subtitle: "Git commit archaeology, EXIF/GEOINT chronolocation & Certificate Transparency logs.",
+        tourCaption: "Orbital Signal Atoll: audit Git history leaks, EXIF metadata, and watch UM squad balloons aloft.",
+        pos: [0, 0, -13.2], labelY: 4.6, color: "#3b82f6",
+        terrain: { radius: 3.9, peak: 1.1, exp: 0.85, seed: 9.6, type: "flat" },
+        pads: [[0, -0.2, 1.2], [-1.5, 0.6, 0.6]]
+      }
+    ];
+    const DOMAIN_IDS = ["web", "crypto", "rev", "pwn", "dfir", "osint"];
+    const ISLAND_BY_ID = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
+
+    /* ==========================================================================
+       2. OFFLINE SEED DATA (Synced & overridden live by Google Sheet gviz/tq)
+       ========================================================================== */
+    const SEED_DATA = {
+      updated_at: "2026-12-09T16:59:28Z",
+      overview: {
+        summit_date: "2027-03-14T09:00:00+08:00",
+        readiness_mode: "SUMMIT PREP ACTIVE",
+        total_cases: 18,
+        total_tools: 30
+      },
+      cases: [
+        { case_id:"web-01", domain_id:"web", tier:"Recruit", xp:100, title:"JWT alg:none & Claim Elevation", archetype:"Auth / Token Forgery", brief:"Audit an HS256 session cookie where the legacy backend trusts header['alg'] blindly.", sop_steps:"1. Decode header + payload from base64url | 2. Set alg='none' and role='summit_admin' | 3. Strip signature after trailing dot", hint_1:"Decode segment 0 and 1 using base64url; notice the trailing dot format header.payload.", hint_2:"Use the Web X-Ray Lab or arsenal/web/jwt_inspector.py to verify what happens when alg='none'.", flag_sha256:"cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt" },
+        { case_id:"web-02", domain_id:"web", tier:"Operator", xp:250, title:"Boolean-Blind SQLi Binary Search", archetype:"Database AST Injection", brief:"Extract a 24-char secret when the endpoint returns only HTTP 200 (True) vs 404 (False).", sop_steps:"1. Confirm AST truth diff ('1'='1 vs '1'='2) | 2. Probe LENGTH() | 3. Binary search ASCII > mid in 7 reqs/char", hint_1:"Sequential brute force takes ~95 reqs/char; binary search cuts that to 7.", hint_2:"Inspect arsenal/web/sqli_query_lab.py and implement the LENGTH check before bisecting.", flag_sha256:"e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71", arsenal_script:"arsenal/web/sqli_query_lab.py", reference_url:"https://portswigger.net/web-security/sql-injection/blind" },
+        { case_id:"web-03", domain_id:"web", tier:"Apex", xp:450, title:"Jinja2 SSTI MRO Sandbox Escape", archetype:"Server-Side Template Injection", brief:"Fingerprint template evaluation ({{7*'7'}} -> 7777777) and traverse Python's __mro__ chain.", sop_steps:"1. Confirm Jinja2 vs Twig | 2. Walk ''.__class__.__mro__[-1].__subclasses__() | 3. Audit exposed globals safely", hint_1:"Check whether {{7*'7'}} yields 49 or 7777777 to identify Python Jinja2.", hint_2:"Run arsenal/web/ssti_sandbox_audit.py to inspect loaded subclasses on `object`.", flag_sha256:"cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30", arsenal_script:"arsenal/web/ssti_sandbox_audit.py", reference_url:"https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html" },
+
+        { case_id:"crypto-01", domain_id:"crypto", tier:"Recruit", xp:100, title:"RSA e=3 Unpadded Cube Root & CBC Flip", archetype:"Number Theory / Block XOR", brief:"When e=3 and m^3 < n, RSA never wraps mod n; also flip 1 byte in AES-CBC IV to mutate guest->admin.", sop_steps:"1. Check bit-length of c vs n | 2. Compute exact BigInt iroot(3, c) | 3. XOR delta = P_old ^ P_new into IV", hint_1:"Never use floating-point c**(1/3) on 2048-bit integers; precision fails after 53 bits.", hint_2:"Open the Crypto X-Ray Lab or run arsenal/crypto/rsa_math_lab.py on labs/dist/crypto_rsa_e3.txt.", flag_sha256:"f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832", arsenal_script:"arsenal/crypto/rsa_math_lab.py", reference_url:"https://cryptohack.org/courses/public-key/rsa_starter_1/" },
+        { case_id:"crypto-02", domain_id:"crypto", tier:"Operator", xp:250, title:"AES-CBC Padding Oracle Recovery", archetype:"Side-Channel Block Decryption", brief:"Abuse distinct PKCS#7 padding errors to recover plaintext right-to-left without the AES key.", sop_steps:"1. Isolate C_{i-1} and C_i | 2. Sweep byte j=15 (0..255) for valid 0x01 pad | 3. Solve I_i[j] = C'[j] ^ pad", hint_1:"Only 256 guesses per byte (4,096 max per 16-byte block) recovers the entire secret.", hint_2:"Study CBC XOR diffusion in arsenal/crypto/cbc_block_visualizer.py.", flag_sha256:"be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://cryptohack.org/challenges/aes/" },
+        { case_id:"crypto-03", domain_id:"crypto", tier:"Apex", xp:450, title:"ECDSA Nonce Reuse Scalar Recovery", archetype:"Elliptic Curve Algebra", brief:"Spot two signatures sharing identical r, recover nonce k, and solve the private signing key d.", sop_steps:"1. Compare r across signatures | 2. k = (z1-z2)*inv(s1-s2, n) | 3. d = (s1*k-z1)*inv(r, n)", hint_1:"Two signatures sharing the exact same r mean k*G had the same x-coordinate -> k was reused.", hint_2:"Run arsenal/crypto/ecdsa_audit_lab.py to verify modular inverse arithmetic.", flag_sha256:"1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25", arsenal_script:"arsenal/crypto/ecdsa_audit_lab.py", reference_url:"https://cryptohack.org/courses/elliptic/ecc0/" },
+
+        { case_id:"rev-01", domain_id:"rev", tier:"Recruit", xp:100, title:"x86-64 XOR+ROL Register Keygen", archetype:"Assembly & Bitwise Inversion", brief:"Step through an x86-64 validation loop (`xor al, 0x5a; rol al, 1`) and invert operations in reverse order.", sop_steps:"1. Locate check loop in objdump/Ghidra | 2. Note operation order | 3. Apply ror(1) BEFORE xor(0x5a)", hint_1:"Forward did XOR then ROL-1. Reversing MUST undo the last operation first: ROR-1 then XOR 0x5a.", hint_2:"Use the Rev X-Ray Register Stepper or disassemble labs/dist/rev_bytecode_vm.bin.", flag_sha256:"0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274", arsenal_script:"arsenal/rev/elf_inspector.sh", reference_url:"https://beginners.re/" },
+        { case_id:"rev-02", domain_id:"rev", tier:"Operator", xp:250, title:"Z3 BitVec Constraint License Gate", archetype:"Symbolic Execution / SMT", brief:"Model multi-variable uint8_t arithmetic checks with z3.BitVec(8) to synthesize a valid key instantaneously.", sop_steps:"1. Extract check equations from decompiler | 2. Model each byte as BitVec(8) | 3. Add printable ASCII bounds", hint_1:"Always use BitVec(8), never z3.Int, so bitwise XOR and 8-bit modular overflow match C.", hint_2:"Inspect arsenal/rev/z3_constraint_solver.py to see the Z3 + pure-Python fallback.", flag_sha256:"59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8", arsenal_script:"arsenal/rev/z3_constraint_solver.py", reference_url:"https://ericpony.github.io/z3py-tutorial/guide-examples.htm" },
+        { case_id:"rev-03", domain_id:"rev", tier:"Apex", xp:450, title:"Custom Stack-VM Bytecode Disassembly", archetype:"Virtual Machine Reversing", brief:"Decode a custom bytecode VM (PUSH_IMM, XOR_IMM, ROL_IMM, CMP_EXPECT) without source code.", sop_steps:"1. Identify VM fetch-decode-execute switch | 2. Build opcode table | 3. Disassemble labs/dist/rev_bytecode_vm.bin", hint_1:"Run python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin to dump the instruction stream.", hint_2:"Each 8-byte sequence encodes one target character check ending in CMP_EXPECT <byte>.", flag_sha256:"85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://ghidra-sre.org/" },
+
+        { case_id:"pwn-01", domain_id:"pwn", tier:"Recruit", xp:100, title:"ret2win + movaps 16-Byte Stack Alignment", archetype:"Stack Buffer Overflow", brief:"Overflow buf[32] -> saved RBP -> saved RIP, then prepend a `ret` gadget to satisfy System V 16-byte alignment.", sop_steps:"1. Run checksec + cyclic offset | 2. Pad buf[32]+RBP (40B) | 3. Chain ret (0x40101a) -> win (0x4011d6)", hint_1:"Why does jumping straight to win() crash inside system()? Look at RSP % 16 before SSE movaps.", hint_2:"Test this live in the Pwn X-Ray Stack Frame Lab or run arsenal/pwn/stack_frame_lab.py --align-ret.", flag_sha256:"b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/" },
+        { case_id:"pwn-02", domain_id:"pwn", tier:"Operator", xp:250, title:"Format String %n Arbitrary Write", archetype:"Memory Format Vulnerability", brief:"Find your controlled buffer parameter index (%k$p) and overwrite a target global or GOT pointer.", sop_steps:"1. Probe AAAA.%p.%p... | 2. Confirm %6$p reflection | 3. Use pwntools fmtstr_payload(offset, writes)", hint_1:"On 64-bit, addresses contain null bytes—place target addresses AFTER format specifiers, 8-byte aligned.", hint_2:"Run arsenal/pwn/format_string_audit.py to see x86-64 register-to-stack parameter indexing.", flag_sha256:"90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d", arsenal_script:"arsenal/pwn/format_string_audit.py", reference_url:"https://ir0nstone.gitbook.io/notes/binexp/stack/format-string" },
+        { case_id:"pwn-03", domain_id:"pwn", tier:"Apex", xp:450, title:"ret2libc ASLR Leak & /bin/sh Chain", archetype:"ROP Chain Exploitation", brief:"No win() function and NX is enabled: leak puts@GOT via puts@PLT, return to main, and spawn /bin/sh.", sop_steps:"1. pop rdi; ret -> puts@GOT -> puts@PLT -> main | 2. Compute libc base | 3. ret -> pop rdi -> '/bin/sh' -> system", hint_1:"Stage 1 MUST return to main() so you get a second read() after learning the randomized libc base.", hint_2:"Audit ELF protections first with arsenal/pwn/binary_checksec.sh.", flag_sha256:"85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812", arsenal_script:"arsenal/pwn/binary_checksec.sh", reference_url:"https://ropemporium.com/" },
+
+        { case_id:"dfir-01", domain_id:"dfir", tier:"Recruit", xp:100, title:"PNG IEND + PKZIP Polyglot Carving", archetype:"File Container Forensics", brief:"Inspect raw hex magic bytes to spot a hidden ZIP archive appended right after a PNG's IEND trailer.", sop_steps:"1. Inspect hex after IEND (49 45 4E 44 AE 42 60 82) | 2. Locate PK (50 4B 03 04) | 3. Carve bytes to out.zip", hint_1:"PNG viewers stop reading at IEND, while unzip scans from the end for PKZIP central directory.", hint_2:"Run python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip.", flag_sha256:"d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures" },
+        { case_id:"dfir-02", domain_id:"dfir", tier:"Operator", xp:250, title:"PCAP DNS Subdomain Exfil Reassembly", archetype:"Network Packet Forensics", brief:"Extract hex-encoded subdomain chunks from DNS query logs while deduplicating UDP retransmissions.", sop_steps:"1. Filter dns.flags.response == 0 | 2. Deduplicate packet retries in order | 3. Hex-decode joined labels", hint_1:"Notice `[RETRANSMISSION]` lines in dfir_dns_capture.log—naive concatenation corrupts the ASCII.", hint_2:"Run python arsenal/dfir/pcap_dns_inspector.py labs/dist/dfir_dns_capture.log.", flag_sha256:"5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927", arsenal_script:"arsenal/dfir/pcap_dns_inspector.py", reference_url:"https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html" },
+        { case_id:"dfir-03", domain_id:"dfir", tier:"Apex", xp:450, title:"Volatility 3 RAM Process & Secret Dump", archetype:"Volatile Memory Forensics", brief:"Trace suspicious parent-child process trees and recover encoded PowerShell payloads from a memory dump.", sop_steps:"1. windows.pstree -> spot odd child shells | 2. windows.cmdline | 3. Decode UTF-16LE Base64 + dumpfiles", hint_1:"PowerShell -EncodedCommand uses UTF-16LE before Base64—decode with iconv -f UTF-16LE -t UTF-8.", hint_2:"Follow the structured triage checklist in arsenal/dfir/vol3_triage_guide.sh.", flag_sha256:"2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8", arsenal_script:"arsenal/dfir/vol3_triage_guide.sh", reference_url:"https://volatility3.readthedocs.io/" },
+
+        { case_id:"osint-01", domain_id:"osint", tier:"Recruit", xp:100, title:"Git Reflog & Deleted Commit Archaeology", archetype:"Source History Intelligence", brief:"Recover an API/summit secret that an intern deleted in HEAD—still preserved inside commit history.", sop_steps:"1. Inspect git log --all -p | 2. Search commits for deleted '-' lines | 3. Inspect labs/dist/osint_git_audit.patch", hint_1:"Removing a line in a new commit leaves the previous blob permanently in .git/objects.", hint_2:"Open the OSINT X-Ray Lab or inspect labs/dist/osint_git_audit.patch.", flag_sha256:"c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log" },
+        { case_id:"osint-02", domain_id:"osint", tier:"Operator", xp:250, title:"EXIF Metadata & Campus GEOINT Pivot", archetype:"Image & Spatial Attribution", brief:"Audit raw PNG tEXt / EXIF chunks to pinpoint exact FSKTM UM coordinates and concealed operator comments.", sop_steps:"1. Run exif_metadata_audit.py on labs/dist/osint_exif_note.png | 2. Verify GPS + UserComment | 3. Cross-check map", hint_1:"Never trust visual pixels alone—tEXt/zTXt and APP1 EXIF chunks carry GPS & comments.", hint_2:"Run python arsenal/osint/exif_metadata_audit.py labs/dist/osint_exif_note.png.", flag_sha256:"8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9", arsenal_script:"arsenal/osint/exif_metadata_audit.py", reference_url:"https://exiftool.org/" },
+        { case_id:"osint-03", domain_id:"osint", tier:"Apex", xp:450, title:"Certificate Transparency (crt.sh) Pivot", archetype:"Passive Infrastructure Recon", brief:"Enumerate unlisted staging subdomains permanently recorded in public TLS Certificate Transparency logs.", sop_steps:"1. Query crt.sh JSON API for %.domain | 2. Deduplicate SAN entries | 3. Correlate staging vs prod DNS", hint_1:"Even private internal subdomains leak publicly if they ever obtained a Let's Encrypt certificate.", hint_2:"Run python arsenal/osint/ct_log_inspector.py um.edu.my to audit public CT entries.", flag_sha256:"5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409", arsenal_script:"arsenal/osint/ct_log_inspector.py", reference_url:"https://crt.sh/" }
+      ],
+      tools: [
+        { tool_id:"tool-web-1", domain_id:"web", name:"Burp Suite Community", role:"HTTP Intercept Proxy", install_cmd:"Download from portswigger.net", pro_oneliner:"Proxy -> Repeater (Ctrl+R) -> Diff response lengths", when_to_use:"Inspecting cookies, headers, and parameter tampering live", docs_url:"https://portswigger.net/burp" },
+        { tool_id:"tool-web-2", domain_id:"web", name:"ffuf", role:"Fast Web Fuzzer", install_cmd:"go install github.com/ffuf/ffuf/v2@latest", pro_oneliner:"ffuf -u https://TARGET/FUZZ -w wordlist.txt -mc 200,403", when_to_use:"Discovering hidden API routes, backups, and vhosts", docs_url:"https://github.com/ffuf/ffuf" },
+        { tool_id:"tool-web-3", domain_id:"web", name:"sqlmap", role:"Automated SQLi Auditor", install_cmd:"pip install sqlmap", pro_oneliner:"sqlmap -r req.txt --level=3 --risk=2 --batch", when_to_use:"Confirming and dumping confirmed SQL injection points", docs_url:"https://sqlmap.org/" },
+        { tool_id:"tool-web-4", domain_id:"web", name:"jwt_inspector.py", role:"PEKOM JWT Lab Kit", install_cmd:"arsenal/web/jwt_inspector.py", pro_oneliner:"python arsenal/web/jwt_inspector.py --inspect <JWT>", when_to_use:"Auditing JWT header alg downgrades and claim integrity", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-web-5", domain_id:"web", name:"curl", role:"Raw HTTP CLI", install_cmd:"Pre-installed", pro_oneliner:"curl -i -s -X POST https://TARGET/api -H 'Content-Type: application/json' -d '{}'", when_to_use:"Reproducing exact requests cleanly in scripts", docs_url:"https://curl.se/docs/manual.html" },
+
+        { tool_id:"tool-crypto-1", domain_id:"crypto", name:"Python + PyCryptodome", role:"Crypto Scripting", install_cmd:"pip install pycryptodome", pro_oneliner:"python -c 'from Crypto.Util.number import long_to_bytes'", when_to_use:"Fast modular arithmetic, AES modes, and BigInt scripts", docs_url:"https://pycryptodome.readthedocs.io/" },
+        { tool_id:"tool-crypto-2", domain_id:"crypto", name:"CyberChef", role:"Visual Cipher Pipeline", install_cmd:"Browser HTML", pro_oneliner:"From Hex -> XOR -> From Base64 -> Magic", when_to_use:"Rapid encoding triage and XOR keystream testing", docs_url:"https://gchq.github.io/CyberChef/" },
+        { tool_id:"tool-crypto-3", domain_id:"crypto", name:"SageMath", role:"Lattice & Algebraic Solver", install_cmd:"conda install sage", pro_oneliner:"Matrix(ZZ, basis).LLL()", when_to_use:"Solving Coppersmith, Hastad, and biased ECDSA nonces", docs_url:"https://www.sagemath.org/" },
+        { tool_id:"tool-crypto-4", domain_id:"crypto", name:"rsa_math_lab.py", role:"PEKOM BigInt RSA Kit", install_cmd:"arsenal/crypto/rsa_math_lab.py", pro_oneliner:"python arsenal/crypto/rsa_math_lab.py", when_to_use:"Exact integer cube roots and Fermat close-prime checks", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-crypto-5", domain_id:"crypto", name:"RsaCtfTool", role:"Multi-Attack RSA Suite", install_cmd:"git clone RsaCtfTool", pro_oneliner:"python3 RsaCtfTool.py --publickey pub.pem --uncipherfile c.bin", when_to_use:"Testing standard Wiener/Pollard-p-1/FactorDB attacks", docs_url:"https://github.com/RsaCtfTool/RsaCtfTool" },
+
+        { tool_id:"tool-rev-1", domain_id:"rev", name:"Ghidra", role:"NSA Decompiler Suite", install_cmd:"ghidra-sre.org", pro_oneliner:"Analyze -> Search Strings -> XREF -> Decompile C", when_to_use:"Reconstructing readable C pseudocode from stripped binaries", docs_url:"https://ghidra-sre.org/" },
+        { tool_id:"tool-rev-2", domain_id:"rev", name:"z3-solver", role:"SMT Constraint Solver", install_cmd:"pip install z3-solver", pro_oneliner:"python arsenal/rev/z3_constraint_solver.py", when_to_use:"Solving multi-equation license checks in milliseconds", docs_url:"https://github.com/Z3Prover/z3" },
+        { tool_id:"tool-rev-3", domain_id:"rev", name:"radare2 / Cutter", role:"CLI & GUI Disassembler", install_cmd:"apt install radare2", pro_oneliner:"r2 -AAA ./bin -> afl -> pdf @main", when_to_use:"Quick terminal CFG inspection and binary patching", docs_url:"https://rada.re/n/" },
+        { tool_id:"tool-rev-4", domain_id:"rev", name:"objdump + readelf", role:"GNU Binutils Triage", install_cmd:"apt install binutils", pro_oneliner:"objdump -d -M intel ./bin | grep -A 30 '<main>'", when_to_use:"60-second static disassembly without GUI overhead", docs_url:"https://sourceware.org/binutils/docs/" },
+        { tool_id:"tool-rev-5", domain_id:"rev", name:"vm_disassembler.py", role:"PEKOM VM Disassembler", install_cmd:"arsenal/rev/vm_disassembler.py", pro_oneliner:"python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin", when_to_use:"Decoding custom stack-VM bytecode streams", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+
+        { tool_id:"tool-pwn-1", domain_id:"pwn", name:"pwntools", role:"CTF Exploit Framework", install_cmd:"pip install pwntools", pro_oneliner:"from pwn import *; p = process('./vuln'); p.interactive()", when_to_use:"Packing addresses, cyclic patterns, ELF/ROP automation", docs_url:"https://docs.pwntools.com/" },
+        { tool_id:"tool-pwn-2", domain_id:"pwn", name:"gdb + pwndbg", role:"Dynamic Memory Debugger", install_cmd:"install.pwndbg.re", pro_oneliner:"gdb -q ./vuln -> cyclic 128 -> r -> telescope $rsp", when_to_use:"Inspecting live stack frames, registers, and heap bins", docs_url:"https://pwndbg.re/" },
+        { tool_id:"tool-pwn-3", domain_id:"pwn", name:"checksec", role:"Mitigation Auditor", install_cmd:"Included with pwntools", pro_oneliner:"pwn checksec ./vuln", when_to_use:"Checking NX, PIE, Stack Canary, and RELRO before planning", docs_url:"https://docs.pwntools.com/en/stable/commandline.html" },
+        { tool_id:"tool-pwn-4", domain_id:"pwn", name:"ROPgadget", role:"Gadget Finder", install_cmd:"pip install ROPgadget", pro_oneliner:"ROPgadget --binary ./vuln --only 'pop|ret' | grep rdi", when_to_use:"Finding `ret` alignment and `pop rdi; ret` gadgets", docs_url:"https://github.com/JonathanSalwan/ROPgadget" },
+        { tool_id:"tool-pwn-5", domain_id:"pwn", name:"stack_frame_lab.py", role:"PEKOM Stack Visualizer", install_cmd:"arsenal/pwn/stack_frame_lab.py", pro_oneliner:"python arsenal/pwn/stack_frame_lab.py --buf 32 --align-ret", when_to_use:"Verifying exact RBP/RIP offsets and 16-byte ABI alignment", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+
+        { tool_id:"tool-dfir-1", domain_id:"dfir", name:"Wireshark / tshark", role:"Packet Analyzer", install_cmd:"apt install wireshark tshark", pro_oneliner:"tshark -r cap.pcap -Y 'dns.flags.response==0' -T fields -e dns.qry.name", when_to_use:"Filtering protocols and carving transferred streams", docs_url:"https://www.wireshark.org/docs/" },
+        { tool_id:"tool-dfir-2", domain_id:"dfir", name:"Volatility 3", role:"RAM Forensics Framework", install_cmd:"pip install volatility3", pro_oneliner:"vol -f mem.raw windows.pstree && vol -f mem.raw windows.cmdline", when_to_use:"Inspecting processes, CLI history, and injected memory", docs_url:"https://volatility3.readthedocs.io/" },
+        { tool_id:"tool-dfir-3", domain_id:"dfir", name:"binwalk", role:"Firmware & Polyglot Scanner", install_cmd:"apt install binwalk", pro_oneliner:"binwalk -e suspect.png", when_to_use:"Detecting embedded ZIP/gzip/squashfs signatures by offset", docs_url:"https://github.com/ReFirmLabs/binwalk" },
+        { tool_id:"tool-dfir-4", domain_id:"dfir", name:"polyglot_carver.py", role:"PEKOM Magic-Byte Carver", install_cmd:"arsenal/dfir/polyglot_carver.py", pro_oneliner:"python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip", when_to_use:"Carving appended payloads past PNG IEND / JPEG EOI", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-dfir-5", domain_id:"dfir", name:"zsteg / steghide", role:"Image Stego Checkers", install_cmd:"gem install zsteg", pro_oneliner:"zsteg -a image.png", when_to_use:"Rapid LSB bit-plane and embedded stego detection", docs_url:"https://github.com/zed-0xff/zsteg" },
+
+        { tool_id:"tool-osint-1", domain_id:"osint", name:"ExifTool", role:"Metadata Inspector", install_cmd:"apt install libimage-exiftool-perl", pro_oneliner:"exiftool -a -u -g1 suspect.jpg", when_to_use:"Reading GPS, camera serials, XMP, and UserComment tags", docs_url:"https://exiftool.org/" },
+        { tool_id:"tool-osint-2", domain_id:"osint", name:"git CLI Archaeology", role:"Commit History Auditor", install_cmd:"apt install git", pro_oneliner:"git log -p --all -S 'PEKOM{'", when_to_use:"Finding secrets deleted in HEAD but stored in .git/objects", docs_url:"https://git-scm.com/docs/git-log" },
+        { tool_id:"tool-osint-3", domain_id:"osint", name:"crt.sh / CT Inspector", role:"TLS Subdomain Inventory", install_cmd:"arsenal/osint/ct_log_inspector.py", pro_oneliner:"python arsenal/osint/ct_log_inspector.py um.edu.my", when_to_use:"Discovering staging subdomains from public TLS logs", docs_url:"https://crt.sh/" },
+        { tool_id:"tool-osint-4", domain_id:"osint", name:"Overpass Turbo", role:"OpenStreetMap Spatial Query", install_cmd:"overpass-turbo.eu", pro_oneliner:"Query node[amenity=cafe](around:80, ...)", when_to_use:"Geolocating photos by unique nearby street furniture/POIs", docs_url:"https://overpass-turbo.eu/" },
+        { tool_id:"tool-osint-5", domain_id:"osint", name:"SunCalc", role:"Shadow Chronolocation", install_cmd:"suncalc.org", pro_oneliner:"Match measured shadow azimuth + elevation angle", when_to_use:"Determining exact time of day and hemisphere from shadows", docs_url:"https://www.suncalc.org/" }
+      ],
+      balloons: [
+        { callsign:"PEKOM-Cmdr", domain_id:"pwn", batch:"Y3", xp:1450 },
+        { callsign:"FSKTM-Kestrel", domain_id:"web", batch:"Y1", xp:450 },
+        { callsign:"Lattice-Adi", domain_id:"crypto", batch:"Y2", xp:800 },
+        { callsign:"Byte-Aina", domain_id:"rev", batch:"Y1", xp:350 },
+        { callsign:"Pcap-Zaf", domain_id:"dfir", batch:"Y1", xp:600 },
+        { callsign:"Orbital-Maya", domain_id:"osint", batch:"Y2", xp:550 }
+      ],
+      upcoming_ctfs: [
+        { event_id:"um-summit-2027", title:"UM Cybersecurity Summit Qualifiers", format:"Jeopardy", weight:50, start_utc:"2027-03-14T09:00:00+08:00", duration_hrs:24, ctftime_url:"https://ctftime.org/calendar/" },
+        { event_id:"pico-prep", title:"picoCTF Training Gym", format:"Jeopardy", weight:0, start_utc:"2026-12-15T00:00:00Z", duration_hrs:168, ctftime_url:"https://picoctf.org/" }
+      ]
+    };
+
+    const STORAGE_KEYS = {
+      SOLVED: "pekom_ctf_solved_v2",
+      BALLOONS: "pekom_ctf_local_balloons_v2",
+      CALLSIGN: "pekom_ctf_callsign_v2"
+    };
+
+    const APP_STATE = {
+      data: JSON.parse(JSON.stringify(SEED_DATA)),
+      dataSource: "seed",
+      solvedIds: new Set(),
+      focusedIslandId: null,
+      activeTab: "lab",
+      hoveredIslandId: null,
+      atmoOverride: "auto",
+      sfxEnabled: false,
+      tourActive: false,
+      tourPaused: false,
+      tourIndex: 0,
+      tourTimer: null,
+      panelToken: 0,
+      expandToken: 0,
+      drawerSource: null,
+      labState: {
+        webTab: "jwt",
+        jwtAlg: "HS256",
+        jwtRole: "guest",
+        sqliInput: "guest",
+        cryptoTab: "rsa",
+        cbcFlipIndices: [],
+        revStep: 0,
+        revInput: "",
+        pwnPad: 16,
+        pwnAlignRet: false,
+        dfirTab: "hex",
+        dfirCarved: false,
+        dfirFilter: "",
+        osintCommit: "c3a9102",
+        osintExifLoaded: false
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SOLVED) || "[]");
+      if (Array.isArray(saved)) saved.forEach((id) => APP_STATE.solvedIds.add(id));
+    } catch (e) {}
+
+    /* ==========================================================================
+       3. PURE-JS SHA-256 + ANTI-SPOILER FLAG ENGINE + WEB AUDIO SFX
+       ========================================================================== */
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l = bytes.length;
+      const bitLen = l * 8;
+      const paddedLen = Math.ceil((l + 9) / 64) * 64;
+      const buf = new Uint8Array(paddedLen);
+      buf.set(bytes);
+      buf[l] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+      dv.setUint32(paddedLen - 8, Math.floor(bitLen / 4294967296), false);
+      const w = new Uint32Array(64);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ ((~e) & g);
+          const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+      return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+    }
+
+    // Encoded byte vectors (XOR 0x37) revealed ONLY after live X-Ray Lab condition is satisfied
+    const LAB_MASK = 0x37;
+    const LAB_VECTORS = {
+      web: [103, 114, 124, 120, 122, 76, 64, 4, 85, 104, 93, 64, 67, 104, 89, 7, 89, 4, 104, 85, 78, 71, 3, 68, 68, 104, 5, 7, 5, 1, 74],
+      crypto: [103, 114, 124, 120, 122, 76, 84, 69, 78, 71, 67, 7, 104, 82, 4, 104, 84, 66, 85, 4, 104, 69, 7, 7, 67, 104, 88, 92, 74],
+      rev: [103, 114, 124, 120, 122, 76, 69, 4, 65, 104, 79, 7, 69, 104, 69, 7, 91, 104, 69, 4, 80, 104, 90, 3, 68, 67, 4, 69, 74],
+      pwn: [103, 114, 124, 120, 122, 76, 71, 64, 89, 104, 90, 7, 65, 86, 71, 68, 104, 6, 1, 85, 104, 86, 91, 6, 80, 89, 82, 83, 74],
+      dfir: [103, 114, 124, 120, 122, 76, 83, 81, 6, 69, 104, 71, 7, 91, 78, 80, 91, 7, 67, 104, 84, 3, 69, 65, 4, 83, 74],
+      osint: [103, 114, 124, 120, 122, 76, 7, 68, 6, 89, 67, 104, 80, 6, 67, 104, 69, 4, 81, 91, 7, 80, 104, 91, 4, 86, 92, 74]
+    };
+    function unlockLabFlag(domainId) {
+      const vec = LAB_VECTORS[domainId] || [];
+      return vec.map((b) => String.fromCharCode(b ^ LAB_MASK)).join("");
+    }
+
+    let _audioCtx = null;
+    function playSfx(kind) {
+      if (!APP_STATE.sfxEnabled) return;
+      try {
+        if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = _audioCtx.currentTime;
+        const osc = _audioCtx.createOscillator();
+        const gain = _audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(_audioCtx.destination);
+        if (kind === "capture") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          osc.frequency.setValueAtTime(1046.5, now + 0.24);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.56);
+        } else if (kind === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.21);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(kind === "morph" ? 420 : 620, now);
+          osc.frequency.exponentialRampToValueAtTime(kind === "morph" ? 760 : 880, now + 0.09);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.11);
+        }
+      } catch (e) {}
+    }
+
+    function toggleAudioSfx() {
+      APP_STATE.sfxEnabled = !APP_STATE.sfxEnabled;
+      document.getElementById("sfx-icon").textContent = APP_STATE.sfxEnabled ? "volume_up" : "volume_off";
+      document.getElementById("sfx-label").textContent = APP_STATE.sfxEnabled ? "SFX On" : "SFX Off";
+      if (APP_STATE.sfxEnabled) playSfx("click");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    /* ==========================================================================
+       4. GOOGLE SHEET GVIZ SYNC & SOLVE STATE
+       ========================================================================== */
+    function parseGvizTable(gvizObj) {
+      if (!gvizObj || !gvizObj.table) return [];
+      const cols = (gvizObj.table.cols || []).map((c) => String(c.label || "").trim());
+      const rows = gvizObj.table.rows || [];
+      let headers = cols, startRow = 0;
+      if (!cols.some(Boolean) && rows.length > 0) {
+        headers = (rows[0].c || []).map((cell, i) => (cell && cell.v != null ? String(cell.v).trim() : "col_" + i));
+        startRow = 1;
+      }
+      const out = [];
+      for (let r = startRow; r < rows.length; r++) {
+        const cells = rows[r].c || [];
+        const obj = {};
+        let nonEmpty = false;
+        headers.forEach((key, idx) => {
+          const cell = cells[idx];
+          let val = cell ? (cell.v != null ? cell.v : (cell.f || "")) : "";
+          if (val !== "" && val != null) nonEmpty = true;
+          obj[key] = val;
+        });
+        if (nonEmpty) out.push(obj);
+      }
+      return out;
+    }
+
+    function jsonpScript(url, cbParam, cbGlobal) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        let done = false;
+        const cleanup = () => { if (s.parentNode) s.parentNode.removeChild(s); try { delete window[cbGlobal]; } catch (e) {} };
+        const t = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error("Timeout")); } }, 10000);
+        window[cbGlobal] = (p) => { if (!done) { done = true; clearTimeout(t); cleanup(); resolve(p); } };
+        s.src = url + (url.includes("?") ? "&" : "?") + cbParam;
+        s.onerror = () => { if (!done) { done = true; clearTimeout(t); cleanup(); reject(new Error("JSONP error")); } };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function fetchGvizSheet(sheetId, tabName) {
+      const base = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(sheetId) + "/gviz/tq?sheet=" + encodeURIComponent(tabName) + "&headers=1";
+      try {
+        const resp = await fetch(base + "&tqx=out:json");
+        if (resp.ok) {
+          const txt = await resp.text();
+          const m = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+          if (m) return parseGvizTable(JSON.parse(m[1]));
+        }
+      } catch (e) {}
+      const cb = "__pekomGviz_" + tabName.replace(/\W/g, "") + "_" + Date.now();
+      const data = await jsonpScript(base, "tqx=responseHandler:" + encodeURIComponent(cb), cb);
+      return parseGvizTable(data);
+    }
+
+    async function syncLiveSheet(manual) {
+      try {
+        const [ovRows, caseRows, toolRows, balloonRows, upRows] = await Promise.all([
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Summit_Overview"),
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "CTF_Cases"),
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "CTF_Tools_Arsenal"),
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Squad_Balloons").catch(() => []),
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Upcoming_CTFs").catch(() => [])
+        ]);
+        if (caseRows.length > 0) {
+          APP_STATE.data.overview = ovRows[0] || APP_STATE.data.overview;
+          APP_STATE.data.cases = caseRows;
+          if (toolRows.length > 0) APP_STATE.data.tools = toolRows;
+          if (balloonRows.length > 0) APP_STATE.data.balloons = balloonRows;
+          if (upRows.length > 0) APP_STATE.data.upcoming_ctfs = upRows;
+          APP_STATE.dataSource = "live";
+          if (manual) showToast("Synced live Google Sheet (" + caseRows.length + " cases)", "cloud_done");
+        }
+      } catch (err) {
+        APP_STATE.dataSource = "seed";
+      } finally {
+        refreshAllUI();
+      }
+    }
+
+    function saveSolvedState() {
+      try { localStorage.setItem(STORAGE_KEYS.SOLVED, JSON.stringify(Array.from(APP_STATE.solvedIds))); } catch (e) {}
+    }
+
+    function verifyFlagSubmission(caseId, candidate) {
+      const c = (APP_STATE.data.cases || []).find((x) => x.case_id === caseId);
+      if (!c) return false;
+      const digest = sha256Hex(String(candidate || "").trim());
+      if (digest === String(c.flag_sha256 || "").trim().toLowerCase()) {
+        const already = APP_STATE.solvedIds.has(caseId);
+        APP_STATE.solvedIds.add(caseId);
+        saveSolvedState();
+        playSfx("capture");
+        triggerIslandShockwave(c.domain_id);
+        refreshAllUI();
+        showToast(already ? "Verified again: " + caseId : "FLAG CAPTURED! +" + c.xp + " XP (" + caseId + ")", "flag");
+        if (APP_STATE.focusedIslandId) renderWorkbenchBody();
+        return true;
+      }
+      playSfx("error");
+      showToast("Incorrect flag hash for " + caseId + " — keep digging!", "error");
+      return false;
+    }
+
+    function computeUserStats() {
+      let xp = 0;
+      const perDomain = Object.fromEntries(DOMAIN_IDS.map((d) => [d, { solved: 0, total: 0 }]));
+      (APP_STATE.data.cases || []).forEach((c) => {
+        if (!perDomain[c.domain_id]) return;
+        perDomain[c.domain_id].total++;
+        if (APP_STATE.solvedIds.has(c.case_id)) {
+          perDomain[c.domain_id].solved++;
+          xp += Number(c.xp || 100);
+        }
+      });
+      return { xp, solvedCount: APP_STATE.solvedIds.size, totalCases: (APP_STATE.data.cases || []).length, perDomain };
+    }
+
+    function refreshAllUI() {
+      const st = computeUserStats();
+      document.getElementById("stat-xp").textContent = String(st.xp);
+      document.getElementById("stat-solved").textContent = st.solvedCount + "/" + st.totalCases;
+      document.getElementById("stat-tools").textContent = String((APP_STATE.data.tools || []).length);
+
+      const dot = document.getElementById("brand-live-dot");
+      const txt = document.getElementById("brand-live-text");
+      if (APP_STATE.dataSource === "live") {
+        dot.classList.remove("is-off");
+        txt.textContent = "Live Google Sheet · 6 CTF Domains";
+      } else {
+        dot.classList.add("is-off");
+        txt.textContent = "Local Cache · 6 CTF Domains";
+      }
+
+      // Update island marker progress pills
+      ISLANDS.forEach((isl) => {
+        const prog = document.getElementById("pill-prog-" + isl.id);
+        if (!prog) return;
+        if (isl.id === "summit_hq") {
+          prog.textContent = st.solvedCount + "/" + st.totalCases;
+          return;
+        }
+        const d = st.perDomain[isl.id] || { solved: 0, total: 3 };
+        prog.textContent = d.solved + "/" + d.total + (d.solved >= d.total && d.total > 0 ? " ★" : "");
+        prog.classList.toggle("is-mastered", d.solved >= d.total && d.total > 0);
+      });
+
+      // Update ticker
+      const track = document.getElementById("ticker-track");
+      const itemsHtml = (APP_STATE.data.cases || []).map((c) => {
+        const ok = APP_STATE.solvedIds.has(c.case_id);
+        return `<span class="ticker-item" onclick="focusIsland('${escapeHtml(c.domain_id)}','lab')">
+          <span class="ticker-tier">${escapeHtml(c.case_id.toUpperCase())}</span>
+          <span>${escapeHtml(c.title)}</span>
+          <span style="font-family:var(--font-mono);color:${ok ? "#10b981" : "var(--soft)"}">${ok ? "CAPTURED" : c.xp + " XP"}</span>
+        </span>`;
+      }).join("");
+      track.innerHTML = itemsHtml + itemsHtml;
+      refresh3DBalloons();
+    }
+
+    /* ==========================================================================
+       5. 3D ARCHIPELAGO (Three.js r145 + Custom GLSL Ocean + Shockwaves)
+       ========================================================================== */
+    const CAM_OVERVIEW_HEIGHT = 27.5;
+    const CAM_OVERVIEW_DIST = 19.2;
+    const CAM_FOCUS_HEIGHT = 13.5;
+    const CAM_FOCUS_DIST = 9.4;
+    const PAN_BOUNDS = { minX: -32, maxX: 32, minZ: -25, maxZ: 25 };
+    const HEIGHT_RECT = { x0: -28, z0: -22, w: 56, h: 44, texW: 448, texH: 352 };
+    const MINIMAP = { x0: -26, z0: -21, scale: 3.3 };
+
+    const THEME_PRESETS = {
+      dawn:  { fogHex:0xd9b7a6, fogDensity:0.0095, deepHex:0x1e4c6b, shallowHex:0x5bb3ad, skyHex:0xffd2b8, sunHex:0xffc08a, sunIntensity:1.7, sunDir:[-0.75,0.4,0.35], hemiSky:0xffd9c4, hemiGround:0x3b4f5c, hemiIntensity:0.55, lantern:0.9, beam:0.12, glow:0.5 },
+      day:   { fogHex:0x9bd2e4, fogDensity:0.0072, deepHex:0x0a5878, shallowHex:0x35c4bd, skyHex:0xcdeefa, sunHex:0xfff4de, sunIntensity:2.25, sunDir:[0.45,0.82,0.38], hemiSky:0xdff3ff, hemiGround:0x4a6b55, hemiIntensity:0.65, lantern:0.0, beam:0.0, glow:0.0 },
+      dusk:  { fogHex:0x7c5e78, fogDensity:0.0105, deepHex:0x1b3455, shallowHex:0x3e8490, skyHex:0xff9f7f, sunHex:0xff8c4a, sunIntensity:1.55, sunDir:[0.85,0.28,-0.2], hemiSky:0xffb08f, hemiGround:0x2a2f45, hemiIntensity:0.5, lantern:1.8, beam:0.28, glow:0.9 },
+      night: { fogHex:0x071327, fogDensity:0.0115, deepHex:0x041226, shallowHex:0x0e475e, skyHex:0x1e355e, sunHex:0x8ab4ff, sunIntensity:0.48, sunDir:[-0.35,0.8,0.45], hemiSky:0x3e5896, hemiGround:0x060b16, hemiIntensity:0.35, lantern:2.8, beam:0.55, glow:1.4 }
+    };
+
+    const sceneCtx = {
+      ready: false, scene: null, camera: null, renderer: null, oceanMat: null,
+      sunLight: null, hemiLight: null, radarDish: null, starCrystal: null,
+      webRings: [], revCrystal: null, dfirDish: null, osintDishes: [],
+      lavaLight: null, lavaMesh: null, beacon: null, beamMat: null,
+      lanternMat: null, windowMat: null, smokeParticles: [], sailboats: [],
+      clouds: [], pulseBeads: [], islandRings: {}, pickables: [],
+      balloonObjects: [], shockwaves: [], frame: 0,
+      camGoal: { x: 0, z: 0, height: CAM_OVERVIEW_HEIGHT, dist: CAM_OVERVIEW_DIST },
+      camCurr: { x: 0, z: 6, height: 50, dist: 30 },
+      panVel: { x: 0, z: 0 }, env: null
+    };
+
+    function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function smoothstep(e0, e1, x) { const t = clampNum((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+    function hash2(x, y) { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
+    function vnoise(x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      return hash2(xi, yi) * (1 - u) * (1 - v) + hash2(xi + 1, yi) * u * (1 - v) + hash2(xi, yi + 1) * (1 - u) * v + hash2(xi + 1, yi + 1) * u * v;
+    }
+    function fbm(x, y, oct) {
+      let s = 0, amp = 0.5, f = 1, n = 0;
+      for (let i = 0; i < oct; i++) { s += amp * vnoise(x * f, y * f); n += amp; amp *= 0.5; f *= 2.03; }
+      return s / n;
+    }
+    function seededRng(seed) {
+      let s = Math.floor(seed * 9973) % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => (s = (s * 16807) % 2147483647) / 2147483647;
+    }
+    function lin(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+    function mat(hex, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: lin(hex), roughness: 0.72, metalness: 0.05 }, opts || {})); }
+
+    function terrainRaw(isl, lx, lz) {
+      const t = isl.terrain, s = t.seed, r = Math.hypot(lx, lz);
+      const coastN = fbm(lx * 0.3 + s * 3.1, lz * 0.3 - s * 1.7, 3);
+      const edge = t.radius * (0.8 + 0.4 * coastN);
+      const land = 1 - r / edge;
+      if (land <= 0) return Math.max(-1.6, land * 3.2);
+      const detail = fbm(lx * 0.55 + s, lz * 0.55 + s * 2.3, 4);
+      const beach = 0.24 * smoothstep(0, 0.13, land);
+      let core;
+      if (t.type === "mesa") core = smoothstep(0.14, 0.4, land) * (0.85 + 0.3 * detail);
+      else if (t.type === "flat") core = smoothstep(0.1, 0.8, land) * (0.7 + 0.6 * detail);
+      else core = Math.pow(smoothstep(0.08, 1.0, land), t.exp) * (0.6 + 0.8 * detail);
+      let h = beach + core * t.peak;
+      if (t.type === "volcano") h -= smoothstep(0.74, 0.92, land) * t.peak * 0.34;
+      return h;
+    }
+    function terrainHeight(isl, lx, lz) {
+      let h = terrainRaw(isl, lx, lz);
+      if (!isl._padH) isl._padH = isl.pads.map(([px, pz]) => Math.max(0.38, terrainRaw(isl, px, pz)));
+      for (let i = 0; i < isl.pads.length; i++) {
+        const [px, pz, pr] = isl.pads[i];
+        const k = 1 - smoothstep(pr * 0.75, pr * 1.6, Math.hypot(lx - px, lz - pz));
+        if (k > 0) h += (isl._padH[i] - h) * k;
+      }
+      return h;
+    }
+    function padWeight(isl, lx, lz) {
+      let k = 0;
+      isl.pads.forEach(([px, pz, pr]) => { k = Math.max(k, 1 - smoothstep(pr * 0.55, pr * 1.05, Math.hypot(lx - px, lz - pz))); });
+      return k;
+    }
+    function shoreDistance(isl, dx, dz) {
+      for (let r = 0; r < isl.terrain.radius * 1.6; r += 0.08) if (terrainHeight(isl, dx * r, dz * r) < 0.16) return r;
+      return isl.terrain.radius;
+    }
+
+    function setAtmosphere(mode) {
+      APP_STATE.atmoOverride = mode;
+      document.querySelectorAll(".atmo-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-atmo") === mode));
+      playSfx("click");
+    }
+
+    function computeTargetEnv() {
+      let phase = APP_STATE.atmoOverride;
+      if (phase === "auto") {
+        const now = new Date(Date.now() + CONFIG.LOCATION.utcOffsetHours * 3600000);
+        const h = now.getUTCHours() + now.getUTCMinutes() / 60;
+        phase = (h < 6.2 || h >= 19.6) ? "night" : (h < 7.8 ? "dawn" : (h < 18.2 ? "day" : "dusk"));
+      }
+      document.body.setAttribute("data-theme", phase === "night" ? "night" : "day");
+      const P = THEME_PRESETS[phase] || THEME_PRESETS.day;
+      return {
+        fog: lin(P.fogHex), deep: lin(P.deepHex), shallow: lin(P.shallowHex), sky: lin(P.skyHex),
+        sun: lin(P.sunHex), hemiSky: lin(P.hemiSky), hemiGround: lin(P.hemiGround),
+        sunDir: new THREE.Vector3().fromArray(P.sunDir).normalize(),
+        sunIntensity: P.sunIntensity, hemiIntensity: P.hemiIntensity,
+        lantern: P.lantern, beam: P.beam, windowGlow: P.glow, fogDensity: P.fogDensity
+      };
+    }
+
+    function triggerIslandShockwave(islandId) {
+      if (!sceneCtx.ready) return;
+      const isl = ISLAND_BY_ID[islandId] || ISLAND_BY_ID.summit_hq;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.4, 0.85, 48),
+        new THREE.MeshBasicMaterial({ color: lin(isl.color), transparent: true, opacity: 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(isl.pos[0], 1.6, isl.pos[2]);
+      sceneCtx.scene.add(ring);
+      sceneCtx.shockwaves.push({ mesh: ring, age: 0, maxAge: 1.5 });
+    }
+
+    function buildHeightTexture() {
+      const { x0, z0, w, h, texW, texH } = HEIGHT_RECT;
+      const data = new Uint8Array(texW * texH * 4);
+      for (let j = 0; j < texH; j++) {
+        const z = z0 + ((j + 0.5) / texH) * h;
+        for (let i = 0; i < texW; i++) {
+          const x = x0 + ((i + 0.5) / texW) * w;
+          let best = -1.6;
+          for (let k = 0; k < ISLANDS.length; k++) {
+            const isl = ISLANDS[k], dx = x - isl.pos[0], dz = z - isl.pos[2];
+            const reach = isl.terrain.radius * 1.35 + 1.2;
+            if (dx * dx + dz * dz > reach * reach) continue;
+            const hv = terrainRaw(isl, dx, dz);
+            if (hv > best) best = hv;
+          }
+          const v = Math.round(clampNum((best + 1.6) / 2.6, 0, 1) * 255);
+          const o = (j * texW + i) * 4;
+          data[o] = v; data[o + 1] = v; data[o + 2] = v; data[o + 3] = 255;
+        }
+      }
+      const tex = new THREE.DataTexture(data, texW, texH, THREE.RGBAFormat);
+      tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildOcean(scene, env) {
+      const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+        uTime: { value: 0 }, uDeep: { value: env.deep.clone() }, uShallow: { value: env.shallow.clone() },
+        uSky: { value: env.sky.clone() }, uSunColor: { value: env.sun.clone() }, uSunDir: { value: env.sunDir.clone() },
+        uSunStrength: { value: 1 }, uFoam: { value: new THREE.Color(1, 1, 1) },
+        uHeight: { value: buildHeightTexture() },
+        uHeightRect: { value: new THREE.Vector4(HEIGHT_RECT.x0, HEIGHT_RECT.z0, HEIGHT_RECT.w, HEIGHT_RECT.h) }
+      }]);
+      const oceanMat = new THREE.ShaderMaterial({
+        uniforms, fog: true,
+        vertexShader: `
+          uniform float uTime; varying vec3 vWorld; #include <fog_pars_vertex>
+          void main() {
+            vec3 p = position;
+            p.y += sin(dot(p.xz, vec2(0.21, 0.13)) + uTime * 1.1) * 0.045 + sin(dot(p.xz, vec2(-0.12, 0.27)) + uTime * 1.45) * 0.035;
+            vec4 wp = modelMatrix * vec4(p, 1.0); vWorld = wp.xyz;
+            vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+            #include <fog_vertex>
+          }`,
+        fragmentShader: `
+          uniform float uTime; uniform vec3 uDeep, uShallow, uSky, uSunColor, uSunDir, uFoam;
+          uniform float uSunStrength; uniform sampler2D uHeight; uniform vec4 uHeightRect;
+          varying vec3 vWorld; #include <fog_pars_fragment>
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+          float ripples(vec2 q, float t) { return noise(q + vec2(t*0.35, t*0.22)) + 0.5 * noise(q*2.3 - vec2(t*0.5, -t*0.3)); }
+          void main() {
+            float t = uTime; vec2 uv = (vWorld.xz - uHeightRect.xy) / uHeightRect.zw;
+            float h = (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? (texture2D(uHeight, uv).r * 2.6 - 1.6) : -1.6;
+            float depth = max(0.0, -h); vec2 q = vWorld.xz * 1.4; float e = 0.06;
+            float n0 = ripples(q, t), nx = ripples(q+vec2(e,0), t), nz = ripples(q+vec2(0,e), t);
+            vec3 N = normalize(vec3(-(nx-n0)/e*0.09, 1.0, -(nz-n0)/e*0.09));
+            vec3 V = normalize(cameraPosition - vWorld), L = normalize(uSunDir);
+            float shallowK = 1.0 - smoothstep(0.0, 1.3, depth);
+            vec3 water = mix(uDeep, uShallow, shallowK * shallowK);
+            float caust = noise(vWorld.xz*3.2 + vec2(t*0.6,-t*0.4)) * noise(vWorld.xz*2.4 - vec2(t*0.45,t*0.5));
+            water += uShallow * pow(caust, 1.5) * shallowK * 0.6;
+            vec3 col = water * (0.6 + 0.4 * max(dot(N, L), 0.0));
+            col = mix(col, uSky, clamp(0.02 + 0.55 * pow(1.0 - max(dot(N, V), 0.0), 5.0), 0.0, 1.0));
+            float ndh = max(dot(N, normalize(L+V)), 0.0);
+            col += uSunColor * (pow(ndh, 260.0)*2.4 + pow(ndh, 48.0)*0.1) * uSunStrength;
+            float fn = noise(vWorld.xz*4.0 + vec2(t*0.3, t*0.2));
+            float shore = 1.0 - smoothstep(0.0, 0.12 + fn*0.1, depth);
+            float bands = smoothstep(0.84, 1.0, sin(depth*24.0 - t*1.7 + fn*4.0)*0.5+0.5) * (1.0 - smoothstep(0.05, 0.6, depth));
+            col = mix(col, uFoam, clamp(shore*0.95 + bands*0.55, 0.0, 1.0) * (0.5 + 0.5*fn));
+            gl_FragColor = vec4(col, 1.0);
+            #include <tonemapping_fragment>
+            #include <encodings_fragment>
+            #include <fog_fragment>
+          }`
+      });
+      const geo = new THREE.PlaneGeometry(250, 200, 130, 105); geo.rotateX(-Math.PI / 2);
+      scene.add(new THREE.Mesh(geo, oceanMat));
+      sceneCtx.oceanMat = oceanMat;
+    }
+
+    function addTo(group, geo, material, x, y, z, opts) {
+      const m = new THREE.Mesh(geo, material); m.position.set(x, y, z);
+      m.castShadow = !(opts && opts.noShadow); m.receiveShadow = true; group.add(m); return m;
+    }
+
+    function createBuilding(w, h, d, wallHex, roofHex, opts) {
+      const o = opts || {}, grp = new THREE.Group();
+      addTo(grp, new THREE.BoxGeometry(w, h, d), mat(wallHex, { roughness: 0.85 }), 0, h / 2, 0);
+      const roofH = o.roofH || Math.min(w, d) * 0.55;
+      const roof = addTo(grp, new THREE.ConeGeometry(Math.max(w, d) * 0.76, roofH, 4), mat(roofHex, { roughness: 0.7 }), 0, h + roofH / 2, 0);
+      roof.rotation.y = Math.PI / 4;
+      const cols = Math.max(1, Math.round(w / 0.34));
+      const winGeo = new THREE.BoxGeometry(0.13, 0.16, 0.02);
+      for (let k = 0; k < cols; k++) {
+        const wx = -w / 2 + (k + 0.5) * (w / cols);
+        [d / 2 + 0.01, -d / 2 - 0.01].forEach((wz) => addTo(grp, winGeo, sceneCtx.windowMat, wx, h * 0.58, wz, { noShadow: true }));
+      }
+      return grp;
+    }
+
+    function addSmokeEmitter(scene, wx, wy, wz, count, colorHex, scale, rise) {
+      for (let s = 0; s < count; s++) {
+        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 * scale, 1), mat(colorHex, { transparent: true, opacity: 0.6, roughness: 1, depthWrite: false }));
+        puff.userData = { ox: wx, oy: wy, oz: wz, phase: s / count, rise, scale };
+        scene.add(puff); sceneCtx.smokeParticles.push(puff);
+      }
+    }
+
+    function buildTerrainMesh(isl) {
+      const t = isl.terrain, size = (t.radius * 1.35 + 1.4) * 2, geo = new THREE.PlaneGeometry(size, size, 90, 90);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setY(i, terrainHeight(isl, pos.getX(i), pos.getZ(i)));
+      geo.computeVertexNormals();
+      const nrm = geo.attributes.normal, colors = new Float32Array(pos.count * 3);
+      const c = new THREE.Color(), tmp = new THREE.Color();
+      const P = { seabed: lin(0x8d7d5c), wet: lin(0xbfa874), sand: lin(0xe8d4a2), grassL: lin(0x8db35a), grass: lin(0x5f8f3d), forest: lin(0x3e6a2c), rock: lin(0x8b8274), rockD: lin(0x5a524a), ash: lin(0x3b3634), plaza: lin(0xc7b897) };
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), slope = 1 - nrm.getY(i), n = fbm(x * 0.9 + t.seed * 4, z * 0.9 - t.seed, 3);
+        if (y < 0.03) c.copy(P.seabed).lerp(P.wet, smoothstep(-0.9, 0.03, y));
+        else if (y < 0.27) c.copy(P.wet).lerp(P.sand, smoothstep(0.03, 0.14, y));
+        else { c.copy(P.grassL).lerp(P.grass, smoothstep(0.35, 0.7, n)).lerp(P.forest, smoothstep(0.62, 0.85, n) * 0.8).lerp(tmp.copy(P.sand), 1 - smoothstep(0.27, 0.4, y)); }
+        const rk = smoothstep(0.3, 0.55, slope) + (t.type === "hill" ? smoothstep(t.peak * 0.85, t.peak * 1.1, y) * 0.6 : 0);
+        if (y > 0.2) c.lerp(n > 0.5 ? P.rock : P.rockD, clampNum(rk, 0, 1));
+        if (t.type === "volcano" && y > 0.9) c.lerp(P.rockD, smoothstep(0.9, 1.5, y)).lerp(P.ash, smoothstep(1.6, 2.3, y));
+        const pk = padWeight(isl, x, z); if (pk > 0 && y > 0.3) c.lerp(P.plaza, pk * 0.7);
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    function buildIslands(scene) {
+      ISLANDS.forEach((isl) => {
+        const group = new THREE.Group();
+        group.position.set(isl.pos[0], 0, isl.pos[2]);
+        group.userData.islandId = isl.id;
+        group.add(buildTerrainMesh(isl));
+        const H = (x, z) => terrainHeight(isl, x, z), wx = isl.pos[0], wz = isl.pos[2];
+        let topY = H(0, 0) + 2.0;
+
+        if (isl.id === "summit_hq") {
+          const y0 = isl._padH[0];
+          addTo(group, new THREE.CylinderGeometry(0.85, 0.95, 0.3, 8), mat(0xb8ad98), 0, y0 + 0.15, 0);
+          [0xf8f5ee, 0x06b6d4, 0xf8f5ee, 0x2563eb, 0xf8f5ee].forEach((hex, i) => {
+            const rb = 0.52 - i * 0.055;
+            addTo(group, new THREE.CylinderGeometry(rb - 0.055, rb, 0.5, 24), mat(hex, { roughness: 0.5 }), 0, y0 + 0.55 + i * 0.5, 0);
+          });
+          const gY = y0 + 2.8;
+          addTo(group, new THREE.CylinderGeometry(0.42, 0.42, 0.07, 24), mat(0x1e293b, { metalness: 0.6 }), 0, gY, 0);
+          addTo(group, new THREE.CylinderGeometry(0.24, 0.24, 0.42, 16), sceneCtx.lanternMat, 0, gY + 0.25, 0, { noShadow: true });
+          addTo(group, new THREE.SphereGeometry(0.28, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x06b6d4), 0, gY + 0.46, 0);
+          const rotor = new THREE.Group(); rotor.position.set(0, gY + 0.25, 0);
+          sceneCtx.beamMat = new THREE.MeshBasicMaterial({ color: lin(0xa5f3fc), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+          [0, Math.PI].forEach((rot) => {
+            const bg = new THREE.ConeGeometry(1.1, 8, 24, 1, true); bg.translate(0, -4, 0); bg.rotateZ(Math.PI / 2);
+            const bm = new THREE.Mesh(bg, sceneCtx.beamMat); bm.rotation.y = rot; bm.rotation.z = -0.08; rotor.add(bm);
+          });
+          group.add(rotor); sceneCtx.radarDish = rotor;
+          group.add(Object.assign(createBuilding(0.7, 0.45, 0.5, 0xf3ede1, 0x0891b2), { position: new THREE.Vector3(1.85, isl._padH[1], 0.85) }));
+          group.add(Object.assign(createBuilding(0.6, 0.42, 0.5, 0xeee6d6, 0x2563eb), { position: new THREE.Vector3(-1.85, isl._padH[2], 0.75) }));
+          topY = gY + 1.25;
+        } else if (isl.id === "web") {
+          const y0 = isl._padH[0];
+          const spire = addTo(group, new THREE.CylinderGeometry(0.32, 0.62, 1.9, 6), mat(0x1e293b, { metalness: 0.6, roughness: 0.25 }), 0, y0 + 0.95, 0);
+          addTo(group, new THREE.ConeGeometry(0.45, 0.7, 6), mat(0xf43f5e, { emissive: lin(0xe11d48), emissiveIntensity: 0.45 }), 0, y0 + 2.25, 0);
+          [1.2, 1.7].forEach((ry, idx) => {
+            const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.72 - idx * 0.14, 0.035, 10, 32), mat(0xfb7185, { emissive: lin(0xf43f5e), emissiveIntensity: 0.8 }));
+            rMesh.position.set(0, y0 + ry, 0);
+            rMesh.userData.speed = idx ? -1.4 : 1.1;
+            group.add(rMesh); sceneCtx.webRings.push(rMesh);
+          });
+          topY = y0 + 2.8;
+        } else if (isl.id === "crypto") {
+          const y0 = isl._padH[0];
+          addTo(group, new THREE.CylinderGeometry(0.95, 1.1, 0.26, 6), mat(0xd8cdb8), 0, y0 + 0.13, 0);
+          addTo(group, new THREE.CylinderGeometry(0.42, 0.56, 1.35, 6), mat(0x334155, { metalness: 0.4 }), 0, y0 + 0.8, 0);
+          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), mat(0xfde047, { emissive: lin(0xeab308), emissiveIntensity: 0.95, metalness: 0.6, roughness: 0.2 }));
+          star.position.set(0, y0 + 2.15, 0); star.userData.baseY = y0 + 2.15; star.castShadow = true;
+          group.add(star); sceneCtx.starCrystal = star;
+          topY = y0 + 2.9;
+        } else if (isl.id === "rev") {
+          const y0 = isl._padH[0];
+          const forge = createBuilding(1.3, 0.75, 0.95, 0xd8cdb8, 0x4c1d95, { roofH: 0.5 });
+          forge.position.set(0, y0, 0); group.add(forge);
+          addTo(group, new THREE.BoxGeometry(0.24, 0.9, 0.24), mat(0x475569), 0.42, y0 + 1.05, -0.22);
+          addSmokeEmitter(scene, wx + 0.42, y0 + 1.55, wz - 0.22, 5, 0xcbd5e1, 0.8, 1.6);
+          const cry = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), mat(0xc4b5fd, { emissive: lin(0x8b5cf6), emissiveIntensity: 0.95, metalness: 0.35, roughness: 0.2 }));
+          cry.position.set(0, y0 + 2.05, 0); cry.userData.baseY = y0 + 2.05; cry.castShadow = true;
+          group.add(cry); sceneCtx.revCrystal = cry;
+          topY = y0 + 2.75;
+        } else if (isl.id === "pwn") {
+          const peakH = Math.max(H(0, 0), H(0.3, 0));
+          const lava = new THREE.Mesh(new THREE.CircleGeometry(0.52, 32), new THREE.MeshBasicMaterial({ color: lin(0xff6a1a), toneMapped: false }));
+          lava.rotation.x = -Math.PI / 2; lava.position.set(0, peakH + 0.12, 0); group.add(lava); sceneCtx.lavaMesh = lava;
+          const lLight = new THREE.PointLight(0xff6a1a, 1.4, 9, 2); lLight.position.set(0, peakH + 0.9, 0); group.add(lLight); sceneCtx.lavaLight = lLight;
+          addSmokeEmitter(scene, wx, peakH + 0.5, wz, 7, 0x6b6763, 1.5, 2.7);
+          const [bx, bz] = isl.pads[0], bh = isl._padH[0];
+          addTo(group, new THREE.CylinderGeometry(0.05, 0.1, 1.5, 6), mat(0x9ca3af, { metalness: 0.7 }), bx, bh + 0.75, bz);
+          const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color: lin(0xff2a2a), toneMapped: false }));
+          beacon.position.set(bx, bh + 1.55, bz); group.add(beacon); sceneCtx.beacon = beacon;
+          topY = peakH + 2.3;
+        } else if (isl.id === "dfir") {
+          const y0 = isl._padH[0];
+          addTo(group, new THREE.CylinderGeometry(0.62, 0.7, 0.6, 24), mat(0xf1f5f9), 0, y0 + 0.3, 0);
+          addTo(group, new THREE.SphereGeometry(0.62, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xcbd5e1, { metalness: 0.55, roughness: 0.3 }), 0, y0 + 0.6, 0);
+          const dish = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.4), mat(0x10b981, { side: THREE.DoubleSide, emissive: lin(0x059669), emissiveIntensity: 0.6 }));
+          dish.position.set(0, y0 + 1.45, 0); dish.rotation.x = Math.PI * 0.55;
+          group.add(dish); sceneCtx.dfirDish = dish;
+          const [mx, mz] = isl.pads[1];
+          addTo(group, new THREE.BoxGeometry(0.26, 0.9, 0.26), mat(0x10b981, { emissive: lin(0x059669), emissiveIntensity: 0.7 }), mx, isl._padH[1] + 0.45, mz);
+          topY = y0 + 2.35;
+        } else if (isl.id === "osint") {
+          const y0 = isl._padH[0];
+          const hall = createBuilding(0.95, 0.48, 0.72, 0xf6f1e7, 0x2563eb, { roofH: 0.44 });
+          hall.position.set(0, y0, -0.2); group.add(hall);
+          [-0.65, 0.65].forEach((dx) => {
+            const dish = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), mat(0x60a5fa, { side: THREE.DoubleSide, metalness: 0.5 }));
+            dish.position.set(dx, y0 + 1.05, 0.35); dish.rotation.x = Math.PI * 0.55;
+            group.add(dish); sceneCtx.osintDishes.push(dish);
+          });
+          const shoreR = shoreDistance(isl, 0, -1), pierStart = shoreR - 0.8, pierEnd = shoreR + 1.5;
+          addTo(group, new THREE.BoxGeometry(0.62, 0.07, pierEnd - pierStart), mat(0x9b6b3f), 0, 0.36, -(pierStart + (pierEnd - pierStart) / 2));
+          topY = y0 + 2.0;
+        }
+
+        isl.labelY = topY;
+        const ringR = isl.terrain.radius * 1.22;
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(ringR, ringR + 0.15, 96),
+          new THREE.MeshBasicMaterial({ color: lin(isl.color), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+        );
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; group.add(ring); sceneCtx.islandRings[isl.id] = ring;
+        scene.add(group);
+        const proxy = new THREE.Mesh(new THREE.CylinderGeometry(isl.terrain.radius * 1.05, isl.terrain.radius * 1.12, topY + 0.8, 18), new THREE.MeshBasicMaterial({ visible: false }));
+        proxy.position.y = (topY + 0.8) / 2 - 0.3; proxy.userData.islandId = isl.id; group.add(proxy); sceneCtx.pickables.push(proxy);
+      });
+    }
+
+    function buildVegetation(scene) {
+      const pines = [], rounds = [];
+      ISLANDS.forEach((isl) => {
+        const rng = seededRng(isl.terrain.seed * 13.7);
+        for (let tries = 0, placed = 0; tries < 700 && placed < 26; tries++) {
+          const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * isl.terrain.radius * 1.12;
+          const x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrainHeight(isl, x, z);
+          if (h < 0.42 || (isl.terrain.type === "volcano" && h > 1.5)) continue;
+          if (isl.pads.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr * 1.4 + 0.25)) continue;
+          const e = { x: isl.pos[0] + x, y: h - 0.02, z: isl.pos[2] + z, s: 0.72 + rng() * 0.5, rot: rng() * 6.28, tint: rng() };
+          (h > 0.9 || rng() < 0.45 ? pines : rounds).push(e); placed++;
+        }
+      });
+      const dummy = new THREE.Object3D(), col = new THREE.Color();
+      function inst(geo, material, list, colorFn) {
+        if (!list.length) return;
+        const m = new THREE.InstancedMesh(geo, material, list.length);
+        list.forEach((e, i) => {
+          dummy.position.set(e.x, e.y, e.z); dummy.rotation.set(0, e.rot, 0); dummy.scale.setScalar(e.s); dummy.updateMatrix();
+          m.setMatrixAt(i, dummy.matrix); if (colorFn) m.setColorAt(i, colorFn(e));
+        });
+        m.castShadow = true; m.receiveShadow = true; scene.add(m);
+      }
+      const trunkGeo = new THREE.CylinderGeometry(0.035, 0.05, 0.3, 6); trunkGeo.translate(0, 0.15, 0);
+      const pineGeo = new THREE.ConeGeometry(0.24, 0.72, 8); pineGeo.translate(0, 0.62, 0);
+      const roundGeo = new THREE.IcosahedronGeometry(0.26, 1); roundGeo.translate(0, 0.48, 0);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true });
+      inst(trunkGeo, mat(0x6b4a2f), pines.concat(rounds));
+      inst(pineGeo, leafMat, pines, (e) => col.copy(lin(e.tint > 0.5 ? 0x2f5d34 : 0x3a6b3a)));
+      inst(roundGeo, leafMat, rounds, (e) => col.copy(lin(e.tint > 0.5 ? 0x5c8f3a : 0x6f9e3f)));
+    }
+
+    function buildBridgesAndArcs(scene) {
+      const planks = [];
+      DOMAIN_IDS.forEach((id, idx) => {
+        const a = ISLAND_BY_ID.summit_hq, b = ISLAND_BY_ID[id];
+        const dx = b.pos[0] - a.pos[0], dz = b.pos[2] - a.pos[2], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+        const ra = shoreDistance(a, ux, uz) - 0.5, rb = shoreDistance(b, -ux, -uz) - 0.5;
+        const sx = a.pos[0] + ux * ra, sz = a.pos[2] + uz * ra, ex = b.pos[0] - ux * rb, ez = b.pos[2] - uz * rb;
+        const span = Math.hypot(ex - sx, ez - sz), yaw = Math.atan2(ux, uz);
+        const n = Math.floor(span / 0.25);
+        for (let i = 0; i <= n; i++) {
+          const s = i / n;
+          planks.push({ x: sx + (ex - sx) * s, y: 0.38 - 0.22 * 4 * s * (1 - s), z: sz + (ez - sz) * s, yaw });
+        }
+        const p0 = new THREE.Vector3(a.pos[0], a.labelY - 1.2, a.pos[2]);
+        const p2 = new THREE.Vector3(b.pos[0], b.labelY - 1.2, b.pos[2]);
+        const mid = p0.clone().add(p2).multiplyScalar(0.5); mid.y += 4.0;
+        const curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(44)), new THREE.LineDashedMaterial({ color: lin(b.color), dashSize: 0.35, gapSize: 0.3, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        line.computeLineDistances(); scene.add(line);
+        for (let k = 0; k < 2; k++) {
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: lin(b.color), toneMapped: false }));
+          scene.add(bead); sceneCtx.pulseBeads.push({ mesh: bead, curve, offset: (idx * 0.16 + k * 0.5) % 1, speed: 0.17 });
+        }
+      });
+      const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.64, 0.045, 0.16), mat(0xa8784a), planks.length);
+      const dummy = new THREE.Object3D();
+      planks.forEach((p, i) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.yaw, 0); dummy.updateMatrix(); pm.setMatrixAt(i, dummy.matrix); });
+      pm.castShadow = true; pm.receiveShadow = true; scene.add(pm);
+    }
+
+    function buildSailboatsAndClouds(scene) {
+      const hullGeo = new THREE.BoxGeometry(0.7, 0.16, 0.3), sailGeo = new THREE.ConeGeometry(0.32, 0.95, 3);
+      for (let i = 0; i < 4; i++) {
+        const b = new THREE.Group();
+        addTo(b, hullGeo, mat(0xf4f1ea), 0, 0.08, 0);
+        addTo(b, sailGeo, mat(i % 2 ? 0xe0f2fe : 0xfef3c7), 0, 0.65, 0);
+        b.userData = { rx: 24 + (i % 2) * 3, rz: 18 + (i % 2) * 2.5, phase: i * 1.57, speed: 0.04, dir: i % 2 ? 1 : -1 };
+        scene.add(b); sceneCtx.sailboats.push(b);
+      }
+      const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.8, depthWrite: false });
+      const rng = seededRng(4.2);
+      for (let i = 0; i < 6; i++) {
+        const g = new THREE.Group();
+        for (let k = 0; k < 4; k++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), cMat);
+          m.scale.set(1.3, 0.6, 1.0); m.position.set((k - 1.5) * 0.85, rng() * 0.25, (rng() - 0.5) * 0.9); g.add(m);
+        }
+        g.position.set(-36 + rng() * 72, 12 + rng() * 2.5, -20 + rng() * 40);
+        g.userData = { speed: 0.28 + rng() * 0.22 };
+        scene.add(g); sceneCtx.clouds.push(g);
+      }
+      sceneCtx.cloudMat = cMat;
+    }
+
+    function refresh3DBalloons() {
+      if (!sceneCtx.ready) return;
+      sceneCtx.balloonObjects.forEach((b) => {
+        sceneCtx.scene.remove(b.group);
+        if (b.tagEl && b.tagEl.parentNode) b.tagEl.parentNode.removeChild(b.tagEl);
+      });
+      sceneCtx.balloonObjects = [];
+      let localB = [];
+      try { localB = JSON.parse(localStorage.getItem(STORAGE_KEYS.BALLOONS) || "[]"); } catch (e) {}
+      const list = [...localB, ...(APP_STATE.data.balloons || [])].slice(0, 36);
+      const layer = document.getElementById("labels-layer"), myCallsign = localStorage.getItem(STORAGE_KEYS.CALLSIGN) || "";
+      const osintIsl = ISLAND_BY_ID.osint;
+
+      list.forEach((entry, idx) => {
+        const isl = ISLAND_BY_ID[entry.domain_id] || osintIsl;
+        const grp = new THREE.Group();
+        const env = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 14), mat(isl.color, { roughness: 0.45 }));
+        env.position.y = 0.85; env.castShadow = true; grp.add(env);
+        addTo(grp, new THREE.BoxGeometry(0.2, 0.14, 0.2), mat(0x7a4b25), 0, 0.08, 0, { noShadow: true });
+        grp.scale.setScalar(0.6);
+
+        const ang = idx * 2.39996, ring = isl.terrain.radius * 1.1 + (idx % 3) * 0.55;
+        const ax = isl.pos[0] + Math.cos(ang) * ring, az = isl.pos[2] + Math.sin(ang) * ring * 0.85, baseY = 3.2 + (idx % 4) * 0.55;
+        grp.position.set(ax, baseY, az);
+        sceneCtx.scene.add(grp);
+
+        const tag = document.createElement("div");
+        tag.className = "balloon-tag" + (myCallsign && myCallsign.toLowerCase() === String(entry.callsign).toLowerCase() ? " is-mine" : "");
+        tag.textContent = String(entry.callsign || "UM-Squad");
+        tag.addEventListener("click", (e) => { e.stopPropagation(); focusIsland(isl.id); });
+        layer.appendChild(tag);
+        sceneCtx.balloonObjects.push({ group: grp, tagEl: tag, tagOn: false, baseX: ax, baseY, baseZ: az, phase: idx * 1.3 });
+      });
+    }
+
+    function rebuildPillStacksDom() {
+      const layer = document.getElementById("labels-layer");
+      ISLANDS.forEach((isl) => {
+        if (document.getElementById("pill-stack-" + isl.id)) return;
+        const stack = document.createElement("div");
+        stack.id = "pill-stack-" + isl.id;
+        stack.className = "island-pill-stack";
+        stack.style.setProperty("--pill-bg", isl.color);
+        const btn = document.createElement("button");
+        btn.className = "header-pill";
+        btn.innerHTML = `<span class="marker-icon"><span class="gi">${ISLAND_ICONS[isl.id]}</span></span><span class="name-full">${escapeHtml(isl.name)}</span><span class="name-short">${escapeHtml(isl.short)}</span><span id="pill-prog-${isl.id}" class="marker-progress">0/3</span>`;
+        btn.addEventListener("click", (e) => { e.stopPropagation(); focusIsland(isl.id); });
+        stack.appendChild(btn);
+        const stem = document.createElement("div"); stem.className = "marker-stem"; stack.appendChild(stem);
+        stack.addEventListener("mouseenter", () => { APP_STATE.hoveredIslandId = isl.id; });
+        stack.addEventListener("mouseleave", () => { APP_STATE.hoveredIslandId = null; });
+        layer.appendChild(stack);
+      });
+    }
+
+    function worldToMini(x, z) { return [(x - MINIMAP.x0) * MINIMAP.scale, (z - MINIMAP.z0) * MINIMAP.scale]; }
+    function buildMinimap() {
+      const svg = document.getElementById("minimap-svg");
+      let shapes = "";
+      ISLANDS.forEach((isl) => {
+        const pts = [];
+        for (let k = 0; k < 32; k++) {
+          const a = (k / 32) * Math.PI * 2;
+          let r = 0; for (; r < isl.terrain.radius * 1.4; r += 0.16) if (terrainRaw(isl, Math.cos(a) * r, Math.sin(a) * r) < 0) break;
+          const [mx, mz] = worldToMini(isl.pos[0] + Math.cos(a) * r, isl.pos[2] + Math.sin(a) * r);
+          pts.push(mx.toFixed(1) + "," + mz.toFixed(1));
+        }
+        const [cx, cz] = worldToMini(isl.pos[0], isl.pos[2]);
+        shapes += `<g class="mm-isl" data-id="${isl.id}" style="cursor:pointer"><polygon points="${pts.join(" ")}" fill="#c9b98a" stroke="${isl.color}" stroke-width="1.5" fill-opacity="0.9"/><circle cx="${cx.toFixed(1)}" cy="${cz.toFixed(1)}" r="2.8" fill="${isl.color}"/></g>`;
+      });
+      svg.innerHTML = `<rect width="172" height="116" fill="#0d3552"/>${shapes}<polygon id="mm-view" points="" fill="rgba(255,255,255,0.08)" stroke="#fff" stroke-width="1"/>`;
+      svg.addEventListener("click", (e) => {
+        const g = e.target.closest && e.target.closest(".mm-isl");
+        if (g) { focusIsland(g.getAttribute("data-id")); return; }
+        const rect = svg.getBoundingClientRect();
+        const mx = ((e.clientX - rect.left) / rect.width) * 172, mz = ((e.clientY - rect.top) / rect.height) * 116;
+        APP_STATE.focusedIslandId = null;
+        sceneCtx.camGoal.x = clampNum(mx / MINIMAP.scale + MINIMAP.x0, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
+        sceneCtx.camGoal.z = clampNum(mz / MINIMAP.scale + MINIMAP.z0, PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
+      });
+    }
+
+    function computeOverviewFit() {
+      const W = window.innerWidth, H = window.innerHeight;
+      const ratio = CAM_OVERVIEW_DIST / CAM_OVERVIEW_HEIGHT;
+      const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 300);
+      for (let h = 24; h <= 76; h += 1.5) {
+        cam.position.set(0, h, h * ratio);
+        cam.lookAt(0, 0, 0);
+        cam.updateMatrixWorld();
+        let ok = true;
+        for (const isl of ISLANDS) {
+          const p = new THREE.Vector3(isl.pos[0], isl.labelY, isl.pos[2]).project(cam);
+          const sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H;
+          if (sx < 110 || sx > W - 110 || sy < 115 || sy > H - 125) { ok = false; break; }
+        }
+        if (ok) return { x: 0, z: 0, height: h * 1.05, dist: h * 1.05 * ratio };
+      }
+      return { x: 0, z: 0, height: 38, dist: 38 * ratio };
+    }
+
+    function flyCameraToOverview() {
+      const ov = sceneCtx.overview || { x: 0, z: 0, height: CAM_OVERVIEW_HEIGHT, dist: CAM_OVERVIEW_DIST };
+      sceneCtx.camGoal.x = ov.x; sceneCtx.camGoal.z = ov.z;
+      sceneCtx.camGoal.height = ov.height; sceneCtx.camGoal.dist = ov.dist;
+    }
+
+    function flyCameraToIsland(isl) {
+      const drawerOffset = window.innerWidth > 860 ? 3.8 : 0;
+      sceneCtx.camGoal.x = clampNum(isl.pos[0] + drawerOffset, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
+      sceneCtx.camGoal.z = clampNum(isl.pos[2] + (window.innerWidth > 860 ? 0 : 1.5), PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
+      sceneCtx.camGoal.height = CAM_FOCUS_HEIGHT; sceneCtx.camGoal.dist = CAM_FOCUS_DIST;
+    }
+
+    function init3DScene() {
+      if (typeof window.THREE === "undefined") {
+        document.getElementById("webgl-fallback").classList.add("is-visible");
+        document.getElementById("loader").classList.add("is-done");
+        return;
+      }
+      try {
+        const container = document.getElementById("canvas-container");
+        const env = computeTargetEnv();
+        sceneCtx.env = {
+          fog: env.fog.clone(), deep: env.deep.clone(), shallow: env.shallow.clone(), sky: env.sky.clone(),
+          sun: env.sun.clone(), hemiSky: env.hemiSky.clone(), hemiGround: env.hemiGround.clone(),
+          sunDir: env.sunDir.clone(), sunIntensity: env.sunIntensity, hemiIntensity: env.hemiIntensity,
+          lantern: env.lantern, beam: env.beam, windowGlow: env.windowGlow, fogDensity: env.fogDensity
+        };
+        const scene = new THREE.Scene();
+        scene.background = env.fog.clone(); scene.fog = new THREE.FogExp2(env.fog.clone(), env.fogDensity);
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 300);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+        container.appendChild(renderer.domElement);
+
+        sceneCtx.scene = scene; sceneCtx.camera = camera; sceneCtx.renderer = renderer;
+        sceneCtx.hemiLight = new THREE.HemisphereLight(env.hemiSky, env.hemiGround, env.hemiIntensity);
+        scene.add(sceneCtx.hemiLight);
+        const sunLight = new THREE.DirectionalLight(env.sun, env.sunIntensity);
+        sunLight.position.copy(env.sunDir).multiplyScalar(42); sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(1024, 1024);
+        const d = 26; sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d; sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+        scene.add(sunLight); sceneCtx.sunLight = sunLight;
+        sceneCtx.windowMat = mat(0x334155, { emissive: lin(0xffc46b), emissiveIntensity: env.windowGlow });
+        sceneCtx.lanternMat = mat(0xfff1b8, { emissive: lin(0xffd36b), emissiveIntensity: 0.8 + env.windowGlow });
+
+        buildOcean(scene, env);
+        buildIslands(scene);
+        buildVegetation(scene);
+        buildBridgesAndArcs(scene);
+        buildSailboatsAndClouds(scene);
+        buildMinimap();
+        rebuildPillStacksDom();
+
+        const domEl = renderer.domElement;
+        let isDragging = false, lastX = 0, lastY = 0, moved = 0;
+        const ray = new THREE.Raycaster(), pVec = new THREE.Vector2();
+        const pick = (cx, cy) => {
+          const r = domEl.getBoundingClientRect();
+          pVec.x = ((cx - r.left) / r.width) * 2 - 1; pVec.y = -((cy - r.top) / r.height) * 2 + 1;
+          ray.setFromCamera(pVec, camera);
+          const hits = ray.intersectObjects(sceneCtx.pickables, true);
+          return hits.length ? hits[0].object.userData.islandId : null;
+        };
+        domEl.addEventListener("pointerdown", (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; moved = 0; });
+        window.addEventListener("pointermove", (e) => {
+          const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+          if (isDragging) {
+            moved += Math.hypot(dx, dy);
+            const scale = sceneCtx.camCurr.height * 0.0017;
+            sceneCtx.camGoal.x = clampNum(sceneCtx.camGoal.x - dx * scale, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
+            sceneCtx.camGoal.z = clampNum(sceneCtx.camGoal.z - dy * scale, PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
+            return;
+          }
+          if (e.target === domEl) {
+            const h = pick(e.clientX, e.clientY);
+            APP_STATE.hoveredIslandId = h; domEl.style.cursor = h ? "pointer" : "grab";
+          }
+        });
+        window.addEventListener("pointerup", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (moved < 6 && e.target === domEl) {
+            const id = pick(e.clientX, e.clientY);
+            if (id) focusIsland(id); else goOverview();
+          }
+        });
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          sceneCtx.camGoal.height = clampNum(sceneCtx.camGoal.height * (1 + e.deltaY * 0.0008), 9, 52);
+          sceneCtx.camGoal.dist = sceneCtx.camGoal.height * (CAM_OVERVIEW_DIST / CAM_OVERVIEW_HEIGHT);
+        }, { passive: false });
+
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          sceneCtx.overview = computeOverviewFit();
+        });
+
+        sceneCtx.ready = true;
+        sceneCtx.overview = computeOverviewFit();
+        flyCameraToOverview();
+        refreshAllUI();
+        animate3D();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("webgl-fallback").classList.add("is-visible");
+        document.getElementById("loader").classList.add("is-done");
+      }
+    }
+
+    const clock = typeof window.THREE !== "undefined" ? new THREE.Clock() : null;
+    const _tmpV = typeof window.THREE !== "undefined" ? new THREE.Vector3() : null;
+    const _mmRay = typeof window.THREE !== "undefined" ? new THREE.Raycaster() : null;
+    const _mmPlane = typeof window.THREE !== "undefined" ? new THREE.Plane(new THREE.Vector3(0, 1, 0), 0) : null;
+
+    function animate3D() {
+      if (!sceneCtx.ready) return;
+      requestAnimationFrame(animate3D);
+      const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
+      const lerpAmt = 1 - Math.exp(-(sceneCtx.frame < 80 ? 2.5 : 6.2) * dt);
+      sceneCtx.frame++;
+
+      const g = sceneCtx.camGoal, c = sceneCtx.camCurr;
+      c.x += (g.x - c.x) * lerpAmt; c.z += (g.z - c.z) * lerpAmt;
+      c.height += (g.height - c.height) * lerpAmt; c.dist += (g.dist - c.dist) * lerpAmt;
+      sceneCtx.camera.position.set(c.x, c.height, c.z + c.dist);
+      sceneCtx.camera.lookAt(c.x, 0, c.z);
+
+      // Smooth environment lerp
+      const T = computeTargetEnv(), E = sceneCtx.env, ek = 1 - Math.exp(-3.0 * dt);
+      ["fog", "deep", "shallow", "sky", "sun", "hemiSky", "hemiGround"].forEach((k) => E[k].lerp(T[k], ek));
+      E.sunDir.lerp(T.sunDir, ek).normalize();
+      ["sunIntensity", "hemiIntensity", "beam", "windowGlow", "fogDensity"].forEach((k) => E[k] += (T[k] - E[k]) * ek);
+      sceneCtx.scene.background.copy(E.fog); sceneCtx.scene.fog.color.copy(E.fog); sceneCtx.scene.fog.density = E.fogDensity;
+      sceneCtx.sunLight.color.copy(E.sun); sceneCtx.sunLight.intensity = E.sunIntensity; sceneCtx.sunLight.position.copy(E.sunDir).multiplyScalar(42);
+      sceneCtx.hemiLight.color.copy(E.hemiSky); sceneCtx.hemiLight.groundColor.copy(E.hemiGround); sceneCtx.hemiLight.intensity = E.hemiIntensity;
+      if (sceneCtx.beamMat) sceneCtx.beamMat.opacity = E.beam;
+      sceneCtx.windowMat.emissiveIntensity = E.windowGlow;
+      const u = sceneCtx.oceanMat.uniforms;
+      u.uTime.value = elapsed; u.uDeep.value.copy(E.deep); u.uShallow.value.copy(E.shallow); u.uSky.value.copy(E.sky);
+      u.uSunColor.value.copy(E.sun); u.uSunDir.value.copy(E.sunDir); u.uSunStrength.value = clampNum(E.sunIntensity / 2.25, 0.25, 1.2);
+
+      // Micro-animations
+      if (sceneCtx.radarDish) sceneCtx.radarDish.rotation.y = elapsed * 0.85;
+      sceneCtx.webRings.forEach((r) => { r.rotation.z = elapsed * r.userData.speed; r.rotation.x = Math.sin(elapsed * 0.8) * 0.35; });
+      if (sceneCtx.starCrystal) { sceneCtx.starCrystal.rotation.y = elapsed * 1.1; sceneCtx.starCrystal.position.y = sceneCtx.starCrystal.userData.baseY + Math.sin(elapsed * 2.2) * 0.12; }
+      if (sceneCtx.revCrystal) { sceneCtx.revCrystal.rotation.y = -elapsed; sceneCtx.revCrystal.position.y = sceneCtx.revCrystal.userData.baseY + Math.sin(elapsed * 2.3) * 0.1; }
+      if (sceneCtx.dfirDish) sceneCtx.dfirDish.rotation.y = Math.sin(elapsed * 0.8) * 0.9;
+      sceneCtx.osintDishes.forEach((d, i) => { d.rotation.y = Math.sin(elapsed * 0.9 + i) * 0.8; });
+      if (sceneCtx.lavaLight) sceneCtx.lavaLight.intensity = 1.3 + Math.sin(elapsed * 4.5) * 0.35;
+      if (sceneCtx.beacon) sceneCtx.beacon.visible = Math.sin(elapsed * 5.0) > -0.2;
+
+      sceneCtx.smokeParticles.forEach((puff) => {
+        const ud = puff.userData, p = (elapsed * 0.18 + ud.phase) % 1;
+        puff.position.set(ud.ox + Math.sin(elapsed * 0.6 + ud.phase * 6) * 0.2 + p * 0.7, ud.oy + p * ud.rise, ud.oz + Math.cos(elapsed * 0.5 + ud.phase * 5) * 0.18);
+        puff.scale.setScalar(0.5 + p * 1.5); puff.material.opacity = Math.sin(p * Math.PI) * 0.5;
+      });
+      sceneCtx.sailboats.forEach((b) => {
+        const r = b.userData, a = r.phase + elapsed * r.speed * r.dir;
+        b.position.set(Math.cos(a) * r.rx, Math.sin(elapsed * 1.5 + r.phase) * 0.03, Math.sin(a) * r.rz);
+        b.rotation.y = -Math.atan2(Math.cos(a) * r.rz * r.dir, -Math.sin(a) * r.rx * r.dir);
+      });
+      sceneCtx.clouds.forEach((cl) => { cl.position.x += cl.userData.speed * dt; if (cl.position.x > 42) cl.position.x = -42; });
+      sceneCtx.pulseBeads.forEach((b) => b.mesh.position.copy(b.curve.getPoint((elapsed * b.speed + b.offset) % 1)));
+
+      // Flag-capture 3D shockwave animation
+      for (let i = sceneCtx.shockwaves.length - 1; i >= 0; i--) {
+        const sw = sceneCtx.shockwaves[i];
+        sw.age += dt;
+        const p = sw.age / sw.maxAge;
+        if (p >= 1) { sceneCtx.scene.remove(sw.mesh); sceneCtx.shockwaves.splice(i, 1); continue; }
+        sw.mesh.scale.setScalar(1 + p * 11);
+        sw.mesh.position.y = 1.6 + p * 2.5;
+        sw.mesh.material.opacity = (1 - p) * 0.9;
+      }
+
+      // Project 3D island pills & balloons
+      const panelOpen = !!document.querySelector(".cream-drawer.is-open, .modal-backdrop.is-open");
+      ISLANDS.forEach((isl) => {
+        const ring = sceneCtx.islandRings[isl.id];
+        const isF = APP_STATE.focusedIslandId === isl.id, isH = APP_STATE.hoveredIslandId === isl.id;
+        if (ring) ring.material.opacity += ((isF ? 0.85 : (isH ? 0.5 : 0)) - ring.material.opacity) * 0.14;
+        const stack = document.getElementById("pill-stack-" + isl.id);
+        if (!stack) return;
+        stack.classList.toggle("is-hovered", isH); stack.classList.toggle("is-focused", isF);
+        const v = _tmpV.set(isl.pos[0], isl.labelY, isl.pos[2]).clone().project(sceneCtx.camera);
+        const vis = v.z <= 1 && v.x > -1.15 && v.x < 1.15 && v.y > -1.15 && v.y < 1.25;
+        stack.style.opacity = vis ? "1" : "0";
+        if (vis) stack.style.transform = `translate3d(${((v.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * window.innerHeight).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      });
+
+      sceneCtx.balloonObjects.forEach((b) => {
+        b.group.position.x = b.baseX + Math.sin(elapsed * 0.24 + b.phase) * 0.7;
+        b.group.position.y = b.baseY + Math.sin(elapsed * 0.9 + b.phase) * 0.2;
+        b.group.position.z = b.baseZ + Math.cos(elapsed * 0.2 + b.phase) * 0.5;
+        const v = _tmpV.copy(b.group.position).add({ x: 0, y: 1.1, z: 0 }).project(sceneCtx.camera);
+        const on = !panelOpen && v.z <= 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.2;
+        if (on !== b.tagOn) { b.tagOn = on; b.tagEl.classList.toggle("is-on", on); }
+        if (on) b.tagEl.style.transform = `translate3d(${((v.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * window.innerHeight).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      });
+
+      if (sceneCtx.frame % 8 === 0) {
+        const poly = document.getElementById("mm-view"), hit = new THREE.Vector3();
+        if (poly && _mmRay) {
+          const pts = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([nx,ny]) => {
+            _mmRay.setFromCamera(new THREE.Vector2(nx,ny), sceneCtx.camera);
+            if (_mmRay.ray.intersectPlane(_mmPlane, hit)) {
+              const [mx, mz] = worldToMini(hit.x, hit.z);
+              return clampNum(mx, 1, 171).toFixed(1) + "," + clampNum(mz, 1, 115).toFixed(1);
+            }
+            return "0,0";
+          });
+          poly.setAttribute("points", pts.join(" "));
+          document.getElementById("minimap-coords").textContent = c.x.toFixed(1) + ", " + c.z.toFixed(1);
+        }
+      }
+      if (sceneCtx.frame === 3) document.getElementById("loader").classList.add("is-done");
+      sceneCtx.renderer.render(sceneCtx.scene, sceneCtx.camera);
+    }
+
+    /* ==========================================================================
+       6. LIQUID MORPH DRAWER, 6 BESPOKE X-RAY WORKBENCHES & SUMMIT HUB
+       ========================================================================== */
+    function rectOf(el) {
+      if (!el || !el.getBoundingClientRect) return null;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+    }
+    function sourceRect(src) {
+      if (typeof src === "string") {
+        const st = document.getElementById("pill-stack-" + src);
+        return st && st.style.opacity !== "0" ? rectOf(st.querySelector(".header-pill")) : null;
+      }
+      return rectOf(src);
+    }
+    function liquidMorph(from, to, accent, mode) {
+      return new Promise((resolve) => {
+        if (!from || !to || !document.body.animate) { resolve(null); return; }
+        const blob = document.createElement("div");
+        blob.className = "liquid-blob"; blob.style.setProperty("--blob-accent", accent || "#06b6d4");
+        document.body.appendChild(blob);
+        const f = (r, rad, ex) => Object.assign({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: rad + "px" }, ex);
+        const pillH = Math.max(from.height, 36);
+        const midW = Math.min(to.width, Math.max(from.width * 1.4, to.width * 0.6));
+        const mid = { left: to.left + (to.width - midW) / 2, top: to.top, width: midW, height: pillH * 1.2 };
+        const frames = mode === "open"
+          ? [f(from, pillH/2, {offset:0, opacity:0.75}), f(mid, pillH*0.6, {offset:0.4, opacity:1}), f(to, 24, {offset:1, opacity:1})]
+          : [f(to, 24, {offset:0, opacity:1}), f(mid, pillH*0.6, {offset:0.5, opacity:1}), f(from, pillH/2, {offset:1, opacity:0})];
+        const anim = blob.animate(frames, { duration: mode === "open" ? 540 : 400, fill: "forwards" });
+        anim.onfinish = () => resolve(blob); anim.oncancel = () => { blob.remove(); resolve(null); };
+      });
+    }
+    async function liquidOpen(measureEl, show, src, accent) {
+      const token = ++APP_STATE.panelToken;
+      playSfx("morph");
+      const blob = await liquidMorph(sourceRect(src), rectOf(measureEl), accent, "open");
+      if (token !== APP_STATE.panelToken) { if (blob) blob.remove(); return; }
+      show();
+      if (blob) { setTimeout(() => blob.remove(), 200); }
+    }
+
+    function hideDrawerInstant() {
+      const d = document.getElementById("cream-drawer");
+      d.classList.remove("is-open"); d.setAttribute("aria-hidden", "true");
+    }
+    function hideModalInstant(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove("is-open"); const p = m.querySelector(".report-paper"); if (p) p.classList.remove("is-shown"); }
+    }
+    function closeDrawer() {
+      APP_STATE.panelToken++; APP_STATE.expandToken++;
+      const d = document.getElementById("cream-drawer");
+      if (d.classList.contains("is-open")) {
+        const s = APP_STATE.drawerSource || {};
+        const from = rectOf(d); hideDrawerInstant();
+        const to = sourceRect(s.src);
+        if (from && to) liquidMorph(to, from, s.accent, "close").then((b) => { if (b) b.remove(); });
+      }
+      APP_STATE.focusedIslandId = null; flyCameraToOverview(); setDockActive("dock-overview");
+    }
+    function closeModal(id) {
+      hideModalInstant(id);
+      if (!document.getElementById("cream-drawer").classList.contains("is-open") && !APP_STATE.tourActive) {
+        APP_STATE.focusedIslandId = null; flyCameraToOverview(); setDockActive("dock-overview");
+      }
+    }
+    function setDockActive(id) {
+      ["dock-overview", "dock-summit", "dock-manifesto", "dock-tour", "dock-search"].forEach((k) => {
+        const el = document.getElementById(k); if (el) el.classList.toggle("is-active", k === id);
+      });
+    }
+    function goOverview() {
+      stopGuidedTour(true); APP_STATE.expandToken++;
+      hideDrawerInstant(); hideModalInstant("report-modal");
+      APP_STATE.focusedIslandId = null; flyCameraToOverview(); setDockActive("dock-overview");
+    }
+
+    function launchBeginnerFirstFlag() {
+      playSfx("click");
+      focusIsland("web", "lab");
+      showToast("Mission: Change alg to 'none' & role to 'summit_admin' to capture your first flag!", "bolt");
+    }
+
+    function focusIsland(islandId, tab) {
+      const isl = ISLAND_BY_ID[islandId]; if (!isl) return;
+      if (APP_STATE.tourActive) stopGuidedTour(true);
+      hideModalInstant("report-modal"); hideDrawerInstant();
+      APP_STATE.focusedIslandId = islandId;
+      APP_STATE.activeTab = tab || (islandId === "summit_hq" ? "radar" : "lab");
+      flyCameraToIsland(isl);
+      setDockActive(islandId === "summit_hq" ? "dock-summit" : "");
+      const token = ++APP_STATE.expandToken;
+      setTimeout(() => {
+        if (token !== APP_STATE.expandToken) return;
+        openWorkbenchDrawer(islandId);
+      }, 360);
+    }
+
+    function openWorkbenchDrawer(islandId) {
+      const isl = ISLAND_BY_ID[islandId];
+      const drawer = document.getElementById("cream-drawer");
+      drawer.style.setProperty("--drawer-accent", isl.color);
+      document.getElementById("drawer-icon").textContent = ISLAND_ICONS[isl.id];
+      document.getElementById("drawer-kicker").textContent = isl.kicker;
+      document.getElementById("drawer-title").textContent = isl.name;
+      document.getElementById("drawer-sub").textContent = isl.subtitle;
+      renderWorkbenchTabs(islandId);
+      renderWorkbenchBody();
+      APP_STATE.drawerSource = { src: islandId, accent: isl.color };
+      liquidOpen(drawer, () => { drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); }, islandId, isl.color);
+    }
+
+    function switchTab(tabId) {
+      APP_STATE.activeTab = tabId;
+      playSfx("click");
+      renderWorkbenchTabs(APP_STATE.focusedIslandId);
+      renderWorkbenchBody();
+    }
+
+    function renderWorkbenchTabs(islandId) {
+      const tabs = islandId === "summit_hq"
+        ? [
+            { id: "radar", icon: "radar", label: "Skill Radar & Summit" },
+            { id: "upcoming", icon: "event", label: "Upcoming CTFs" },
+            { id: "join", icon: "rocket_launch", label: "Squad Balloon" },
+            { id: "coach", icon: "smart_toy", label: "1+6 AI Coach" }
+          ]
+        : [
+            { id: "lab", icon: "science", label: "X-Ray Lab" },
+            { id: "cases", icon: "flag", label: "Cases (3)" },
+            { id: "tools", icon: "construction", label: "Pro Arsenal (5)" },
+            { id: "coach", icon: "smart_toy", label: "AI Coach" }
+          ];
+      if (!tabs.some((t) => t.id === APP_STATE.activeTab)) APP_STATE.activeTab = tabs[0].id;
+      document.getElementById("drawer-tabs").innerHTML = tabs.map((t) =>
+        `<button class="dtab ${APP_STATE.activeTab === t.id ? "is-active" : ""}" onclick="switchTab('${t.id}')"><span class="gi">${t.icon}</span>${t.label}</button>`
+      ).join("");
+    }
+
+    function renderWorkbenchBody() {
+      const id = APP_STATE.focusedIslandId, tab = APP_STATE.activeTab, body = document.getElementById("drawer-body");
+      if (!id) return;
+      if (id === "summit_hq") { body.innerHTML = renderSummitTab(tab); return; }
+      if (tab === "lab") body.innerHTML = renderDomainXRayLab(id);
+      else if (tab === "cases") body.innerHTML = renderDomainCases(id);
+      else if (tab === "tools") body.innerHTML = renderDomainTools(id);
+      else body.innerHTML = renderDomainCoach(id);
+    }
+
+    /* ---------- Summit Command Center Tabs ---------- */
+    function renderSkillRadarSvg() {
+      const st = computeUserStats();
+      const cx = 130, cy = 115, R = 74;
+      const labels = [
+        { id:"web", name:"Web", c:"#f43f5e" }, { id:"crypto", name:"Crypto", c:"#eab308" },
+        { id:"rev", name:"Rev", c:"#8b5cf6" }, { id:"pwn", name:"Pwn", c:"#f97316" },
+        { id:"dfir", name:"DFIR", c:"#10b981" }, { id:"osint", name:"OSINT", c:"#3b82f6" }
+      ];
+      const rings = [0.33, 0.66, 1.0].map((k) => {
+        const pts = labels.map((_, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+          return `${(cx + Math.cos(a) * R * k).toFixed(1)},${(cy + Math.sin(a) * R * k).toFixed(1)}`;
+        }).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="rgba(6,182,212,0.22)" stroke-width="1"/>`;
+      }).join("");
+      const axes = labels.map((l, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        const x2 = cx + Math.cos(a) * R, y2 = cy + Math.sin(a) * R;
+        const lx = cx + Math.cos(a) * (R + 20), ly = cy + Math.sin(a) * (R + 16);
+        return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(6,182,212,0.2)"/>
+                <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${l.c}" font-size="11" font-weight="700" font-family="Space Grotesk">${l.name}</text>`;
+      }).join("");
+      const polyPts = labels.map((l, i) => {
+        const d = st.perDomain[l.id] || { solved: 0, total: 3 };
+        const ratio = Math.max(0.14, d.total ? d.solved / d.total : 0.14);
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        return `${(cx + Math.cos(a) * R * ratio).toFixed(1)},${(cy + Math.sin(a) * R * ratio).toFixed(1)}`;
+      }).join(" ");
+      return `<svg viewBox="0 0 260 230" style="width:100%;max-width:270px;display:block;margin:0 auto;">${rings}${axes}<polygon points="${polyPts}" fill="rgba(6,182,212,0.28)" stroke="#06b6d4" stroke-width="2.2"/></svg>`;
+    }
+
+    function renderSummitTab(tab) {
+      const st = computeUserStats();
+      if (tab === "radar") {
+        const target = new Date(APP_STATE.data.overview?.summit_date || "2027-03-14T09:00:00+08:00").getTime();
+        const diff = Math.max(0, target - Date.now());
+        const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000);
+        return `
+          <div class="editorial-card" style="--card-accent:#06b6d4">
+            <div class="editorial-card-title"><span>UM Cybersecurity Summit Countdown</span><span class="tag-pill">SUMMIT READY</span></div>
+            <div class="countdown-strip">
+              <div class="cd-box"><div class="cd-val">${d}</div><div class="cd-lbl">Days</div></div>
+              <div class="cd-box"><div class="cd-val">${h}</div><div class="cd-lbl">Hours</div></div>
+              <div class="cd-box"><div class="cd-val">${m}</div><div class="cd-lbl">Mins</div></div>
+              <div class="cd-box"><div class="cd-val">${st.xp}</div><div class="cd-lbl">Your XP</div></div>
+            </div>
+          </div>
+          <div class="editorial-card" style="--card-accent:#06b6d4">
+            <div class="editorial-card-title"><span>6-Axis CTF Mastery Radar</span><span class="tag-pill">${st.solvedCount}/${st.totalCases} Flags</span></div>
+            ${renderSkillRadarSvg()}
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              ${DOMAIN_IDS.map((did) => {
+                const isl = ISLAND_BY_ID[did], p = st.perDomain[did] || { solved:0, total:3 };
+                return `<button class="btn btn-sm" style="border-color:${isl.color};justify-content:space-between;" onclick="focusIsland('${did}','lab')"><span>${isl.short}</span><span class="mono">${p.solved}/${p.total}</span></button>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+      if (tab === "upcoming") {
+        const evs = APP_STATE.data.upcoming_ctfs || [];
+        return evs.map((ev) => `
+          <div class="editorial-card" style="--card-accent:#2563eb">
+            <div class="editorial-card-title"><span>${escapeHtml(ev.title)}</span><span class="tag-pill">${escapeHtml(ev.format || "Jeopardy")}</span></div>
+            <div class="tag-row">
+              <span class="tag-pill">Weight: ${escapeHtml(ev.weight)}</span>
+              <span class="tag-pill">${escapeHtml(ev.duration_hrs)}h</span>
+              <span class="tag-pill mono">${escapeHtml(String(ev.start_utc).slice(0, 16))}</span>
+            </div>
+            <div><a class="btn btn-sm btn-primary" href="${escapeHtml(ev.ctftime_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>View Event</a></div>
+          </div>`).join("");
+      }
+      if (tab === "join") {
+        return `
+          <div class="editorial-card" style="--card-accent:#06b6d4">
+            <div class="editorial-card-title"><span>Launch Your UM Squad Balloon</span><span class="tag-pill">${(APP_STATE.data.balloons || []).length} Aloft</span></div>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">Register your callsign &amp; primary CTF island to fly your balloon over the 3D ocean.</p>
+            <form onsubmit="submitSquadBalloon(event)" style="display:flex;flex-direction:column;gap:9px;">
+              <div><label class="field-label" style="font-size:12px;font-weight:700;">Callsign</label><input id="sq-callsign" class="field-input" maxlength="20" required placeholder="e.g. FSKTM-Vanguard" /></div>
+              <div><label class="field-label" style="font-size:12px;font-weight:700;">UM / Personal Email</label><input id="sq-email" class="field-input" type="email" required placeholder="you@siswa.um.edu.my" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div><label class="field-label" style="font-size:12px;font-weight:700;">Year</label><select id="sq-batch" class="field-select"><option>Y1</option><option>Y2</option><option>Y3</option><option>Y4</option></select></div>
+                <div><label class="field-label" style="font-size:12px;font-weight:700;">Primary Island</label><select id="sq-domain" class="field-select">${DOMAIN_IDS.map((d) => `<option value="${d}">${ISLAND_BY_ID[d].short}</option>`).join("")}</select></div>
+              </div>
+              <button type="submit" class="btn btn-primary"><span class="gi">rocket_launch</span>Launch Balloon</button>
+            </form>
+          </div>`;
+      }
+      return renderDomainCoach("summit_hq");
+    }
+
+    async function submitSquadBalloon(e) {
+      e.preventDefault();
+      const callsign = document.getElementById("sq-callsign").value.trim().slice(0, 20);
+      const email = document.getElementById("sq-email").value.trim();
+      const batch = document.getElementById("sq-batch").value;
+      const domain_id = document.getElementById("sq-domain").value;
+      if (!callsign || !email) return;
+      localStorage.setItem(STORAGE_KEYS.CALLSIGN, callsign);
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.BALLOONS) || "[]"); } catch (err) {}
+      arr = [{ callsign, domain_id, batch, xp: computeUserStats().xp }, ...arr.filter((x) => x.callsign !== callsign)].slice(0, 12);
+      localStorage.setItem(STORAGE_KEYS.BALLOONS, JSON.stringify(arr));
+      if (CONFIG.GOOGLE_SHEET_WEBAPP_URL) {
+        fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "subscribe", callsign, email, batch, domain_id }) }).catch(() => {});
+      }
+      refresh3DBalloons();
+      triggerIslandShockwave(domain_id);
+      playSfx("capture");
+      showToast("Balloon '" + callsign + "' launched over " + ISLAND_BY_ID[domain_id].name + "!", "rocket_launch");
+    }
+
+    /* ---------- 6 Bespoke Interactive X-Ray Workbenches ---------- */
+    function renderFlagResultBox(caseId, domainId) {
+      const f = unlockLabFlag(domainId);
+      const already = APP_STATE.solvedIds.has(caseId);
+      return `
+        <div class="flag-banner">
+          <span>CAPTURED: ${escapeHtml(f)}</span>
+          <button class="btn btn-sm btn-emerald" onclick="verifyFlagSubmission('${caseId}','${f}')">
+            <span class="gi">check_circle</span>${already ? "Verified (+XP)" : "Claim XP & Celebrate"}
+          </button>
+        </div>`;
+    }
+
+    function renderDomainXRayLab(id) {
+      const ls = APP_STATE.labState;
+      if (id === "web") {
+        const hdr = { alg: ls.jwtAlg, typ: "JWT" };
+        const pay = { sub: "um_y1_042", role: ls.jwtRole, summit: "2026" };
+        const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+        const solved = ls.jwtAlg.toLowerCase() === "none" && ls.jwtRole === "summit_admin";
+        return `
+          <div class="step-guide">
+            <strong>Beginner 60s Guide (web-01):</strong> Legacy backends sometimes read <code>header.alg</code> before checking the signature. Set <code>alg = none</code> AND elevate <code>role = summit_admin</code> to test the verification bypass.
+          </div>
+          <div class="editorial-card" style="--card-accent:#f43f5e">
+            <div class="editorial-card-title"><span>Live JWT Header &amp; Claim Workbench</span><span class="tag-pill mono">web-01</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:11.5px;font-weight:700;">Header <code>alg</code></label>
+                <select class="xray-input" onchange="APP_STATE.labState.jwtAlg=this.value;renderWorkbenchBody()">
+                  <option value="HS256" ${ls.jwtAlg==="HS256"?"selected":""}>HS256 (Signed)</option>
+                  <option value="none" ${ls.jwtAlg==="none"?"selected":""}>none (Unsigned)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:700;">Payload <code>role</code></label>
+                <select class="xray-input" onchange="APP_STATE.labState.jwtRole=this.value;renderWorkbenchBody()">
+                  <option value="guest" ${ls.jwtRole==="guest"?"selected":""}>guest</option>
+                  <option value="summit_admin" ${ls.jwtRole==="summit_admin"?"selected":""}>summit_admin</option>
+                </select>
+              </div>
+            </div>
+            <div class="code-panel">Header : ${escapeHtml(JSON.stringify(hdr))}
+Payload: ${escapeHtml(JSON.stringify(pay))}
+Token  : ${b64(hdr)}.${b64(pay)}.${ls.jwtAlg === "none" ? "<EMPTY_SIG>" : "SflKxwRJ..."}</div>
+            ${solved ? renderFlagResultBox("web-01", "web") : `<div style="font-size:12px;color:var(--muted);">Status: <code>403 Forbidden</code> — current role is <code>${escapeHtml(ls.jwtRole)}</code> with alg <code>${escapeHtml(ls.jwtAlg)}</code>.</div>`}
+          </div>`;
+      }
+
+      if (id === "crypto") {
+        const targetPlain = "user=um01;role=admin;";
+        const origPlain   = "user=um01;role=guest;";
+        const bytes = origPlain.split("").map((ch, i) => {
+          const flipped = ls.cbcFlipIndices.includes(i);
+          const outCh = flipped ? targetPlain[i] : ch;
+          return { idx: i, orig: ch, target: targetPlain[i], outCh, flipped, needsFlip: ch !== targetPlain[i] };
+        });
+        const currentStr = bytes.map((b) => b.outCh).join("");
+        const solved = currentStr === targetPlain;
+        return `
+          <div class="step-guide">
+            <strong>Beginner 60s Guide (crypto-01):</strong> In AES-CBC, <code>P[i] = D_K(C[i]) XOR IV[i]</code>. Click the bytes in <code>IV</code> that correspond to <code>guest</code> (indices 15..19) to XOR-flip them into <code>admin</code> without knowing the AES key!
+          </div>
+          <div class="editorial-card" style="--card-accent:#eab308">
+            <div class="editorial-card-title"><span>AES-CBC 16+ Byte XOR Diffusion Matrix</span><span class="tag-pill mono">crypto-01</span></div>
+            <div class="byte-grid">
+              ${bytes.slice(0, 16).concat(bytes.slice(16)).map((b) => `
+                <button type="button" class="byte-cell ${b.flipped ? "is-flipped" : ""}" onclick="toggleCbcByte(${b.idx})" title="Byte ${b.idx}: '${b.orig}' -> target '${b.target}'">
+                  <div>[${b.idx}]</div><div>'${escapeHtml(b.outCh)}'</div>
+                </button>`).join("")}
+            </div>
+            <div class="code-panel">Decrypted P0: "${escapeHtml(currentStr)}"
+Target    P0: "${targetPlain}"</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="APP_STATE.labState.cbcFlipIndices=[];renderWorkbenchBody()">Reset IV</button>
+              <button class="btn btn-sm btn-primary" onclick="APP_STATE.labState.cbcFlipIndices=[15,16,17,18,19];renderWorkbenchBody()">Auto-Highlight Delta Indices (15..19)</button>
+            </div>
+            ${solved ? renderFlagResultBox("crypto-01", "crypto") : ""}
+          </div>`;
+      }
+
+      if (id === "rev") {
+        // Forward: b -> (b ^ 0x5A) -> rol1. Target bytes for "PEK1":
+        const expected = "PEK1";
+        const encoded = expected.split("").map((c) => {
+          const x = c.charCodeAt(0) ^ 0x5A;
+          return ((x << 1) | (x >> 7)) & 0xFF;
+        });
+        const solved = ls.revInput.trim() === expected;
+        return `
+          <div class="step-guide">
+            <strong>Beginner 60s Guide (rev-01):</strong> The assembly check runs <code>xor al, 0x5A</code> then <code>rol al, 1</code> on each byte and compares against <code>[${encoded.map((n)=>"0x"+n.toString(16)).join(", ")}]</code>. Invert the LAST operation first: <code>ror(1)</code> then <code>xor(0x5A)</code>!
+          </div>
+          <div class="editorial-card" style="--card-accent:#8b5cf6">
+            <div class="editorial-card-title"><span>x86-64 Bitwise Register Keygen Lab</span><span class="tag-pill mono">rev-01</span></div>
+            <div class="code-panel">check_byte:
+  movzx eax, byte ptr [rdi + rcx]
+  xor   al, 0x5a        ; step 1
+  rol   al, 1           ; step 2
+  cmp   al, byte ptr [rsi + rcx]
+  jne   reject</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="xray-input" placeholder="Enter 4-char key (hint: try ROR1 ^ 0x5A)" value="${escapeHtml(ls.revInput)}" oninput="APP_STATE.labState.revInput=this.value" />
+              <button class="btn btn-primary" onclick="renderWorkbenchBody()">Verify</button>
+              <button class="btn btn-sm" onclick="APP_STATE.labState.revInput='${expected}';renderWorkbenchBody()">Invert Step</button>
+            </div>
+            ${solved ? renderFlagResultBox("rev-01", "rev") : `<div style="font-size:12px;color:var(--muted);">Current input: <code>${escapeHtml(ls.revInput || "<empty>")}</code></div>`}
+          </div>`;
+      }
+
+      if (id === "pwn") {
+        const pad = Number(ls.pwnPad || 16);
+        const aligned = !!ls.pwnAlignRet;
+        const ripReached = pad >= 40;
+        const shellOk = ripReached && aligned;
+        return `
+          <div class="step-guide">
+            <strong>Beginner 60s Guide (pwn-01):</strong> Fill <code>buf[32]</code> + <code>saved RBP (8B)</code> = <strong>40 bytes</strong> to reach <code>saved RIP</code>. Then enable the <code>ret</code> alignment gadget so <code>RSP % 16 == 0</code> before <code>system()</code>!
+          </div>
+          <div class="editorial-card" style="--card-accent:#f97316">
+            <div class="editorial-card-title"><span>64-bit Stack Frame &amp; movaps Alignment Lab</span><span class="tag-pill mono">pwn-01</span></div>
+            <label style="font-size:12px;font-weight:700;">Padding Length: <span class="mono">${pad} bytes</span></label>
+            <input type="range" min="0" max="48" step="4" value="${pad}" oninput="APP_STATE.labState.pwnPad=Number(this.value);renderWorkbenchBody()" style="width:100%;" />
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" ${aligned ? "checked" : ""} onchange="APP_STATE.labState.pwnAlignRet=this.checked;renderWorkbenchBody()" />
+              <span>Prepend <code>ret</code> gadget (<code>0x40101a</code>) before <code>summit_win()</code> (<code>0x4011d6</code>)</span>
+            </label>
+            <div>
+              <div class="stack-row ${pad > 0 ? "is-hit" : ""}"><span>[0x00..0x1F] char buf[32]</span><span>${Math.min(pad, 32)}/32 B</span></div>
+              <div class="stack-row ${pad > 32 ? "is-hit" : ""}"><span>[0x20..0x27] saved RBP (8B)</span><span>${Math.max(0, Math.min(pad - 32, 8))}/8 B</span></div>
+              <div class="stack-row ${shellOk ? "is-win" : (ripReached ? "is-hit" : "")}">
+                <span>[0x28..0x2F] saved RIP</span>
+                <span>${ripReached ? (aligned ? "0x40101a -> 0x4011d6" : "0x4011d6 (UNALIGNED!)") : "main+0x44"}</span>
+              </div>
+            </div>
+            ${ripReached && !aligned ? `<div class="code-panel" style="border-color:#e11d48;color:#fda4af;">SIGSEGV in do_system+1094: movaps xmmword ptr [rsp+0x40], xmm0 (RSP % 16 == 8!)</div>` : ""}
+            ${shellOk ? renderFlagResultBox("pwn-01", "pwn") : ""}
+          </div>`;
+      }
+
+      if (id === "dfir") {
+        return `
+          <div class="step-guide">
+            <strong>Beginner 60s Guide (dfir-01):</strong> Inspect the raw hex below. PNG ends at <code>IEND</code> (<code>49 45 4E 44 AE 42 60 82</code>). Spot the PKZIP magic bytes (<code>50 4B 03 04</code>) right after it and click Carve!
+          </div>
+          <div class="editorial-card" style="--card-accent:#10b981">
+            <div class="editorial-card-title"><span>PNG + PKZIP Polyglot Hex Carver</span><span class="tag-pill mono">dfir-01</span></div>
+            <div class="code-panel">0x0000: <span style="color:#38bdf8">89 50 4E 47 0D 0A 1A 0A</span> 00 00 00 0D 49 48 44 52  (.PNG........IHDR)
+...
+0x0075: <span style="color:#fbbf24">49 45 4E 44 AE 42 60 82</span> <span style="color:#34d399;font-weight:700">50 4B 03 04</span> 14 00 00 00  (IEND.B\`<span style="color:#34d399">.PK..</span>)
+0x0085: 08 00 ... 73 65 63 72 65 74 2F 66 6C 61 67 2E 74 78 74 (secret/flag.txt)</div>
+            <button class="btn btn-primary" onclick="APP_STATE.labState.dfirCarved=true;renderWorkbenchBody()">
+              <span class="gi">content_cut</span>Carve PKZIP Stream at 0x007D (dd skip=125)
+            </button>
+            ${ls.dfirCarved ? renderFlagResultBox("dfir-01", "dfir") : ""}
+          </div>`;
+      }
+
+      // OSINT
+      const commits = {
+        c3a9102: { title: "c3a9102 (HEAD) — chore: remove debug token", diff: "- SUMMIT_TOKEN=<REDACTED_IN_HEAD>\n+ SUMMIT_TOKEN=USE_ENV_VAR" },
+        b10482a: { title: "b10482a — feat: add summit telemetry endpoint", diff: "+ const TOKEN = UNLOCK_VIA_COMMIT_INSPECTION;" }
+      };
+      const viewedOld = ls.osintCommit === "b10482a";
+      return `
+        <div class="step-guide">
+          <strong>Beginner 60s Guide (osint-01):</strong> Deleting a secret in <code>HEAD</code> never erases Git history. Switch to the earlier commit <code>b10482a</code> in the Git Archaeology Viewer below to recover the leaked token!
+        </div>
+        <div class="editorial-card" style="--card-accent:#3b82f6">
+          <div class="editorial-card-title"><span>Git Commit Archaeology (git log -p)</span><span class="tag-pill mono">osint-01</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${!viewedOld ? "btn-primary" : ""}" onclick="APP_STATE.labState.osintCommit='c3a9102';renderWorkbenchBody()">HEAD (c3a9102)</button>
+            <button class="btn btn-sm ${viewedOld ? "btn-primary" : ""}" onclick="APP_STATE.labState.osintCommit='b10482a';renderWorkbenchBody()">Parent Commit (b10482a)</button>
+          </div>
+          <div class="code-panel">${escapeHtml(commits[ls.osintCommit].title)}\n\n${escapeHtml(commits[ls.osintCommit].diff)}</div>
+          ${viewedOld ? renderFlagResultBox("osint-01", "osint") : ""}
+        </div>`;
+    }
+
+    function toggleCbcByte(idx) {
+      const arr = APP_STATE.labState.cbcFlipIndices;
+      const pos = arr.indexOf(idx);
+      if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
+      playSfx("click");
+      renderWorkbenchBody();
+    }
+
+    function renderDomainCases(domainId) {
+      const list = (APP_STATE.data.cases || []).filter((c) => c.domain_id === domainId);
+      const col = ISLAND_BY_ID[domainId].color;
+      return list.map((c) => {
+        const solved = APP_STATE.solvedIds.has(c.case_id);
+        const tierCls = "tier-" + String(c.tier || "recruit").toLowerCase();
+        return `
+          <div class="editorial-card" style="--card-accent:${col}">
+            <div class="editorial-card-title">
+              <span>${escapeHtml(c.title)}</span>
+              <span class="tag-pill ${solved ? "is-solved" : tierCls}">${solved ? "SOLVED" : escapeHtml(c.tier)} · ${c.xp} XP</span>
+            </div>
+            <div class="tag-row">
+              <span class="tag-pill mono">${escapeHtml(c.case_id)}</span>
+              <span class="tag-pill">${escapeHtml(c.archetype)}</span>
+            </div>
+            <p style="font-size:12.5px;line-height:1.55;color:var(--ink-2);">${escapeHtml(c.brief)}</p>
+            <div class="step-guide"><strong>4-Step SOP:</strong> ${escapeHtml(c.sop_steps)}</div>
+            <details style="font-size:12px;color:var(--muted);">
+              <summary style="cursor:pointer;font-weight:700;color:var(--ink-2);">Socratic Hints &amp; Local Script</summary>
+              <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <div><strong>Hint 1:</strong> ${escapeHtml(c.hint_1)}</div>
+                <div><strong>Hint 2:</strong> ${escapeHtml(c.hint_2)}</div>
+                <div><strong>Starter Kit:</strong> <code>${escapeHtml(c.arsenal_script)}</code></div>
+              </div>
+            </details>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="flag-in-${c.case_id}" class="xray-input" placeholder="PEKOM{...}" />
+              <button class="btn btn-sm btn-primary" onclick="verifyFlagSubmission('${c.case_id}', document.getElementById('flag-in-${c.case_id}').value)">Verify</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderDomainTools(domainId) {
+      const list = (APP_STATE.data.tools || []).filter((t) => t.domain_id === domainId);
+      const col = ISLAND_BY_ID[domainId].color;
+      return list.map((t) => `
+        <div class="editorial-card" style="--card-accent:${col}">
+          <div class="editorial-card-title"><span>${escapeHtml(t.name)}</span><span class="tag-pill">${escapeHtml(t.role)}</span></div>
+          <p style="font-size:12.5px;color:var(--ink-2);">${escapeHtml(t.when_to_use)}</p>
+          <div class="code-panel">$ ${escapeHtml(t.pro_oneliner)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);">
+            <span>Install: <code>${escapeHtml(t.install_cmd)}</code></span>
+            <a class="btn btn-sm" href="${escapeHtml(t.docs_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>Docs</a>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderDomainCoach(domainId) {
+      const skillMap = {
+        summit_hq: "SKILL.md",
+        web: "skills/web-exploitation/SKILL.md",
+        crypto: "skills/cryptography/SKILL.md",
+        rev: "skills/reverse-engineering/SKILL.md",
+        pwn: "skills/pwn-binary-exploit/SKILL.md",
+        dfir: "skills/dfir-forensics/SKILL.md",
+        osint: "skills/osint-recon/SKILL.md"
+      };
+      const skillPath = skillMap[domainId] || "SKILL.md";
+      const prompt = `Load ${skillPath} from pekom-ctf-devhub. Act as my Socratic PEKOM CTF Coach (never spoil the PEKOM{...} flag; guide me one diagnostic command at a time).`;
+      return `
+        <div class="editorial-card" style="--card-accent:#06b6d4">
+          <div class="editorial-card-title"><span>1+6 Modular SKILL.md AI Copilot</span><span class="tag-pill">Anti-Spoiler SOP</span></div>
+          <p style="font-size:12.5px;line-height:1.55;color:var(--ink-2);">Clone the DevHub repo and drop it into Antigravity, Cursor, or Claude Code so your AI teaches you like a senior UM CTF mentor:</p>
+          <div class="code-panel">git clone ${CONFIG.GITHUB_REPO_URL}.git
+cd pekom-ctf-devhub
+python labs/generate_labs.py</div>
+          <div class="code-panel">${escapeHtml(prompt)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="copyText('${escapeHtml(prompt)}','Copied AI Coach prompt!')"><span class="gi">content_copy</span>Copy AI Coach Prompt</button>
+            <a class="btn" href="${CONFIG.GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer"><span class="gi">code</span>Open GitHub Repo</a>
+          </div>
+        </div>`;
+    }
+
+    function copyText(txt, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(toastMsg, "check_circle"));
+      } else {
+        showToast(toastMsg, "check_circle");
+      }
+    }
+
+    /* ---------- Intelligence Explosion Manifesto & Global Search ---------- */
+    function openManifestoModal(src) {
+      hideDrawerInstant();
+      const modal = document.getElementById("report-modal"), paper = modal.querySelector(".report-paper"), scroll = document.getElementById("report-scroll");
+      scroll.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="tag-pill"><span class="gi">neurology</span>UM CYBERSECURITY SUMMIT · 2026 THESIS</span>
+          <button class="circle-close" onclick="closeModal('report-modal')"><span class="gi">close</span></button>
+        </div>
+        <h2 class="report-headline">The Intelligence Explosion &amp; First-Principles CTF</h2>
+        <p style="font-size:14px;line-height:1.6;color:var(--ink-2);">
+          Things are getting wild fast. AI agents can now write exploit scaffolding in seconds—but <strong>blindly pasting prompts fails</strong> on real CTF targets with custom VMs, 16-byte stack misalignment, and blind queries. Winners pair <strong>AI leverage (our 1+6 <code>SKILL.md</code> router)</strong> with <strong>first-principles X-Ray mastery</strong>.
+        </p>
+        <canvas id="ie-curve-canvas" width="760" height="210" style="width:100%;height:auto;border-radius:14px;background:#081527;border:1px solid rgba(56,189,248,0.28);"></canvas>
+        <div class="summit-grid">
+          <div class="editorial-card" style="--card-accent:#06b6d4"><div class="editorial-card-title">1. Visual X-Ray Workbenches</div><p style="font-size:12.5px;color:var(--muted);">No dry textbook walls—overflow stack frames, flip AES-CBC bytes, and carve PNG+ZIP polyglots live.</p></div>
+          <div class="editorial-card" style="--card-accent:#10b981"><div class="editorial-card-title">2. Competition Depth</div><p style="font-size:12.5px;color:var(--muted);">18 real competition archetypes (Recruit -> Operator -> Apex) synced live with CTFtime qualifiers.</p></div>
+          <div class="editorial-card" style="--card-accent:#7c3aed"><div class="editorial-card-title">3. Socratic AI DevHub</div><p style="font-size:12.5px;color:var(--muted);">Modular <code>SKILL.md</code> coaches refuse to spoil flags and train you one tool command at a time.</p></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <button class="btn" onclick="closeModal('report-modal');startGuidedTour()"><span class="gi">tour</span>Take 6-Island Tour</button>
+          <button class="btn btn-primary" onclick="closeModal('report-modal');launchBeginnerFirstFlag()"><span class="gi">bolt</span>Start Here: 60s First Flag</button>
+        </div>`;
+      paper.classList.remove("is-shown"); modal.classList.add("is-open"); setDockActive("dock-manifesto");
+      liquidOpen(paper, () => { paper.classList.add("is-shown"); drawIECurve(); }, src || document.getElementById("dock-manifesto"), "#eab308");
+    }
+
+    function drawIECurve() {
+      const cv = document.getElementById("ie-curve-canvas");
+      if (!cv) return;
+      const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = "rgba(56,189,248,0.12)";
+      for (let x = 40; x < W; x += 60) { g.beginPath(); g.moveTo(x, 15); g.lineTo(x, H - 28); g.stroke(); }
+      for (let y = 30; y < H - 20; y += 35) { g.beginPath(); g.moveTo(30, y); g.lineTo(W - 20, y); g.stroke(); }
+      // Linear baseline
+      g.strokeStyle = "#64748b"; g.lineWidth = 2; g.setLineDash([6, 6]);
+      g.beginPath(); g.moveTo(40, H - 35); g.lineTo(W - 30, H - 90); g.stroke();
+      g.setLineDash([]);
+      // Exponential AI + First-Principles curve
+      g.strokeStyle = "#06b6d4"; g.lineWidth = 3.5;
+      g.beginPath();
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = 40 + t * (W - 70), y = (H - 35) - Math.pow(t, 2.7) * (H - 65);
+        if (t === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+      g.fillStyle = "#94a3b8"; g.font = "12px JetBrains Mono";
+      g.fillText("Manual Trial-and-Error (Linear)", 55, H - 52);
+      g.fillStyle = "#38bdf8"; g.font = "bold 13px JetBrains Mono";
+      g.fillText("UM Y1 + 1+6 SKILL.md + X-Ray Mastery (Exponential)", 275, 38);
+    }
+
+    function openCmdPalette() {
+      hideDrawerInstant();
+      const modal = document.getElementById("report-modal"), paper = modal.querySelector(".report-paper"), scroll = document.getElementById("report-scroll");
+      scroll.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="tag-pill"><span class="gi">search</span>COMMAND PALETTE (CTRL+K)</span>
+          <button class="circle-close" onclick="closeModal('report-modal')"><span class="gi">close</span></button>
+        </div>
+        <input id="cmd-search-in" class="xray-input" placeholder="Search islands, cases (pwn-01, jwt, rsa, vol3), or tools..." oninput="filterCmdResults(this.value)" autofocus />
+        <div id="cmd-results" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;"></div>`;
+      paper.classList.remove("is-shown"); modal.classList.add("is-open"); setDockActive("dock-search");
+      liquidOpen(paper, () => {
+        paper.classList.add("is-shown");
+        filterCmdResults("");
+        setTimeout(() => { const inp = document.getElementById("cmd-search-in"); if (inp) inp.focus(); }, 60);
+      }, document.getElementById("dock-search"), "#7c3aed");
+    }
+
+    function filterCmdResults(q) {
+      const needle = String(q || "").trim().toLowerCase(), box = document.getElementById("cmd-results");
+      if (!box) return;
+      const rows = [];
+      ISLANDS.forEach((i) => {
+        if (!needle || (i.name + " " + i.kicker).toLowerCase().includes(needle)) {
+          rows.push(`<button class="btn" style="justify-content:space-between;width:100%;" onclick="closeModal('report-modal');focusIsland('${i.id}')"><span><strong style="color:${i.color}">${escapeHtml(i.name)}</strong> — ${escapeHtml(i.kicker)}</span><span class="tag-pill">Island</span></button>`);
+        }
+      });
+      (APP_STATE.data.cases || []).forEach((c) => {
+        if (!needle || (c.case_id + " " + c.title + " " + c.archetype).toLowerCase().includes(needle)) {
+          rows.push(`<button class="btn" style="justify-content:space-between;width:100%;" onclick="closeModal('report-modal');focusIsland('${c.domain_id}','cases')"><span><code class="mono">${escapeHtml(c.case_id)}</code> ${escapeHtml(c.title)}</span><span class="tag-pill">${c.xp} XP</span></button>`);
+        }
+      });
+      box.innerHTML = rows.slice(0, 14).join("") || `<div style="color:var(--muted);font-size:13px;">No matches for "${escapeHtml(q)}"</div>`;
+    }
+
+    /* ---------- Guided 6-Island Tour ---------- */
+    function startGuidedTour() {
+      hideDrawerInstant(); hideModalInstant("report-modal");
+      APP_STATE.tourActive = true; APP_STATE.tourPaused = false; APP_STATE.tourIndex = 0;
+      document.getElementById("tour-banner").classList.add("is-open");
+      setDockActive("dock-tour"); applyTourStep(0); scheduleTourNext();
+    }
+    function stopGuidedTour(silent) {
+      const was = APP_STATE.tourActive; APP_STATE.tourActive = false; clearTimeout(APP_STATE.tourTimer);
+      document.getElementById("tour-banner").classList.remove("is-open");
+      if (!silent && was) { APP_STATE.focusedIslandId = null; flyCameraToOverview(); setDockActive("dock-overview"); }
+    }
+    function applyTourStep(idx) {
+      const safe = ((idx % ISLANDS.length) + ISLANDS.length) % ISLANDS.length; APP_STATE.tourIndex = safe;
+      const isl = ISLANDS[safe];
+      document.getElementById("tour-kicker").textContent = `GUIDED TOUR · STOP ${safe + 1} OF ${ISLANDS.length}`;
+      document.getElementById("tour-title").textContent = isl.name;
+      document.getElementById("tour-text").textContent = isl.tourCaption;
+      document.getElementById("tour-dots").innerHTML = ISLANDS.map((_, i) => `<span class="tour-dot ${i===safe?"is-active":""}" onclick="applyTourStep(${i});scheduleTourNext()"></span>`).join("");
+      APP_STATE.focusedIslandId = isl.id; flyCameraToIsland(isl);
+      const bar = document.getElementById("tour-progress-bar"); bar.classList.remove("is-running"); void bar.offsetWidth;
+      if (!APP_STATE.tourPaused) bar.classList.add("is-running");
+    }
+    function scheduleTourNext() {
+      clearTimeout(APP_STATE.tourTimer);
+      if (!APP_STATE.tourActive || APP_STATE.tourPaused) return;
+      APP_STATE.tourTimer = setTimeout(() => { if (APP_STATE.tourActive && !APP_STATE.tourPaused) { applyTourStep(APP_STATE.tourIndex + 1); scheduleTourNext(); } }, 4800);
+    }
+    function nextTourStep() { applyTourStep(APP_STATE.tourIndex + 1); scheduleTourNext(); }
+    function prevTourStep() { applyTourStep(APP_STATE.tourIndex - 1); scheduleTourNext(); }
+    function toggleTourPause() {
+      APP_STATE.tourPaused = !APP_STATE.tourPaused;
+      document.getElementById("tour-pause-btn").innerHTML = APP_STATE.tourPaused ? '<span class="gi">play_arrow</span>Resume' : '<span class="gi">pause</span>Pause';
+      if (APP_STATE.tourPaused) clearTimeout(APP_STATE.tourTimer); else scheduleTourNext();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon) {
+      const el = document.getElementById("toast");
+      el.innerHTML = `<span class="gi">${icon || "info"}</span><span>${escapeHtml(msg)}</span>`;
+      el.classList.add("is-visible");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("is-visible"), 3600);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
+      else if (e.key === "Escape") { closeModal("report-modal"); closeDrawer(); if (APP_STATE.tourActive) stopGuidedTour(); }
+    });
+
+    /* ---------- Boot ---------- */
+    init3DScene();
+    refreshAllUI();
+    syncLiveSheet(false);
+    setInterval(() => syncLiveSheet(false), CONFIG.AUTO_REFRESH_MS);
+  </script>
+</body>
+</html>

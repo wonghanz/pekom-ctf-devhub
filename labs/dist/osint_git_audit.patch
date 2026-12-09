@@ -1,0 +1,14 @@
+commit c3a9102 (HEAD -> main)
+Author: Dev Intern <intern@um.edu.my>
+Date:   2026-11-28 14:20:00 +0800
+
+    chore: remove debug token before summit
+
+- SUMMIT_TOKEN=PEKOM{0s1nt_g1t_r3fl0g_l3ak}
++ SUMMIT_TOKEN=REDACTED_USE_ENV
+
+commit b10482a
+Author: Dev Intern <intern@um.edu.my>
+Date:   2026-11-28 14:11:00 +0800
+
+    feat: add summit telemetry endpoint

@@ -1,0 +1,6 @@
+{
+  "challenge": "web-01",
+  "intercepted_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1bV95MV8wNDIiLCJyb2xlIjoiZ3Vlc3QiLCJzdW1taXQiOiIyMDI2In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+  "task": "Use arsenal/web/jwt_inspector.py or the Web X-Ray Lab to test alg='none' + role='summit_admin'.",
+  "expected_sha256": "cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b"
+}
