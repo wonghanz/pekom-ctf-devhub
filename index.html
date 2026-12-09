@@ -204,7 +204,8 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
-    .hud-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .hud-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; transition: opacity 0.2s ease, transform 0.2s ease; }
+    body.has-drawer .hud-stats { opacity: 0; pointer-events: none; transform: translateY(-8px); }
     .stat-tile {
       min-width: 102px; padding: 7px 12px; border-radius: 15px; text-align: left; cursor: pointer;
       display: flex; align-items: center; gap: 9px;
@@ -242,7 +243,7 @@
     .sfx-btn .gi { font-size: 16px; color: var(--cyan-2); }
 
     .bottom-right-dock {
-      position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 46px; z-index: 25;
+      position: fixed; right: 14px; left: auto; margin: 0; width: fit-content; bottom: 46px; z-index: 25;
       display: flex; align-items: center; justify-content: center; gap: 2px; padding: 5px; border-radius: 20px;
       flex-wrap: wrap; max-width: calc(100vw - 28px);
     }
@@ -351,12 +352,12 @@
 
     .drawer-tabs {
       display: flex; gap: 4px; padding: 8px 14px; border-bottom: 1px solid var(--line);
-      background: rgba(6, 182, 212, 0.04); overflow-x: auto;
+      background: rgba(6, 182, 212, 0.04); overflow-x: auto; scrollbar-width: none;
     }
     .dtab {
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.15s ease;
+      padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; transition: all 0.15s ease;
     }
     .dtab .gi { font-size: 16px; }
     .dtab:hover { color: var(--ink); background: rgba(6, 182, 212, 0.08); }
@@ -492,8 +493,9 @@
     .toast .gi { color: #10b981; }
     .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .webgl-fallback { position: fixed; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 20px; background: #07162b; color: #f0f9ff; }
+    .webgl-fallback { position: fixed; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 35%, #0d2b4a, #061326); color: #f0f9ff; }
     .webgl-fallback.is-visible { display: flex; }
+    body.has-drawer .webgl-fallback, body.has-modal .webgl-fallback { opacity: 0; pointer-events: none; }
 
     .name-short { display: none; }
     @media (max-width: 1060px) {
@@ -532,11 +534,19 @@
   <div id="labels-layer"></div>
 
   <div id="webgl-fallback" class="webgl-fallback">
-    <div class="editorial-card" style="max-width:440px;text-align:center;padding:24px;align-items:center;">
+    <div class="editorial-card" style="max-width:640px;width:100%;text-align:center;padding:24px;align-items:center;background:rgba(10,25,47,0.92);color:#f0f9ff;border-color:rgba(56,189,248,0.3);">
       <span class="gi" style="font-size:36px;color:#06b6d4;">view_in_ar</span>
-      <h2>WebGL disabled in browser</h2>
-      <p style="font-size:13.5px;color:#93c5fd;line-height:1.5;">You can still open the Summit Command Center and all 6 X-Ray Labs.</p>
-      <button class="btn btn-primary" onclick="focusIsland('summit_hq')"><span class="gi">hub</span>Open Summit Hub</button>
+      <h2>Interactive 2D Archipelago Mode (WebGL Unavailable)</h2>
+      <p style="font-size:13px;color:#93c5fd;line-height:1.5;">Your browser hardware acceleration is off, so the 3D ocean switched to fast 2D command mode. Pick any island below:</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;width:100%;margin-top:6px;">
+        <button class="btn btn-primary" onclick="focusIsland('summit_hq')"><span class="gi">radar</span>Summit HQ</button>
+        <button class="btn" style="border-color:#f43f5e;color:#fda4af;background:rgba(244,63,94,0.12);" onclick="focusIsland('web','lab')"><span class="gi">language</span>Web Spire</button>
+        <button class="btn" style="border-color:#eab308;color:#fde047;background:rgba(234,179,8,0.12);" onclick="focusIsland('crypto','lab')"><span class="gi">key</span>Crypto Citadel</button>
+        <button class="btn" style="border-color:#8b5cf6;color:#c4b5fd;background:rgba(139,92,246,0.12);" onclick="focusIsland('rev','lab')"><span class="gi">memory</span>Rev Foundry</button>
+        <button class="btn" style="border-color:#f97316;color:#fdba74;background:rgba(249,115,22,0.12);" onclick="focusIsland('pwn','lab')"><span class="gi">terminal</span>Pwn Volcano</button>
+        <button class="btn" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.12);" onclick="focusIsland('dfir','lab')"><span class="gi">troubleshoot</span>DFIR Abyss</button>
+        <button class="btn" style="border-color:#3b82f6;color:#93c5fd;background:rgba(59,130,246,0.12);" onclick="focusIsland('osint','lab')"><span class="gi">travel_explore</span>OSINT Atoll</button>
+      </div>
     </div>
   </div>
 
@@ -1455,8 +1465,12 @@
             const bm = new THREE.Mesh(bg, sceneCtx.beamMat); bm.rotation.y = rot; bm.rotation.z = -0.08; rotor.add(bm);
           });
           group.add(rotor); sceneCtx.radarDish = rotor;
-          group.add(Object.assign(createBuilding(0.7, 0.45, 0.5, 0xf3ede1, 0x0891b2), { position: new THREE.Vector3(1.85, isl._padH[1], 0.85) }));
-          group.add(Object.assign(createBuilding(0.6, 0.42, 0.5, 0xeee6d6, 0x2563eb), { position: new THREE.Vector3(-1.85, isl._padH[2], 0.75) }));
+          const b1 = createBuilding(0.7, 0.45, 0.5, 0xf3ede1, 0x0891b2);
+          b1.position.set(1.85, isl._padH[1], 0.85);
+          group.add(b1);
+          const b2 = createBuilding(0.6, 0.42, 0.5, 0xeee6d6, 0x2563eb);
+          b2.position.set(-1.85, isl._padH[2], 0.75);
+          group.add(b2);
           topY = gY + 1.25;
         } else if (isl.id === "web") {
           const y0 = isl._padH[0];
@@ -1736,6 +1750,8 @@
     }
 
     function init3DScene() {
+      buildMinimap();
+      rebuildPillStacksDom();
       if (typeof window.THREE === "undefined") {
         document.getElementById("webgl-fallback").classList.add("is-visible");
         document.getElementById("loader").classList.add("is-done");
@@ -1776,8 +1792,6 @@
         buildVegetation(scene);
         buildBridgesAndArcs(scene);
         buildSailboatsAndClouds(scene);
-        buildMinimap();
-        rebuildPillStacksDom();
 
         const domEl = renderer.domElement;
         let isDragging = false, lastX = 0, lastY = 0, moved = 0;
@@ -1990,10 +2004,12 @@
     function hideDrawerInstant() {
       const d = document.getElementById("cream-drawer");
       d.classList.remove("is-open"); d.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("has-drawer");
     }
     function hideModalInstant(id) {
       const m = document.getElementById(id);
       if (m) { m.classList.remove("is-open"); const p = m.querySelector(".report-paper"); if (p) p.classList.remove("is-shown"); }
+      document.body.classList.remove("has-modal");
     }
     function closeDrawer() {
       APP_STATE.panelToken++; APP_STATE.expandToken++;
@@ -2055,7 +2071,7 @@
       renderWorkbenchTabs(islandId);
       renderWorkbenchBody();
       APP_STATE.drawerSource = { src: islandId, accent: isl.color };
-      liquidOpen(drawer, () => { drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); }, islandId, isl.color);
+      liquidOpen(drawer, () => { drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); document.body.classList.add("has-drawer"); }, islandId, isl.color);
     }
 
     function switchTab(tabId) {
@@ -2068,7 +2084,7 @@
     function renderWorkbenchTabs(islandId) {
       const tabs = islandId === "summit_hq"
         ? [
-            { id: "radar", icon: "radar", label: "Skill Radar & Summit" },
+            { id: "radar", icon: "radar", label: "Skill Radar" },
             { id: "upcoming", icon: "event", label: "Upcoming CTFs" },
             { id: "join", icon: "rocket_launch", label: "Squad Balloon" },
             { id: "coach", icon: "smart_toy", label: "1+6 AI Coach" }
@@ -2156,16 +2172,22 @@
       }
       if (tab === "upcoming") {
         const evs = APP_STATE.data.upcoming_ctfs || [];
-        return evs.map((ev) => `
+        return evs.map((ev) => {
+          const wNum = Number(ev.weight || 0);
+          const wLbl = wNum > 0 ? ("Weight: " + wNum.toFixed(1)) : "Weight: Unrated";
+          const dt = Date.parse(ev.start_utc);
+          const timeLbl = Number.isNaN(dt) ? String(ev.start_utc).slice(0, 16) : new Date(dt).toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " MYT";
+          return `
           <div class="editorial-card" style="--card-accent:#2563eb">
             <div class="editorial-card-title"><span>${escapeHtml(ev.title)}</span><span class="tag-pill">${escapeHtml(ev.format || "Jeopardy")}</span></div>
             <div class="tag-row">
-              <span class="tag-pill">Weight: ${escapeHtml(ev.weight)}</span>
+              <span class="tag-pill">${escapeHtml(wLbl)}</span>
               <span class="tag-pill">${escapeHtml(ev.duration_hrs)}h</span>
-              <span class="tag-pill mono">${escapeHtml(String(ev.start_utc).slice(0, 16))}</span>
+              <span class="tag-pill mono">${escapeHtml(timeLbl)}</span>
             </div>
             <div><a class="btn btn-sm btn-primary" href="${escapeHtml(ev.ctftime_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>View Event</a></div>
-          </div>`).join("");
+          </div>`;
+        }).join("");
       }
       if (tab === "join") {
         return `
@@ -2324,7 +2346,7 @@ Target    P0: "${targetPlain}"</div>
         const shellOk = ripReached && aligned;
         return `
           <div class="step-guide">
-            <strong>Beginner 60s Guide (pwn-01):</strong> Fill <code>buf[32]</code> + <code>saved RBP (8B)</code> = <strong>40 bytes</strong> to reach <code>saved RIP</code>. Then enable the <code>ret</code> alignment gadget so <code>RSP % 16 == 0</code> before <code>system()</code>!
+            <strong>Beginner 60s Guide (pwn-01):</strong> Fill <code>buf[32]</code> + <code>saved RBP (8B)</code> = <strong>40 bytes</strong> to reach <code>saved RIP</code>. Then enable the <code>ret</code> alignment gadget so <code>RSP % 16 == 0</code> before <code>system()</code> (x86-64 SSE <code>movaps</code> crashes if RSP ends in <code>8</code>!).
           </div>
           <div class="editorial-card" style="--card-accent:#f97316">
             <div class="editorial-card-title"><span>64-bit Stack Frame &amp; movaps Alignment Lab</span><span class="tag-pill mono">pwn-01</span></div>
@@ -2501,7 +2523,7 @@ python labs/generate_labs.py</div>
           <button class="btn" onclick="closeModal('report-modal');startGuidedTour()"><span class="gi">tour</span>Take 6-Island Tour</button>
           <button class="btn btn-primary" onclick="closeModal('report-modal');launchBeginnerFirstFlag()"><span class="gi">bolt</span>Start Here: 60s First Flag</button>
         </div>`;
-      paper.classList.remove("is-shown"); modal.classList.add("is-open"); setDockActive("dock-manifesto");
+      paper.classList.remove("is-shown"); modal.classList.add("is-open"); document.body.classList.add("has-modal"); setDockActive("dock-manifesto");
       liquidOpen(paper, () => { paper.classList.add("is-shown"); drawIECurve(); }, src || document.getElementById("dock-manifesto"), "#eab308");
     }
 
@@ -2526,7 +2548,9 @@ python labs/generate_labs.py</div>
       }
       g.stroke();
       g.fillStyle = "#94a3b8"; g.font = "12px JetBrains Mono";
-      g.fillText("Manual Trial-and-Error (Linear)", 55, H - 52);
+      g.fillText("Manual Trial-and-Error (Linear)", 55, H - 14);
+      g.fillText("Practice Hours ->", W - 155, H - 12);
+      g.fillText("CTF Capability", 12, 22);
       g.fillStyle = "#38bdf8"; g.font = "bold 13px JetBrains Mono";
       g.fillText("UM Y1 + 1+6 SKILL.md + X-Ray Mastery (Exponential)", 275, 38);
     }
@@ -2541,7 +2565,7 @@ python labs/generate_labs.py</div>
         </div>
         <input id="cmd-search-in" class="xray-input" placeholder="Search islands, cases (pwn-01, jwt, rsa, vol3), or tools..." oninput="filterCmdResults(this.value)" autofocus />
         <div id="cmd-results" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;"></div>`;
-      paper.classList.remove("is-shown"); modal.classList.add("is-open"); setDockActive("dock-search");
+      paper.classList.remove("is-shown"); modal.classList.add("is-open"); document.body.classList.add("has-modal"); setDockActive("dock-search");
       liquidOpen(paper, () => {
         paper.classList.add("is-shown");
         filterCmdResults("");
