@@ -222,9 +222,9 @@
     .minimap-head span:last-child { font-family: var(--font-mono); color: var(--text-3); }
     #minimap-svg { display: block; width: 100%; height: auto; border-radius: 6px; cursor: crosshair; border: 1px solid var(--border); }
 
-    .icon-strip { display: flex; align-items: center; gap: 8px; }
+    .icon-strip { display: flex; align-items: center; gap: 6px; }
     .sfx-btn {
-      width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
       display: grid; place-items: center;
       transition: background-color 0.15s var(--ease);
     }
@@ -233,20 +233,21 @@
     /* ---------- Bottom-Right Navigation Bar ---------- */
     .bottom-right-dock {
       position: fixed; right: 16px; bottom: 16px; z-index: 25;
-      height: 44px; padding: 4px; border-radius: 12px;
-      display: inline-flex; align-items: center; gap: 2px;
+      height: 48px; padding: 4px 5px; border-radius: 14px;
+      display: inline-flex; align-items: center; gap: 1px;
     }
+    .bottom-right-dock .gi, .bottom-left-bar .gi { font-size: 20px; width: 20px; height: 20px; }
     .dock-btn {
-      height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: transparent;
+      height: 38px; padding: 0 9px; border-radius: 8px; border: none; background: transparent;
       color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
       transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
     }
     .dock-btn:hover { background: var(--glass-hover); color: var(--text-1); }
     .dock-btn.is-active { background: var(--glass-hover); color: var(--text-1); }
-    .dock-divider { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+    .dock-divider { width: 1px; height: 20px; background: var(--border); margin: 0 3px; }
     .dock-join-btn {
-      height: 34px; padding: 0 14px; border-radius: 8px; border: none; cursor: pointer;
+      height: 38px; padding: 0 12px; border-radius: 9px; border: none; cursor: pointer;
       background: var(--primary-bg); color: var(--primary-ink);
       font-size: 13px; font-weight: 500; white-space: nowrap;
       transition: opacity 0.15s var(--ease), transform 0.12s var(--ease);
@@ -256,7 +257,7 @@
 
     /* ---------- Guided Tour ---------- */
     .tour-banner {
-      position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 30;
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 30;
       width: min(480px, calc(100vw - 32px)); padding: 16px 20px; border-radius: 14px;
       display: none; flex-direction: column; gap: 12px;
     }
@@ -270,7 +271,7 @@
     .tour-dot.is-active { width: 16px; border-radius: 3px; background: var(--text-1); }
 
     .tutorial-card {
-      position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 48;
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 48;
       width: min(460px, calc(100vw - 32px)); padding: 16px 20px; border-radius: 14px;
       display: none; flex-direction: column; gap: 12px;
       transition: left 0.25s var(--ease);
@@ -283,7 +284,7 @@
 
     /* ---------- Workbench Drawer ---------- */
     .cream-drawer {
-      position: fixed; top: 16px; right: 16px; bottom: 72px; width: min(520px, calc(100vw - 32px)); z-index: 40;
+      position: fixed; top: 16px; right: 16px; bottom: 76px; width: min(520px, calc(100vw - 32px)); z-index: 40;
       border-radius: 16px;
       background: var(--glass-bg-strong);
       backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
