@@ -2007,7 +2007,14 @@
       document.body.classList.remove("has-drawer");
     }
     function hideModalInstant(id) {
-      const m = document.getElementById(id); if (m) m.classList.remove("is-open");
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove("is-open");
+        if (id === "report-modal") {
+          const rs = document.getElementById("report-scroll");
+          if (rs) rs.innerHTML = "";
+        }
+      }
       document.body.classList.remove("has-modal");
     }
     function closeDrawer() {
@@ -2996,8 +3003,8 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
           <span class="meta-tag">${escapeHtml(r.domain_id.toUpperCase())} · 9:16 YouTube Short</span>
           <button class="circle-close" onclick="closeModal('report-modal')"><span class="gi">close</span></button>
         </div>
-        <div class="reel-player-frame">
-          <iframe src="https://www.youtube.com/embed/${escapeHtml(r.video_id)}?autoplay=1&rel=0" title="${escapeHtml(r.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <div class="reel-player-frame" style="position:relative;">
+          <iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(r.video_id)}?autoplay=1&rel=0" title="${escapeHtml(r.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
         <div style="text-align:center;">
           <div style="font-size:15px;font-weight:500;">${escapeHtml(r.title)}</div>
