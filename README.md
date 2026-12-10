@@ -36,19 +36,28 @@ An open-world **3D 6-Domain CTF Training Archipelago** + **1+6 Modular `SKILL.md
    git clone https://github.com/wonghanz/pekom-ctf-devhub.git
    cd pekom-ctf-devhub
    python labs/generate_labs.py
+   python arsenal/pekom_ctf.py doctor
    ```
-   Test any local artifact with its matching kit:
+   Unified Swiss-Army CLI (`arsenal/pekom_ctf.py`) + per-domain starter kits:
    ```bash
-   python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip
-   python arsenal/dfir/pcap_dns_inspector.py labs/dist/dfir_dns_capture.log
-   python arsenal/osint/exif_metadata_audit.py labs/dist/osint_exif_note.png
-   python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin
-   python arsenal/pwn/stack_frame_lab.py --buf 32 --align-ret
+   python arsenal/pekom_ctf.py decode "<base64_or_hex>"
+   python arsenal/pekom_ctf.py magic labs/dist/dfir_polyglot.png
+   python arsenal/pekom_ctf.py verify dfir-01 "PEKOM{df1r_p0lygl0t_c4rv3d}"
+   python arsenal/pekom_ctf.py writeup web-01 my-callsign
    ```
 
+## GitHub Ecosystem & Engagement Branches
+
+| Branch | Purpose | How Students Participate |
+| :--- | :--- | :--- |
+| `main` | Core 3D Web App, `1+6 SKILL.md`, `48` curated open-source tools & daily workflow | Default clone + GitHub Pages (`?reset=1` resets local state) |
+| `track/beginner-bootcamp` | 7-day Year 1 onboarding sprint to Summit readiness | Switch branch for guided daily Y1 checkpoints |
+| `community/writeups` | Spoiler-free student CTF writeups & Hall of Fame PRs | Run `pekom_ctf.py writeup`, open PR (checked by GitHub Actions) |
+| `community/tool-drops` | Student & senior curated CTF tool scripts and cheatsheets | Drop helper scripts or curated GitHub tools via PR |
+
 4. **Zero-Touch Live Google Sheet & Apps Script (`sheet/`)**
-   - `sheet/pekom_ctf_pipeline.py` builds the 5-tab workbook (`Summit_Overview`, `CTF_Cases`, `CTF_Tools_Arsenal`, `Squad_Balloons`, `Upcoming_CTFs`) with SHA-256 flag hashes only (no plaintext spoilers).
-   - `sheet/pekom_ctf_apps_script.gs` syncs CTFtime every 6 hours and handles remote `subscribe` + `submit_flag` actions.
+   - `sheet/pekom_ctf_pipeline.py` builds the 5-tab workbook (`Summit_Overview`, `CTF_Cases` [24 rows incl. 6 Daily AI], `CTF_Tools_Arsenal` [48 open-source tools], `Squad_Balloons`, `Upcoming_CTFs`) with SHA-256 flag hashes only.
+   - `.github/workflows/daily-ctf-refresh.yml` and `sheet/pekom_ctf_apps_script.gs` refresh `Daily AI` questions & CTFtime events daily.
 
 ---
 

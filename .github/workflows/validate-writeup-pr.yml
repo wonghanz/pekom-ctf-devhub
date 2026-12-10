@@ -1,0 +1,38 @@
+name: Validate CTF Writeup PR
+
+on:
+  pull_request:
+    branches: [ main, community/writeups ]
+    paths:
+      - 'writeups/**/*.md'
+
+jobs:
+  lint-writeups:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+
+      - name: Validate writeup headers and anti-spoiler flag redaction
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+
+          errors = []
+          for p in pathlib.Path('writeups').rglob('*.md'):
+              if p.name in ('TEMPLATE.md', 'HALL_OF_FAME.md', 'SUBMIT_YOUR_WRITEUP.md'):
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              for sec in ('## Challenge', '## Methodology', '## Key Takeaway'):
+                  if sec not in txt:
+                      errors.append(f'{p}: missing required section `{sec}`')
+              # Block real unredacted PEKOM{...} flags while allowing REDACTED / placeholder patterns
+              for m in re.finditer(r'PEKOM\{([^}]+)\}', txt):
+                  inner = m.group(1).strip()
+                  if 'REDACTED' not in inner.upper() and '<' not in inner and '...' not in inner:
+                      errors.append(f'{p}: unredacted flag PEKOM{{{inner}}} detected — please redact as PEKOM{{REDACTED}}')
+          if errors:
+              print('\n'.join(errors), file=sys.stderr)
+              sys.exit(1)
+          print('All writeups passed structure & anti-spoiler checks.')
+          PY

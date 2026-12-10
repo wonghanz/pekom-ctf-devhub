@@ -395,6 +395,22 @@
     .stack-row.is-hit { border-color: var(--text-2); color: var(--text-1); background: var(--surface-raised); }
     .stack-row.is-win { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
 
+    .rank-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--border-strong); overflow: hidden; }
+    .rank-fill { height: 100%; background: var(--accent); transition: width 0.35s var(--ease); }
+    .badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .badge-chip {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--glass-card);
+      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3);
+    }
+    .badge-chip.is-earned { border-color: var(--ok); color: var(--text-1); background: var(--ok-bg); }
+    .badge-chip.is-earned .gi { color: var(--ok); }
+    .toolbox-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tbox-tab {
+      height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--glass-card); color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .tbox-tab.is-active { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); }
+
     .btn {
       height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border-strong);
       background: var(--surface); color: var(--text-1); font-size: 12.5px; font-weight: 500; cursor: pointer;
@@ -515,6 +531,8 @@
     </header>
 
     <div class="hud-strip panel">
+      <div class="hud-metric" onclick="focusIsland('summit_hq','tree')"><strong id="stat-rank">L1</strong><span id="stat-streak">1d streak</span></div>
+      <span class="hud-div"></span>
       <div class="hud-metric" onclick="focusIsland('summit_hq')"><strong id="stat-xp">0</strong><span>XP</span></div>
       <span class="hud-div"></span>
       <div class="hud-metric" onclick="focusIsland('summit_hq')"><strong id="stat-solved">0/24</strong><span>solved</span></div>
@@ -544,6 +562,7 @@
   <nav class="bottom-right-dock panel" aria-label="Primary navigation">
     <button id="dock-overview" class="dock-btn is-active" onclick="goOverview()"><span class="gi">travel_explore</span><span class="dock-label">Overview</span></button>
     <button id="dock-summit" class="dock-btn" onclick="focusIsland('summit_hq')"><span class="gi">radar</span><span class="dock-label">Summit</span></button>
+    <button id="dock-toolbox" class="dock-btn" onclick="openToolboxModal()"><span class="gi">construction</span><span class="dock-label">Toolbox</span></button>
     <button id="dock-manifesto" class="dock-btn" onclick="openManifestoModal()"><span class="gi">insights</span><span class="dock-label">AI thesis</span></button>
     <button id="dock-tour" class="dock-btn" onclick="startGuidedTour()"><span class="gi">tour</span><span class="dock-label">Tour</span></button>
     <button id="dock-guide" class="dock-btn" onclick="startSceneTutorial(false)" title="Interactive scene tutorial"><span class="gi">school</span><span class="dock-label">Guide</span></button>
@@ -693,7 +712,7 @@
 
     const SEED_DATA = {
       updated_at: "2026-12-10T08:43:40Z",
-      overview: { summit_date: "2027-03-14T09:00:00+08:00", readiness_mode: "SUMMIT PREP ACTIVE", total_cases: 24, total_tools: 30 },
+      overview: { summit_date: "2027-03-14T09:00:00+08:00", readiness_mode: "SUMMIT PREP ACTIVE", total_cases: 24, total_tools: 48 },
       cases: [
         { case_id:"web-01", domain_id:"web", tier:"Recruit", xp:100, title:"JWT alg:none & Claim Elevation", archetype:"Auth / Token Forgery", brief:"Audit an HS256 session cookie where the legacy backend trusts header['alg'] blindly.", sop_steps:"1. Decode header + payload from base64url | 2. Set alg='none' and role='summit_admin' | 3. Strip signature after trailing dot", hint_1:"Decode segment 0 and 1 using base64url; notice the trailing dot format header.payload.", hint_2:"Use the Web X-Ray Lab or arsenal/web/jwt_inspector.py to verify what happens when alg='none'.", flag_sha256:"cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt" },
         { case_id:"web-02", domain_id:"web", tier:"Operator", xp:250, title:"Boolean-Blind SQLi Binary Search", archetype:"Database AST Injection", brief:"Extract a 24-char secret when the endpoint returns only HTTP 200 (True) vs 404 (False).", sop_steps:"1. Confirm AST truth diff ('1'='1 vs '1'='2) | 2. Probe LENGTH() | 3. Binary search ASCII > mid in 7 reqs/char", hint_1:"Sequential brute force takes ~95 reqs/char; binary search cuts that to 7.", hint_2:"Inspect arsenal/web/sqli_query_lab.py and implement the LENGTH check before bisecting.", flag_sha256:"e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71", arsenal_script:"arsenal/web/sqli_query_lab.py", reference_url:"https://portswigger.net/web-security/sql-injection/blind" },
@@ -727,41 +746,54 @@
         { case_id:"daily-osint", domain_id:"osint", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Commit Metadata Artifact Inspection", archetype:"Daily Signal / Source Archaeology", brief:"Audit release note digest `f3ded94` (source blob `.env.backup`: `AUDIT_KEY=PEKOM{daily_osint_f3ded94}`) and record the verified identifier.", sop_steps:"1. Inspect extracted blob value for AUDIT_KEY | 2. Confirm PEKOM{daily_osint_<7hex>} format | 3. Submit flag", hint_1:"The commit hash prefix `f3ded94` matches the scrubbed environment key identifier.", hint_2:"Always check deleted `.env*` blobs with `git log --all -p`.", flag_sha256:"3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", updated_at:"2026-12-10T08:43:40Z" }
       ],
       tools: [
-        { tool_id:"tool-web-1", domain_id:"web", name:"Burp Suite Community", role:"HTTP intercept proxy", install_cmd:"portswigger.net/burp", pro_oneliner:"Proxy -> Repeater (Ctrl+R) -> Diff response lengths", when_to_use:"Inspecting cookies, headers, and parameter tampering live", docs_url:"https://portswigger.net/burp" },
-        { tool_id:"tool-web-2", domain_id:"web", name:"ffuf", role:"Web fuzzer", install_cmd:"go install github.com/ffuf/ffuf/v2@latest", pro_oneliner:"ffuf -u https://TARGET/FUZZ -w wordlist.txt -mc 200,403", when_to_use:"Discovering hidden API routes, backups, and vhosts", docs_url:"https://github.com/ffuf/ffuf" },
-        { tool_id:"tool-web-3", domain_id:"web", name:"sqlmap", role:"SQLi auditor", install_cmd:"pip install sqlmap", pro_oneliner:"sqlmap -r req.txt --level=3 --risk=2 --batch", when_to_use:"Confirming and dumping confirmed SQL injection points", docs_url:"https://sqlmap.org/" },
-        { tool_id:"tool-web-4", domain_id:"web", name:"jwt_inspector.py", role:"PEKOM JWT lab kit", install_cmd:"arsenal/web/jwt_inspector.py", pro_oneliner:"python arsenal/web/jwt_inspector.py --inspect <JWT>", when_to_use:"Auditing JWT header alg downgrades and claim integrity", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
-        { tool_id:"tool-web-5", domain_id:"web", name:"curl", role:"Raw HTTP CLI", install_cmd:"Pre-installed", pro_oneliner:"curl -i -s -X POST https://TARGET/api -H 'Content-Type: application/json' -d '{}'", when_to_use:"Reproducing exact requests cleanly in scripts", docs_url:"https://curl.se/docs/manual.html" },
-
-        { tool_id:"tool-crypto-1", domain_id:"crypto", name:"Python + PyCryptodome", role:"Crypto scripting", install_cmd:"pip install pycryptodome", pro_oneliner:"python -c 'from Crypto.Util.number import long_to_bytes'", when_to_use:"Fast modular arithmetic, AES modes, and BigInt scripts", docs_url:"https://pycryptodome.readthedocs.io/" },
-        { tool_id:"tool-crypto-2", domain_id:"crypto", name:"CyberChef", role:"Cipher pipeline", install_cmd:"Browser HTML", pro_oneliner:"From Hex -> XOR -> From Base64 -> Magic", when_to_use:"Rapid encoding triage and XOR keystream testing", docs_url:"https://gchq.github.io/CyberChef/" },
-        { tool_id:"tool-crypto-3", domain_id:"crypto", name:"SageMath", role:"Lattice solver", install_cmd:"conda install sage", pro_oneliner:"Matrix(ZZ, basis).LLL()", when_to_use:"Solving Coppersmith, Hastad, and biased ECDSA nonces", docs_url:"https://www.sagemath.org/" },
-        { tool_id:"tool-crypto-4", domain_id:"crypto", name:"rsa_math_lab.py", role:"PEKOM RSA kit", install_cmd:"arsenal/crypto/rsa_math_lab.py", pro_oneliner:"python arsenal/crypto/rsa_math_lab.py", when_to_use:"Exact integer cube roots and Fermat close-prime checks", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
-        { tool_id:"tool-crypto-5", domain_id:"crypto", name:"RsaCtfTool", role:"Multi-attack RSA suite", install_cmd:"git clone RsaCtfTool", pro_oneliner:"python3 RsaCtfTool.py --publickey pub.pem --uncipherfile c.bin", when_to_use:"Testing standard Wiener/Pollard-p-1/FactorDB attacks", docs_url:"https://github.com/RsaCtfTool/RsaCtfTool" },
-
-        { tool_id:"tool-rev-1", domain_id:"rev", name:"Ghidra", role:"Decompiler suite", install_cmd:"ghidra-sre.org", pro_oneliner:"Analyze -> Search Strings -> XREF -> Decompile C", when_to_use:"Reconstructing readable C pseudocode from stripped binaries", docs_url:"https://ghidra-sre.org/" },
-        { tool_id:"tool-rev-2", domain_id:"rev", name:"z3-solver", role:"SMT solver", install_cmd:"pip install z3-solver", pro_oneliner:"python arsenal/rev/z3_constraint_solver.py", when_to_use:"Solving multi-equation license checks in milliseconds", docs_url:"https://github.com/Z3Prover/z3" },
-        { tool_id:"tool-rev-3", domain_id:"rev", name:"radare2 / Cutter", role:"CLI disassembler", install_cmd:"apt install radare2", pro_oneliner:"r2 -AAA ./bin -> afl -> pdf @main", when_to_use:"Quick terminal CFG inspection and binary patching", docs_url:"https://rada.re/n/" },
-        { tool_id:"tool-rev-4", domain_id:"rev", name:"objdump + readelf", role:"GNU binutils", install_cmd:"apt install binutils", pro_oneliner:"objdump -d -M intel ./bin | grep -A 30 '<main>'", when_to_use:"60-second static disassembly without GUI overhead", docs_url:"https://sourceware.org/binutils/docs/" },
-        { tool_id:"tool-rev-5", domain_id:"rev", name:"vm_disassembler.py", role:"PEKOM VM disassembler", install_cmd:"arsenal/rev/vm_disassembler.py", pro_oneliner:"python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin", when_to_use:"Decoding custom stack-VM bytecode streams", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
-
-        { tool_id:"tool-pwn-1", domain_id:"pwn", name:"pwntools", role:"Exploit framework", install_cmd:"pip install pwntools", pro_oneliner:"from pwn import *; p = process('./vuln'); p.interactive()", when_to_use:"Packing addresses, cyclic patterns, ELF/ROP automation", docs_url:"https://docs.pwntools.com/" },
-        { tool_id:"tool-pwn-2", domain_id:"pwn", name:"gdb + pwndbg", role:"Memory debugger", install_cmd:"install.pwndbg.re", pro_oneliner:"gdb -q ./vuln -> cyclic 128 -> r -> telescope $rsp", when_to_use:"Inspecting live stack frames, registers, and heap bins", docs_url:"https://pwndbg.re/" },
-        { tool_id:"tool-pwn-3", domain_id:"pwn", name:"checksec", role:"Mitigation auditor", install_cmd:"Included with pwntools", pro_oneliner:"pwn checksec ./vuln", when_to_use:"Checking NX, PIE, Stack Canary, and RELRO before planning", docs_url:"https://docs.pwntools.com/en/stable/commandline.html" },
-        { tool_id:"tool-pwn-4", domain_id:"pwn", name:"ROPgadget", role:"Gadget finder", install_cmd:"pip install ROPgadget", pro_oneliner:"ROPgadget --binary ./vuln --only 'pop|ret' | grep rdi", when_to_use:"Finding `ret` alignment and `pop rdi; ret` gadgets", docs_url:"https://github.com/JonathanSalwan/ROPgadget" },
-        { tool_id:"tool-pwn-5", domain_id:"pwn", name:"stack_frame_lab.py", role:"PEKOM stack visualizer", install_cmd:"arsenal/pwn/stack_frame_lab.py", pro_oneliner:"python arsenal/pwn/stack_frame_lab.py --buf 32 --align-ret", when_to_use:"Verifying exact RBP/RIP offsets and 16-byte ABI alignment", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
-
-        { tool_id:"tool-dfir-1", domain_id:"dfir", name:"Wireshark / tshark", role:"Packet analyzer", install_cmd:"apt install wireshark tshark", pro_oneliner:"tshark -r cap.pcap -Y 'dns.flags.response==0' -T fields -e dns.qry.name", when_to_use:"Filtering protocols and carving transferred streams", docs_url:"https://www.wireshark.org/docs/" },
-        { tool_id:"tool-dfir-2", domain_id:"dfir", name:"Volatility 3", role:"RAM forensics", install_cmd:"pip install volatility3", pro_oneliner:"vol -f mem.raw windows.pstree && vol -f mem.raw windows.cmdline", when_to_use:"Inspecting processes, CLI history, and injected memory", docs_url:"https://volatility3.readthedocs.io/" },
-        { tool_id:"tool-dfir-3", domain_id:"dfir", name:"binwalk", role:"Polyglot scanner", install_cmd:"apt install binwalk", pro_oneliner:"binwalk -e suspect.png", when_to_use:"Detecting embedded ZIP/gzip/squashfs signatures by offset", docs_url:"https://github.com/ReFirmLabs/binwalk" },
-        { tool_id:"tool-dfir-4", domain_id:"dfir", name:"polyglot_carver.py", role:"PEKOM magic-byte carver", install_cmd:"arsenal/dfir/polyglot_carver.py", pro_oneliner:"python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip", when_to_use:"Carving appended payloads past PNG IEND / JPEG EOI", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
-        { tool_id:"tool-dfir-5", domain_id:"dfir", name:"zsteg / steghide", role:"Image stego checker", install_cmd:"gem install zsteg", pro_oneliner:"zsteg -a image.png", when_to_use:"Rapid LSB bit-plane and embedded stego detection", docs_url:"https://github.com/zed-0xff/zsteg" },
-
-        { tool_id:"tool-osint-1", domain_id:"osint", name:"ExifTool", role:"Metadata inspector", install_cmd:"apt install libimage-exiftool-perl", pro_oneliner:"exiftool -a -u -g1 suspect.jpg", when_to_use:"Reading GPS, camera serials, XMP, and UserComment tags", docs_url:"https://exiftool.org/" },
-        { tool_id:"tool-osint-2", domain_id:"osint", name:"git CLI archaeology", role:"Commit history auditor", install_cmd:"apt install git", pro_oneliner:"git log -p --all -S 'PEKOM{'", when_to_use:"Finding secrets deleted in HEAD but stored in .git/objects", docs_url:"https://git-scm.com/docs/git-log" },
-        { tool_id:"tool-osint-3", domain_id:"osint", name:"crt.sh / CT inspector", role:"TLS subdomain inventory", install_cmd:"arsenal/osint/ct_log_inspector.py", pro_oneliner:"python arsenal/osint/ct_log_inspector.py um.edu.my", when_to_use:"Discovering staging subdomains from public TLS logs", docs_url:"https://crt.sh/" },
-        { tool_id:"tool-osint-4", domain_id:"osint", name:"Overpass Turbo", role:"OpenStreetMap query", install_cmd:"overpass-turbo.eu", pro_oneliner:"Query node[amenity=cafe](around:80, ...)", when_to_use:"Geolocating photos by unique nearby street furniture/POIs", docs_url:"https://overpass-turbo.eu/" },
-        { tool_id:"tool-osint-5", domain_id:"osint", name:"SunCalc", role:"Shadow chronolocation", install_cmd:"suncalc.org", pro_oneliner:"Match measured shadow azimuth + elevation angle", when_to_use:"Determining exact time of day and hemisphere from shadows", docs_url:"https://www.suncalc.org/" }
+        { tool_id:"tool-web-1", domain_id:"web", name:"Burp Suite Community", role:"HTTP Intercept Proxy", install_cmd:"Download from portswigger.net/burp", pro_oneliner:"Proxy -> Repeater (Ctrl+R) -> Diff response lengths", when_to_use:"Inspecting cookies, headers, and parameter tampering live", docs_url:"https://github.com/PortSwigger/burp-extensions" },
+        { tool_id:"tool-web-2", domain_id:"web", name:"ffuf", role:"Fast Web Fuzzer", install_cmd:"go install github.com/ffuf/ffuf/v2@latest", pro_oneliner:"ffuf -u https://TARGET/FUZZ -w wordlist.txt -mc 200,403", when_to_use:"Discovering hidden API routes, backups, and vhosts", docs_url:"https://github.com/ffuf/ffuf" },
+        { tool_id:"tool-web-3", domain_id:"web", name:"sqlmap", role:"Automated SQLi Auditor", install_cmd:"pip install sqlmap", pro_oneliner:"sqlmap -r req.txt --level=3 --risk=2 --batch", when_to_use:"Confirming and dumping confirmed SQL injection points", docs_url:"https://github.com/sqlmapproject/sqlmap" },
+        { tool_id:"tool-web-4", domain_id:"web", name:"jwt_tool", role:"JWT Audit Suite", install_cmd:"git clone https://github.com/ticarpi/jwt_tool", pro_oneliner:"python3 jwt_tool.py <JWT> -X a", when_to_use:"Testing alg:none, weak HMAC secrets, and kid injection", docs_url:"https://github.com/ticarpi/jwt_tool" },
+        { tool_id:"tool-web-5", domain_id:"web", name:"nuclei", role:"Template Vuln Scanner", install_cmd:"go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest", pro_oneliner:"nuclei -u https://TARGET -tags cve,misconfig", when_to_use:"Rapidly scanning exposed configs, panels, and known CVEs", docs_url:"https://github.com/projectdiscovery/nuclei" },
+        { tool_id:"tool-web-6", domain_id:"web", name:"SecLists", role:"CTF Wordlist Standard", install_cmd:"git clone --depth 1 https://github.com/danielmiessler/SecLists", pro_oneliner:"ffuf -w SecLists/Discovery/Web-Content/raft-medium-files.txt -u https://T/FUZZ", when_to_use:"Canonical fuzzing wordlists for routes, subdomains, and payloads", docs_url:"https://github.com/danielmiessler/SecLists" },
+        { tool_id:"tool-web-7", domain_id:"web", name:"jwt_inspector.py", role:"PEKOM JWT Lab Kit", install_cmd:"Included in arsenal/web/jwt_inspector.py", pro_oneliner:"python arsenal/web/jwt_inspector.py --inspect <JWT>", when_to_use:"Auditing JWT header alg downgrades offline in labs", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-web-8", domain_id:"web", name:"curl", role:"Raw HTTP CLI", install_cmd:"Pre-installed (macOS/Linux/Win11)", pro_oneliner:"curl -i -s -X POST https://TARGET/api -H 'Content-Type: application/json' -d '{}'", when_to_use:"Reproducing exact requests cleanly in Python/shell scripts", docs_url:"https://github.com/curl/curl" },
+        { tool_id:"tool-crypto-1", domain_id:"crypto", name:"PyCryptodome", role:"Crypto Scripting Library", install_cmd:"pip install pycryptodome", pro_oneliner:"python -c 'from Crypto.Util.number import long_to_bytes'", when_to_use:"Fast modular arithmetic, AES modes, and BigInt solvers", docs_url:"https://github.com/Legrandin/pycryptodome" },
+        { tool_id:"tool-crypto-2", domain_id:"crypto", name:"CyberChef", role:"Visual Cipher Pipeline", install_cmd:"Hosted HTML / Offline ZIP", pro_oneliner:"From Hex -> XOR -> From Base64 -> Magic", when_to_use:"Rapid encoding triage and XOR keystream testing", docs_url:"https://github.com/gchq/CyberChef" },
+        { tool_id:"tool-crypto-3", domain_id:"crypto", name:"RsaCtfTool", role:"Multi-Attack RSA Suite", install_cmd:"git clone https://github.com/RsaCtfTool/RsaCtfTool", pro_oneliner:"python3 RsaCtfTool.py --publickey pub.pem --uncipherfile c.bin", when_to_use:"Testing Wiener, Fermat, Pollard-p-1, and Hastad attacks", docs_url:"https://github.com/RsaCtfTool/RsaCtfTool" },
+        { tool_id:"tool-crypto-4", domain_id:"crypto", name:"SageMath", role:"Lattice & ECC Solver", install_cmd:"conda install sage / sagecell", pro_oneliner:"Matrix(ZZ, basis).LLL()", when_to_use:"Solving Coppersmith bounds and biased ECDSA nonces", docs_url:"https://github.com/sagemath/sage" },
+        { tool_id:"tool-crypto-5", domain_id:"crypto", name:"xortool", role:"Repeating-XOR Analyzer", install_cmd:"pip install xortool", pro_oneliner:"xortool -l 8 -c 20 cipher.bin", when_to_use:"Estimating XOR key length via Index of Coincidence", docs_url:"https://github.com/hellman/xortool" },
+        { tool_id:"tool-crypto-6", domain_id:"crypto", name:"factordb-pycli", role:"Prime Factor Lookup", install_cmd:"pip install factordb-pycli", pro_oneliner:"factordb 115792089237316195423570985008687907853269984665640564039457584007913129639937", when_to_use:"Checking known integer factorizations on FactorDB API", docs_url:"https://github.com/SySS-Research/factordb-pycli" },
+        { tool_id:"tool-crypto-7", domain_id:"crypto", name:"hashcat", role:"GPU Hash Cracker", install_cmd:"apt install hashcat", pro_oneliner:"hashcat -m 0 hashes.txt rockyou.txt", when_to_use:"Cracking leaked salted/unsalted hashes at speed", docs_url:"https://github.com/hashcat/hashcat" },
+        { tool_id:"tool-crypto-8", domain_id:"crypto", name:"rsa_math_lab.py", role:"PEKOM BigInt RSA Kit", install_cmd:"Included in arsenal/crypto/rsa_math_lab.py", pro_oneliner:"python arsenal/crypto/rsa_math_lab.py", when_to_use:"Exact integer cube roots and CBC XOR verification", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-rev-1", domain_id:"rev", name:"Ghidra", role:"NSA Decompiler Suite", install_cmd:"Download from ghidra-sre.org (requires JDK)", pro_oneliner:"Analyze -> Search Strings -> XREF -> Decompile C", when_to_use:"Reconstructing readable C pseudocode from stripped binaries", docs_url:"https://github.com/NationalSecurityAgency/ghidra" },
+        { tool_id:"tool-rev-2", domain_id:"rev", name:"z3-solver", role:"SMT Constraint Solver", install_cmd:"pip install z3-solver", pro_oneliner:"python arsenal/rev/z3_constraint_solver.py", when_to_use:"Solving multi-equation license checks in milliseconds", docs_url:"https://github.com/Z3Prover/z3" },
+        { tool_id:"tool-rev-3", domain_id:"rev", name:"radare2 / Cutter", role:"CLI & GUI Disassembler", install_cmd:"apt install radare2", pro_oneliner:"r2 -AAA ./bin -> afl -> pdf @main", when_to_use:"Quick terminal CFG inspection and binary patching", docs_url:"https://github.com/radareorg/radare2" },
+        { tool_id:"tool-rev-4", domain_id:"rev", name:"angr", role:"Symbolic Binary Analysis", install_cmd:"pip install angr", pro_oneliner:"proj.factory.simulation_manager(state).explore(find=WIN)", when_to_use:"Automating complex path constraint solving on ELF challenges", docs_url:"https://github.com/angr/angr" },
+        { tool_id:"tool-rev-5", domain_id:"rev", name:"Detect It Easy (DiE)", role:"Packer & Compiler ID", install_cmd:"github.com/horsicq/Detect-It-Easy", pro_oneliner:"diec ./sample.bin", when_to_use:"Detecting UPX/PyInstaller packers, entropy, and compiler signatures", docs_url:"https://github.com/horsicq/Detect-It-Easy" },
+        { tool_id:"tool-rev-6", domain_id:"rev", name:"x64dbg", role:"Windows PE Debugger", install_cmd:"x64dbg.com", pro_oneliner:"Load .exe -> Search Intermodular Calls -> Set Breakpoint", when_to_use:"Debugging Windows GUI/CLI binaries dynamically", docs_url:"https://github.com/x64dbg/x64dbg" },
+        { tool_id:"tool-rev-7", domain_id:"rev", name:"objdump + readelf", role:"GNU Binutils Triage", install_cmd:"apt install binutils", pro_oneliner:"objdump -d -M intel ./bin | grep -A 30 '<main>'", when_to_use:"60-second static disassembly without GUI overhead", docs_url:"https://sourceware.org/binutils/docs/" },
+        { tool_id:"tool-rev-8", domain_id:"rev", name:"vm_disassembler.py", role:"PEKOM VM Disassembler", install_cmd:"Included in arsenal/rev/vm_disassembler.py", pro_oneliner:"python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin", when_to_use:"Decoding custom stack-VM bytecode streams", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-pwn-1", domain_id:"pwn", name:"pwntools", role:"CTF Exploit Framework", install_cmd:"pip install pwntools", pro_oneliner:"from pwn import *; p = process('./vuln'); p.interactive()", when_to_use:"Packing addresses, cyclic patterns, ELF/ROP automation", docs_url:"https://github.com/Gallopsled/pwntools" },
+        { tool_id:"tool-pwn-2", domain_id:"pwn", name:"pwndbg", role:"Modern GDB Enhancer", install_cmd:"curl -qsL https://install.pwndbg.re | sh", pro_oneliner:"gdb -q ./vuln -> cyclic 128 -> r -> telescope $rsp", when_to_use:"Inspecting live stack frames, registers, and heap chunks", docs_url:"https://github.com/pwndbg/pwndbg" },
+        { tool_id:"tool-pwn-3", domain_id:"pwn", name:"checksec", role:"Mitigation Auditor", install_cmd:"Included with pwntools (pwn checksec)", pro_oneliner:"pwn checksec ./vuln", when_to_use:"Checking NX, PIE, Stack Canary, and RELRO before planning", docs_url:"https://github.com/Gallopsled/pwntools" },
+        { tool_id:"tool-pwn-4", domain_id:"pwn", name:"ROPgadget", role:"ROP Gadget Finder", install_cmd:"pip install ROPgadget", pro_oneliner:"ROPgadget --binary ./vuln --only 'pop|ret' | grep rdi", when_to_use:"Finding `ret` alignment and `pop rdi; ret` gadgets", docs_url:"https://github.com/JonathanSalwan/ROPgadget" },
+        { tool_id:"tool-pwn-5", domain_id:"pwn", name:"Ropper", role:"Fast Gadget Searcher", install_cmd:"pip install ropper", pro_oneliner:"ropper --file ./vuln --search 'pop rdi'", when_to_use:"Alternative multi-arch gadget finder for ARM/MIPS/x64", docs_url:"https://github.com/sashs/Ropper" },
+        { tool_id:"tool-pwn-6", domain_id:"pwn", name:"one_gadget", role:"Libc Execve Offsets", install_cmd:"gem install one_gadget", pro_oneliner:"one_gadget libc.so.6", when_to_use:"Finding single-address shell gadgets inside target libc", docs_url:"https://github.com/david942j/one_gadget" },
+        { tool_id:"tool-pwn-7", domain_id:"pwn", name:"libc-database", role:"Remote Libc Fingerprinter", install_cmd:"git clone https://github.com/niklasb/libc-database", pro_oneliner:"./find puts 690 printf 2b0", when_to_use:"Identifying exact remote libc version from leaked GOT offsets", docs_url:"https://github.com/niklasb/libc-database" },
+        { tool_id:"tool-pwn-8", domain_id:"pwn", name:"stack_frame_lab.py", role:"PEKOM Stack Visualizer", install_cmd:"Included in arsenal/pwn/stack_frame_lab.py", pro_oneliner:"python arsenal/pwn/stack_frame_lab.py --buf 32 --align-ret", when_to_use:"Verifying exact RBP/RIP offsets and 16-byte ABI alignment", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-dfir-1", domain_id:"dfir", name:"Wireshark / tshark", role:"Packet Analyzer", install_cmd:"apt install wireshark tshark", pro_oneliner:"tshark -r cap.pcap -Y 'dns.flags.response==0' -T fields -e dns.qry.name", when_to_use:"Filtering protocols and carving transferred streams", docs_url:"https://github.com/wireshark/wireshark" },
+        { tool_id:"tool-dfir-2", domain_id:"dfir", name:"Volatility 3", role:"RAM Forensics Framework", install_cmd:"pip install volatility3", pro_oneliner:"vol -f mem.raw windows.pstree && vol -f mem.raw windows.cmdline", when_to_use:"Inspecting processes, CLI history, and injected memory", docs_url:"https://github.com/volatilityfoundation/volatility3" },
+        { tool_id:"tool-dfir-3", domain_id:"dfir", name:"binwalk", role:"Firmware & Polyglot Scanner", install_cmd:"apt install binwalk", pro_oneliner:"binwalk -e suspect.png", when_to_use:"Detecting embedded ZIP/gzip/squashfs signatures by offset", docs_url:"https://github.com/ReFirmLabs/binwalk" },
+        { tool_id:"tool-dfir-4", domain_id:"dfir", name:"stegseek", role:"Fast Steghide Cracker", install_cmd:"github.com/RickReddington/stegseek", pro_oneliner:"stegseek image.jpg rockyou.txt", when_to_use:"Cracking steghide passphrases at millions of keys/sec", docs_url:"https://github.com/RickReddington/stegseek" },
+        { tool_id:"tool-dfir-5", domain_id:"dfir", name:"zsteg", role:"PNG/BMP LSB Auditor", install_cmd:"gem install zsteg", pro_oneliner:"zsteg -a image.png", when_to_use:"Rapid LSB bit-plane and embedded stego detection", docs_url:"https://github.com/zed-0xff/zsteg" },
+        { tool_id:"tool-dfir-6", domain_id:"dfir", name:"Autopsy / SleuthKit", role:"Disk Image Forensics", install_cmd:"sleuthkit.org / apt install sleuthkit", pro_oneliner:"fls -r -p disk.img", when_to_use:"Recovering deleted files and timeline metadata from E01/dd images", docs_url:"https://github.com/sleuthkit/sleuthkit" },
+        { tool_id:"tool-dfir-7", domain_id:"dfir", name:"apsdehal/awesome-ctf", role:"Master CTF Tool Index", install_cmd:"github.com/apsdehal/awesome-ctf", pro_oneliner:"Browse categorized forensic, stego, and reversing libraries", when_to_use:"Curated open-source master list covering every CTF category", docs_url:"https://github.com/apsdehal/awesome-ctf" },
+        { tool_id:"tool-dfir-8", domain_id:"dfir", name:"polyglot_carver.py", role:"PEKOM Magic-Byte Carver", install_cmd:"Included in arsenal/dfir/polyglot_carver.py", pro_oneliner:"python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip", when_to_use:"Carving appended payloads past PNG IEND / JPEG EOI", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" },
+        { tool_id:"tool-osint-1", domain_id:"osint", name:"ExifTool", role:"Metadata Inspector", install_cmd:"apt install libimage-exiftool-perl", pro_oneliner:"exiftool -a -u -g1 suspect.jpg", when_to_use:"Reading GPS, camera serials, XMP, and UserComment tags", docs_url:"https://github.com/exiftool/exiftool" },
+        { tool_id:"tool-osint-2", domain_id:"osint", name:"git CLI Archaeology", role:"Commit History Auditor", install_cmd:"apt install git", pro_oneliner:"git log -p --all -S 'PEKOM{'", when_to_use:"Finding secrets deleted in HEAD but stored in .git/objects", docs_url:"https://git-scm.com/docs/git-log" },
+        { tool_id:"tool-osint-3", domain_id:"osint", name:"sherlock", role:"Username Recon", install_cmd:"pip install sherlock-project", pro_oneliner:"sherlock target_handle --timeout 5", when_to_use:"Hunting social accounts matching a CTF persona handle across 400+ sites", docs_url:"https://github.com/sherlock-project/sherlock" },
+        { tool_id:"tool-osint-4", domain_id:"osint", name:"holehe", role:"Email Registration Check", install_cmd:"pip install holehe", pro_oneliner:"holehe target@example.org", when_to_use:"Checking where an OSINT clue email is registered cleanly", docs_url:"https://github.com/megadose/holehe" },
+        { tool_id:"tool-osint-5", domain_id:"osint", name:"gau (GetAllUrls)", role:"Wayback & Archive Pivot", install_cmd:"go install github.com/lc/gau/v2/cmd/gau@latest", pro_oneliner:"gau um.edu.my --subs", when_to_use:"Pulling historical indexed endpoints from Wayback/CommonCrawl", docs_url:"https://github.com/lc/gau" },
+        { tool_id:"tool-osint-6", domain_id:"osint", name:"sajjadium/ctf-archives", role:"Past CTF Archive", install_cmd:"github.com/sajjadium/ctf-archives", pro_oneliner:"Study real competition source files and docker setups", when_to_use:"Massive open archive of real international CTF challenges", docs_url:"https://github.com/sajjadium/ctf-archives" },
+        { tool_id:"tool-osint-7", domain_id:"osint", name:"Overpass Turbo", role:"OpenStreetMap GEOINT", install_cmd:"Browser: overpass-turbo.eu", pro_oneliner:"Query node[amenity=cafe](around:80, ...)", when_to_use:"Geolocating photos by nearby street furniture & campus POIs", docs_url:"https://overpass-turbo.eu/" },
+        { tool_id:"tool-osint-8", domain_id:"osint", name:"SunCalc + CT Inspector", role:"Chronolocation & TLS", install_cmd:"Included in arsenal/osint/ct_log_inspector.py", pro_oneliner:"python arsenal/osint/ct_log_inspector.py um.edu.my", when_to_use:"Shadow azimuth timing + crt.sh passive subdomain enumeration", docs_url:"https://github.com/wonghanz/pekom-ctf-devhub" }
       ],
       balloons: [
         { callsign:"PEKOM-Cmdr", domain_id:"pwn", batch:"Y3", xp:1450 },
@@ -781,7 +813,8 @@
       SOLVED: "pekom_ctf_solved_v2",
       BALLOONS: "pekom_ctf_local_balloons_v2",
       CALLSIGN: "pekom_ctf_callsign_v2",
-      TUTORIAL_SEEN: "pekom_ctf_tutorial_seen_v1"
+      TUTORIAL_SEEN: "pekom_ctf_tutorial_seen_v1",
+      STREAK: "pekom_ctf_streak_v1"
     };
 
     const CRYPTO_ORIG_PLAIN = "role=guest;id=01";
@@ -985,6 +1018,37 @@
       try { localStorage.setItem(STORAGE_KEYS.SOLVED, JSON.stringify(Array.from(APP_STATE.solvedIds))); } catch (e) {}
     }
 
+    function updateDailyStreak(bump) {
+      const todayMyt = new Date(Date.now() + CONFIG.LOCATION.utcOffsetHours * 3600000).toISOString().slice(0, 10);
+      let st = { count: 1, lastDate: todayMyt };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.STREAK) || "null");
+        if (raw && raw.lastDate) {
+          const diffDays = Math.round((Date.parse(todayMyt) - Date.parse(raw.lastDate)) / 86400000);
+          if (diffDays === 0) st = { count: Math.max(1, Number(raw.count || 1)), lastDate: todayMyt };
+          else if (diffDays === 1) st = { count: Math.max(1, Number(raw.count || 1)) + 1, lastDate: todayMyt };
+          else st = { count: 1, lastDate: todayMyt };
+        }
+        if (bump || !raw) localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(st));
+      } catch (e) {}
+      return st.count;
+    }
+
+    function getOperatorRank(xp) {
+      const tiers = [
+        { code: "L1", name: "Initiate", min: 0, next: 300 },
+        { code: "L2", name: "Scout", min: 300, next: 900 },
+        { code: "L3", name: "Analyst", min: 900, next: 1800 },
+        { code: "L4", name: "Operator", min: 1800, next: 3000 },
+        { code: "L5", name: "Specialist", min: 3000, next: 4500 },
+        { code: "L6", name: "Summit Apex", min: 4500, next: 5700 }
+      ];
+      let cur = tiers[0];
+      tiers.forEach((t) => { if (xp >= t.min) cur = t; });
+      const pct = cur.next > cur.min ? Math.min(100, Math.round(((xp - cur.min) / (cur.next - cur.min)) * 100)) : 100;
+      return { ...cur, pct };
+    }
+
     function verifyFlagSubmission(caseId, candidate) {
       const c = (APP_STATE.data.cases || []).find((x) => x.case_id === caseId);
       if (!c) return false;
@@ -993,6 +1057,7 @@
         const already = APP_STATE.solvedIds.has(caseId);
         APP_STATE.solvedIds.add(caseId);
         saveSolvedState();
+        updateDailyStreak(true);
         playSfx("capture");
         triggerIslandShockwave(c.domain_id);
         refreshAllUI();
@@ -1013,11 +1078,16 @@
         perDomain[c.domain_id].total++;
         if (APP_STATE.solvedIds.has(c.case_id)) { perDomain[c.domain_id].solved++; xp += Number(c.xp || 100); }
       });
-      return { xp, solvedCount: APP_STATE.solvedIds.size, totalCases: (APP_STATE.data.cases || []).length, perDomain };
+      const rank = getOperatorRank(xp), streak = updateDailyStreak(false);
+      return { xp, solvedCount: APP_STATE.solvedIds.size, totalCases: (APP_STATE.data.cases || []).length, perDomain, rank, streak };
     }
 
     function refreshAllUI() {
       const st = computeUserStats();
+      APP_STATE.domainSolved = Object.fromEntries(DOMAIN_IDS.map((d) => [d, (st.perDomain[d] || {}).solved || 0]));
+      const rkEl = document.getElementById("stat-rank"), skEl = document.getElementById("stat-streak");
+      if (rkEl) rkEl.textContent = st.rank.code;
+      if (skEl) skEl.textContent = st.streak + "d streak";
       document.getElementById("stat-xp").textContent = String(st.xp);
       document.getElementById("stat-solved").textContent = st.solvedCount + "/" + st.totalCases;
       const dot = document.getElementById("brand-live-dot"), txt = document.getElementById("brand-live-text");
@@ -1062,7 +1132,8 @@
       lanternMat: null, windowMat: null, sailboats: [],
       cloudMat: null, perimeterClouds: [],
       pulseBeads: [], islandRings: {}, pickables: [],
-      balloonObjects: [], shockwaves: [], frame: 0,
+      balloonObjects: [], shockwaves: [], particles: [], frame: 0,
+      camArcBoost: 0,
       camGoal: { x: 0, z: 0, height: CAM_OVERVIEW_HEIGHT, dist: CAM_OVERVIEW_DIST },
       camCurr: { x: 0, z: 6, height: 48, dist: 30 },
       env: null
@@ -1204,14 +1275,31 @@
     function triggerIslandShockwave(islandId) {
       if (!sceneCtx.ready) return;
       const isl = ISLAND_BY_ID[islandId] || ISLAND_BY_ID.summit_hq;
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.45, 0.72, 48),
-        new THREE.MeshBasicMaterial({ color: lin(isl.color), transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.set(isl.pos[0], 1.4, isl.pos[2]);
-      sceneCtx.scene.add(ring);
-      sceneCtx.shockwaves.push({ mesh: ring, age: 0, maxAge: 1.2 });
+      for (let w = 0; w < 2; w++) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.72, 48),
+          new THREE.MeshBasicMaterial({ color: lin(isl.color), transparent: true, opacity: w === 0 ? 0.82 : 0.55, side: THREE.DoubleSide, depthWrite: false })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(isl.pos[0], 1.4, isl.pos[2]);
+        sceneCtx.scene.add(ring);
+        sceneCtx.shockwaves.push({ mesh: ring, age: w * -0.18, maxAge: 1.35 });
+      }
+      const pGeo = new THREE.OctahedronGeometry(0.14, 0);
+      for (let p = 0; p < 18; p++) {
+        const pm = new THREE.Mesh(
+          pGeo,
+          new THREE.MeshBasicMaterial({ color: lin(isl.color), transparent: true, opacity: 0.92, depthWrite: false })
+        );
+        const ang = (p / 18) * Math.PI * 2 + Math.random() * 0.35;
+        const spd = 1.6 + Math.random() * 2.2;
+        pm.position.set(isl.pos[0], 1.8, isl.pos[2]);
+        sceneCtx.scene.add(pm);
+        sceneCtx.particles.push({
+          mesh: pm, age: 0, maxAge: 1.15 + Math.random() * 0.4,
+          vx: Math.cos(ang) * spd, vy: 2.8 + Math.random() * 2.4, vz: Math.sin(ang) * spd
+        });
+      }
     }
 
     function buildHeightTexture() {
@@ -1596,10 +1684,12 @@
     }
     function flyCameraToOverview() {
       const ov = sceneCtx.overview || { x: 0, z: 0, height: CAM_OVERVIEW_HEIGHT, dist: CAM_OVERVIEW_DIST };
+      sceneCtx.camArcBoost = Math.max(sceneCtx.camArcBoost, 3.2);
       sceneCtx.camGoal.x = ov.x; sceneCtx.camGoal.z = ov.z; sceneCtx.camGoal.height = ov.height; sceneCtx.camGoal.dist = ov.dist;
     }
     function flyCameraToIsland(isl) {
       const drawerOffset = window.innerWidth > 860 ? 3.8 : 0;
+      sceneCtx.camArcBoost = Math.max(sceneCtx.camArcBoost, 4.4);
       sceneCtx.camGoal.x = clampNum(isl.pos[0] + drawerOffset, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
       sceneCtx.camGoal.z = clampNum(isl.pos[2] + (window.innerWidth > 860 ? 0 : 1.5), PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
       sceneCtx.camGoal.height = CAM_FOCUS_HEIGHT; sceneCtx.camGoal.dist = CAM_FOCUS_DIST;
@@ -1724,7 +1814,8 @@
       const g = sceneCtx.camGoal, c = sceneCtx.camCurr;
       c.x += (g.x - c.x) * lerpAmt; c.z += (g.z - c.z) * lerpAmt;
       c.height += (g.height - c.height) * lerpAmt; c.dist += (g.dist - c.dist) * lerpAmt;
-      sceneCtx.camera.position.set(c.x, c.height, c.z + c.dist);
+      sceneCtx.camArcBoost *= Math.exp(-3.6 * dt);
+      sceneCtx.camera.position.set(c.x, c.height + sceneCtx.camArcBoost, c.z + c.dist + sceneCtx.camArcBoost * 0.45);
       sceneCtx.camera.lookAt(c.x, 0, c.z);
 
       const T = computeTargetEnv(), E = sceneCtx.env, ek = 1 - Math.exp(-3.0 * dt);
@@ -1766,15 +1857,27 @@
       sceneCtx.pulseBeads.forEach((b) => b.mesh.position.copy(b.curve.getPoint((elapsed * b.speed + b.offset) % 1)));
 
       for (let i = sceneCtx.shockwaves.length - 1; i >= 0; i--) {
-        const sw = sceneCtx.shockwaves[i]; sw.age += dt; const p = sw.age / sw.maxAge;
+        const sw = sceneCtx.shockwaves[i]; sw.age += dt;
+        if (sw.age < 0) continue;
+        const p = sw.age / sw.maxAge;
         if (p >= 1) { sceneCtx.scene.remove(sw.mesh); sceneCtx.shockwaves.splice(i, 1); continue; }
-        sw.mesh.scale.setScalar(1 + p * 8); sw.mesh.position.y = 1.4 + p * 1.6; sw.mesh.material.opacity = (1 - p) * 0.75;
+        sw.mesh.scale.setScalar(1 + p * 8.5); sw.mesh.position.y = 1.4 + p * 1.8; sw.mesh.material.opacity = (1 - p) * 0.78;
+      }
+      for (let i = sceneCtx.particles.length - 1; i >= 0; i--) {
+        const pt = sceneCtx.particles[i]; pt.age += dt; const p = pt.age / pt.maxAge;
+        if (p >= 1) { sceneCtx.scene.remove(pt.mesh); sceneCtx.particles.splice(i, 1); continue; }
+        pt.mesh.position.set(pt.mesh.position.x + pt.vx * dt, pt.mesh.position.y + pt.vy * dt, pt.mesh.position.z + pt.vz * dt);
+        pt.vy -= 4.2 * dt;
+        pt.mesh.rotation.y += dt * 4.5;
+        pt.mesh.material.opacity = 1 - p;
       }
 
       const panelOpen = !!document.querySelector(".cream-drawer.is-open, .modal-backdrop.is-open");
+      const solvedMap = APP_STATE.domainSolved || {};
       ISLANDS.forEach((isl) => {
         const ring = sceneCtx.islandRings[isl.id], isF = APP_STATE.focusedIslandId === isl.id, isH = APP_STATE.hoveredIslandId === isl.id;
-        if (ring) ring.material.opacity += ((isF ? 0.65 : (isH ? 0.35 : 0)) - ring.material.opacity) * 0.14;
+        const masteredBase = (solvedMap[isl.id] || 0) >= 3 ? (0.28 + Math.sin(elapsed * 2.2) * 0.08) : 0;
+        if (ring) ring.material.opacity += ((isF ? 0.65 : (isH ? 0.35 : masteredBase)) - ring.material.opacity) * 0.14;
         const stack = document.getElementById("pill-stack-" + isl.id); if (!stack) return;
         stack.classList.toggle("is-hovered", isH); stack.classList.toggle("is-focused", isF);
         const v = _tmpV.set(isl.pos[0], isl.labelY, isl.pos[2]).clone().project(sceneCtx.camera);
@@ -1843,7 +1946,7 @@
       }
     }
     function setDockActive(id) {
-      ["dock-overview", "dock-summit", "dock-manifesto", "dock-tour", "dock-guide"].forEach((k) => {
+      ["dock-overview", "dock-summit", "dock-toolbox", "dock-manifesto", "dock-tour", "dock-guide"].forEach((k) => {
         const el = document.getElementById(k); if (el) el.classList.toggle("is-active", k === id);
       });
     }
@@ -1889,9 +1992,11 @@
       const tabs = islandId === "summit_hq"
         ? [
             { id: "radar", label: "Skill radar" },
-            { id: "upcoming", label: "Upcoming CTFs" },
-            { id: "join", label: "Squad balloon" },
-            { id: "coach", label: "AI coach" }
+            { id: "tree", label: "Skill tree" },
+            { id: "github", label: "GitHub hub" },
+            { id: "upcoming", label: "CTFs" },
+            { id: "join", label: "Squad" },
+            { id: "coach", label: "Coach" }
           ]
         : [
             { id: "lab", label: "X-ray lab" },
@@ -1908,7 +2013,11 @@
     function renderWorkbenchBody() {
       const id = APP_STATE.focusedIslandId, tab = APP_STATE.activeTab, body = document.getElementById("drawer-body");
       if (!id) return;
-      if (id === "summit_hq") { body.innerHTML = renderSummitTab(tab); return; }
+      if (id === "summit_hq") {
+        body.innerHTML = renderSummitTab(tab);
+        if (tab === "github") generateWriteupPrPreview();
+        return;
+      }
       if (tab === "lab") body.innerHTML = renderDomainXRayLab(id);
       else if (tab === "cases") body.innerHTML = renderDomainCases(id);
       else if (tab === "tools") body.innerHTML = renderDomainTools(id);
@@ -1945,6 +2054,74 @@
       return `<svg viewBox="0 0 260 230" style="width:100%;max-width:250px;display:block;margin:0 auto;color:var(--text-1);">${rings}${axes}<polygon points="${polyPts}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.75"/></svg>`;
     }
 
+    function computeAchievements(st) {
+      const cases = APP_STATE.data.cases || [];
+      const dailySolved = cases.filter((c) => c.tier === "Daily AI" && APP_STATE.solvedIds.has(c.case_id)).length;
+      const domsSolved = DOMAIN_IDS.filter((d) => (st.perDomain[d]?.solved || 0) >= 1).length;
+      const maxedAny = DOMAIN_IDS.some((d) => (st.perDomain[d]?.solved || 0) >= 3);
+      return [
+        { name: "First Blood", desc: "Solve any first flag", icon: "flag", ok: st.solvedCount >= 1 },
+        { name: "Daily Grinder", desc: "Capture a Daily AI flag", icon: "bolt", ok: dailySolved >= 1 },
+        { name: "Binary Whisperer", desc: "Solve Rev + Pwn challenges", icon: "memory", ok: (st.perDomain.rev?.solved || 0) >= 1 && (st.perDomain.pwn?.solved || 0) >= 1 },
+        { name: "Ghost Hunter", desc: "Solve DFIR + OSINT challenges", icon: "travel_explore", ok: (st.perDomain.dfir?.solved || 0) >= 1 && (st.perDomain.osint?.solved || 0) >= 1 },
+        { name: "Island Conqueror", desc: "3+ solves in one discipline", icon: "workspace_premium", ok: maxedAny },
+        { name: "Summit Ready", desc: "1+ solve in all 6 domains", icon: "military_tech", ok: domsSolved === 6 }
+      ];
+    }
+
+    function renderSkillTreeSvg() {
+      const cx = 190, cy = 148, cases = APP_STATE.data.cases || [];
+      const tiers = ["Recruit", "Operator", "Apex", "Daily AI"];
+      const tierTag = { Recruit: "01", Operator: "02", Apex: "03", "Daily AI": "AI" };
+      const lines = [], nodes = [];
+      DOMAIN_IDS.forEach((did, di) => {
+        const isl = ISLAND_BY_ID[did], ang = -Math.PI / 2 + (di * Math.PI * 2) / 6;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const branchCases = tiers.map((tr) => cases.find((c) => c.domain_id === did && c.tier === tr)).filter(Boolean);
+        let prevX = cx, prevY = cy;
+        branchCases.forEach((c, ni) => {
+          const r = 38 + ni * 25, nx = cx + cosA * r, ny = cy + sinA * r;
+          const solved = APP_STATE.solvedIds.has(c.case_id);
+          const tab = ni === 0 ? "lab" : "cases";
+          lines.push(`<line x1="${prevX.toFixed(1)}" y1="${prevY.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${solved ? isl.color : "currentColor"}" stroke-opacity="${solved ? "0.9" : "0.18"}" stroke-width="${solved ? "2" : "1.2"}"/>`);
+          nodes.push(`<g style="cursor:pointer" onclick="focusIsland('${did}','${tab}')"><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${solved ? 10 : 8.5}" fill="${solved ? isl.color : "var(--surface)"}" stroke="${isl.color}" stroke-width="${solved ? "2" : "1.4"}"/><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono" font-size="8" font-weight="600" fill="${solved ? "#ffffff" : "currentColor"}">${tierTag[c.tier] || "*"}</text><title>${escapeHtml(c.case_id + ": " + c.title)}</title></g>`);
+          prevX = nx; prevY = ny;
+        });
+        const lx = cx + cosA * 134, ly = cy + sinA * 134;
+        nodes.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="${isl.color}" style="cursor:pointer" onclick="focusIsland('${did}','lab')">${isl.short}</text>`);
+      });
+      return `<svg id="skill-tree-svg" viewBox="0 0 380 296" style="width:100%;max-width:390px;display:block;margin:0 auto;color:var(--text-1);">${lines.join("")}<circle cx="${cx}" cy="${cy}" r="15" fill="var(--primary-bg)" stroke="var(--accent)" stroke-width="2"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="var(--primary-ink)">UM</text>${nodes.join("")}</svg>`;
+    }
+
+    function generateWriteupPrPreview() {
+      const sel = document.getElementById("wu-case-select"), csEl = document.getElementById("wu-callsign");
+      const outEl = document.getElementById("wu-md-out");
+      if (!sel || !csEl || !outEl) return;
+      const cid = sel.value, cs = (csEl.value || "um-y1").trim();
+      const c = (APP_STATE.data.cases || []).find((x) => x.case_id === cid) || { case_id: cid, domain_id: "web", title: cid, brief: "", arsenal_script: "arsenal/pekom_ctf.py" };
+      const slug = cs.toLowerCase().replace(/[^a-z0-9_-]/g, "-") || "um-y1";
+      const filePath = `writeups/${c.domain_id}/${c.case_id}-${slug}.md`;
+      outEl.textContent =
+`# Save as: ${filePath}
+# PR target: community/writeups  (or run: python arsenal/pekom_ctf.py writeup ${c.case_id} ${slug})
+
+# ${c.case_id}: ${c.title}
+
+- **Author:** \`${slug}\`
+- **Domain:** \`${c.domain_id}\`
+
+## Challenge
+${c.brief}
+
+## Methodology
+1. Tool / script used: \`${c.arsenal_script}\`
+2. Explain each analytical step and command output clearly.
+3. Redact plaintext flag as \`PEKOM{REDACTED}\` (verified automatically by GitHub Actions).
+
+## Key Takeaway
+Document the root cause and how engineers prevent this issue in production.`;
+    }
+
     function renderSummitTab(tab) {
       const st = computeUserStats();
       if (tab === "radar") {
@@ -1953,7 +2130,12 @@
         const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000);
         return `
           <div class="card">
-            <div class="card-title"><span>UM Cybersecurity Summit countdown</span><span class="meta-tag">${st.xp} XP</span></div>
+            <div class="card-title"><span>Rank: ${st.rank.code} · ${escapeHtml(st.rank.name)}</span><span class="meta-tag">${st.streak}d streak · ${st.xp} XP</span></div>
+            <div class="rank-bar"><div class="rank-fill" style="width:${st.rank.pct}%"></div></div>
+            <div class="meta-row"><span>${st.xp} / ${st.rank.next} XP to next rank</span><span>·</span><span>${st.solvedCount}/${st.totalCases} solved</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>UM Cybersecurity Summit countdown</span><span class="meta-tag">${d}d left</span></div>
             <div class="countdown-strip">
               <div class="cd-box"><div class="cd-val">${d}</div><div class="cd-lbl">Days</div></div>
               <div class="cd-box"><div class="cd-val">${h}</div><div class="cd-lbl">Hours</div></div>
@@ -1962,14 +2144,72 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-title"><span>Six-axis mastery radar</span></div>
+            <div class="card-title"><span>Six-axis mastery radar</span><button class="btn btn-sm" onclick="switchTab('tree')">View skill tree</button></div>
             ${renderSkillRadarSvg()}
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
               ${DOMAIN_IDS.map((did) => {
-                const isl = ISLAND_BY_ID[did], p = st.perDomain[did] || { solved:0, total:3 };
+                const isl = ISLAND_BY_ID[did], p = st.perDomain[did] || { solved:0, total:4 };
                 return `<button class="btn btn-sm" style="justify-content:space-between;" onclick="focusIsland('${did}','lab')"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="domain-dot" style="background:${isl.color}"></span>${isl.short}</span><span class="mono" style="color:var(--text-3)">${p.solved}/${p.total}</span></button>`;
               }).join("")}
             </div>
+          </div>`;
+      }
+      if (tab === "tree") {
+        const badges = computeAchievements(st);
+        return `
+          <div class="step-note"><strong>6-Branch CTF Skill Tree:</strong> Click any node (<code>01</code> X-ray -> <code>02</code> Operator -> <code>03</code> Apex -> <code>AI</code> Daily) to jump straight into that discipline.</div>
+          <div class="card">
+            <div class="card-title"><span>Archipelago progression graph</span><span class="meta-tag">${st.solvedCount}/${st.totalCases} nodes</span></div>
+            ${renderSkillTreeSvg()}
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Achievement badges</span><span class="meta-tag">${badges.filter((b) => b.ok).length}/${badges.length} unlocked</span></div>
+            <div class="badge-grid">
+              ${badges.map((b) => `<div class="badge-chip ${b.ok ? "is-earned" : ""}"><span class="gi">${b.icon}</span><div><div style="font-weight:500;">${escapeHtml(b.name)}</div><div style="font-size:11px;opacity:0.8;">${escapeHtml(b.desc)}</div></div></div>`).join("")}
+            </div>
+          </div>`;
+      }
+      if (tab === "github") {
+        const branches = [
+          { name: "main", role: "Core 3D App + 48 Tools", desc: "Mainline web app, 1+6 SKILL.md coaches, and daily CTF pipeline.", url: CONFIG.GITHUB_REPO_URL },
+          { name: "track/beginner-bootcamp", role: "7-Day Y1 Sprint", desc: "Structured day-by-day onboarding roadmap for Universiti Malaya Year 1s.", url: CONFIG.GITHUB_REPO_URL + "/tree/track/beginner-bootcamp" },
+          { name: "community/writeups", role: "Spoiler-Free PRs", desc: "Submit clean solve writeups (auto-checked by GitHub Actions CI).", url: CONFIG.GITHUB_REPO_URL + "/tree/community/writeups" },
+          { name: "community/tool-drops", role: "Student Tool Drops", desc: "Share new solver helpers, wordlists, and CTF scripts with teammates.", url: CONFIG.GITHUB_REPO_URL + "/tree/community/tool-drops" }
+        ];
+        const allCases = APP_STATE.data.cases || [];
+        return `
+          <div class="card">
+            <div class="card-title"><span>GitHub engagement branches</span><span class="meta-tag">4 active branches</span></div>
+            ${branches.map((br) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--glass-card);">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;"><code class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(br.name)}</code><span class="meta-tag">${escapeHtml(br.role)}</span></div>
+                  <div style="font-size:12px;color:var(--text-2);margin-top:3px;">${escapeHtml(br.desc)}</div>
+                </div>
+                <a class="btn btn-sm" href="${escapeHtml(br.url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>Branch</a>
+              </div>`).join("")}
+          </div>
+          <div class="card">
+            <div class="card-title"><span>PEKOM Swiss-Army CLI (arsenal/pekom_ctf.py)</span><button class="btn btn-sm" onclick="copyText('python arsenal/pekom_ctf.py doctor && python arsenal/pekom_ctf.py decode ','Copied CLI command')">Copy</button></div>
+            <div class="code-panel">python arsenal/pekom_ctf.py doctor
+python arsenal/pekom_ctf.py decode "&lt;hex_or_b64&gt;"
+python arsenal/pekom_ctf.py magic labs/dist/dfir_polyglot.png
+python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Writeup PR template generator</span><span class="meta-tag">Anti-spoiler CI</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label class="field-label" for="wu-case-select">Challenge</label>
+                <select id="wu-case-select" class="field-select" onchange="generateWriteupPrPreview()">${allCases.map((c) => `<option value="${escapeHtml(c.case_id)}">${escapeHtml(c.case_id)} (${escapeHtml(c.tier)})</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="field-label" for="wu-callsign">Callsign</label>
+                <input id="wu-callsign" class="field-input" value="${escapeHtml(localStorage.getItem(STORAGE_KEYS.CALLSIGN) || "um-y1")}" oninput="generateWriteupPrPreview()" />
+              </div>
+            </div>
+            <div id="wu-md-out" class="code-panel" style="max-height:170px;overflow-y:auto;"></div>
+            <div><button class="btn btn-primary btn-sm" onclick="copyText(document.getElementById('wu-md-out').textContent,'Copied writeup markdown')"><span class="gi">content_copy</span>Copy markdown PR</button></div>
           </div>`;
       }
       if (tab === "upcoming") {
@@ -2467,6 +2707,11 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
       }).join("");
     }
 
+    function copyToolCmd(toolId) {
+      const t = (APP_STATE.data.tools || []).find((x) => x.tool_id === toolId);
+      if (t) copyText(t.pro_oneliner, "Copied " + t.name + " command");
+    }
+
     function renderDomainTools(domainId) {
       const list = (APP_STATE.data.tools || []).filter((t) => t.domain_id === domainId);
       return list.map((t) => `
@@ -2476,7 +2721,10 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
           <div class="code-panel">$ ${escapeHtml(t.pro_oneliner)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-3);">
             <code>${escapeHtml(t.install_cmd)}</code>
-            <a class="btn btn-sm" href="${escapeHtml(t.docs_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>Docs</a>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="copyToolCmd('${escapeHtml(t.tool_id)}')"><span class="gi">content_copy</span>Copy</button>
+              <a class="btn btn-sm" href="${escapeHtml(t.docs_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>GitHub / Docs</a>
+            </div>
           </div>
         </div>`).join("");
     }
@@ -2507,6 +2755,191 @@ python labs/generate_labs.py</div>
     function copyText(txt, toastMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(toastMsg, "check"));
       else showToast(toastMsg, "check");
+    }
+
+    /* ---------- Browser CTF Swiss-Army Toolbox ---------- */
+    const TBOX = { tab: "codec", codecIn: "", xorIn: "", xorKey: "42", radIn: "", arsenalQ: "" };
+
+    function openToolboxModal(tab) {
+      stopSceneTutorial(true); hideDrawerInstant();
+      if (tab) TBOX.tab = tab;
+      setDockActive("dock-toolbox");
+      renderToolboxModal();
+      document.getElementById("report-modal").classList.add("is-open");
+      document.body.classList.add("has-modal");
+    }
+
+    function renderToolboxModal() {
+      const scroll = document.getElementById("report-scroll");
+      const tabs = [
+        { id: "codec", label: "Codec" },
+        { id: "xor", label: "XOR & Bits" },
+        { id: "hash", label: "Hash & Radix" },
+        { id: "arsenal", label: `GitHub Arsenal (${(APP_STATE.data.tools || []).length})` }
+      ];
+      let body = "";
+      if (TBOX.tab === "codec") {
+        body = `
+          <div class="card">
+            <label class="field-label" for="tb-codec-in">Input text / Base64 / Base64URL / Hex / URL</label>
+            <textarea id="tb-codec-in" class="xray-input" rows="3" style="height:auto;padding:8px 10px;" placeholder="Paste string..." oninput="TBOX.codecIn=this.value">${escapeHtml(TBOX.codecIn)}</textarea>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" onclick="runToolboxCodec('b64e')">Base64 Enc</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('b64d')">Base64 Dec</button>
+              <button class="btn btn-sm btn-primary" onclick="runToolboxCodec('b64ue')">B64URL Enc</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('b64ud')">B64URL Dec</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('hexe')">-> Hex</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('hexd')">Hex -> ASCII</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('rot13')">ROT13</button>
+              <button class="btn btn-sm" onclick="runToolboxCodec('urld')">URL Dec</button>
+            </div>
+            <div id="tb-codec-out" class="code-panel">(select any transform above)</div>
+          </div>`;
+      } else if (TBOX.tab === "xor") {
+        body = `
+          <div class="card">
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+              <div>
+                <label class="field-label" for="tb-xor-in">Ciphertext / Plaintext (Hex)</label>
+                <input id="tb-xor-in" class="xray-input" placeholder="e.g. 1207090d0f" value="${escapeHtml(TBOX.xorIn)}" oninput="TBOX.xorIn=this.value" />
+              </div>
+              <div>
+                <label class="field-label" for="tb-xor-key">Hex Key Byte (00..ff)</label>
+                <input id="tb-xor-key" class="xray-input" placeholder="42" value="${escapeHtml(TBOX.xorKey)}" oninput="TBOX.xorKey=this.value" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" onclick="runToolboxXor(false)">Apply XOR Key</button>
+              <button class="btn btn-sm" onclick="runToolboxXor(true)">1-Byte XOR Sweep (0x01..0xff)</button>
+            </div>
+            <div id="tb-xor-out" class="code-panel" style="max-height:220px;overflow-y:auto;">(XOR output or sweep hits appear here)</div>
+          </div>`;
+      } else if (TBOX.tab === "hash") {
+        body = `
+          <div class="card">
+            <label class="field-label" for="tb-rad-in">Input (decimal integer, 0x... hex, or ASCII string)</label>
+            <input id="tb-rad-in" class="xray-input" placeholder="e.g. 56 or 0x38 or PEKOM{...}" value="${escapeHtml(TBOX.radIn)}" oninput="TBOX.radIn=this.value;runToolboxHashRadix()" />
+            <div id="tb-rad-out" class="code-panel">(SHA-256 digest & radix conversion appear live)</div>
+          </div>`;
+      } else {
+        const q = String(TBOX.arsenalQ || "").trim().toLowerCase();
+        const filtered = (APP_STATE.data.tools || []).filter((t) =>
+          !q || (t.name + " " + t.role + " " + t.domain_id + " " + t.when_to_use).toLowerCase().includes(q)
+        );
+        body = `
+          <input id="tb-ars-q" class="xray-input" placeholder="Filter all 48 open-source CTF tools (e.g. jwt, gha, z3, steg, osint)..." value="${escapeHtml(TBOX.arsenalQ)}" oninput="TBOX.arsenalQ=this.value;filterToolboxArsenal()" />
+          <div id="tb-ars-list" style="display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;">
+            ${filtered.map((t) => `
+              <div class="card" style="padding:12px;">
+                <div class="card-title"><span>${escapeHtml(t.name)}</span><span class="meta-tag">${escapeHtml(t.domain_id.toUpperCase())} · ${escapeHtml(t.role)}</span></div>
+                <div style="font-size:12.5px;color:var(--text-2);">${escapeHtml(t.when_to_use)}</div>
+                <div class="code-panel">$ ${escapeHtml(t.pro_oneliner)}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--text-3);">
+                  <code>${escapeHtml(t.install_cmd)}</code>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm" onclick="copyToolCmd('${escapeHtml(t.tool_id)}')">Copy</button>
+                    <a class="btn btn-sm" href="${escapeHtml(t.docs_url)}" target="_blank" rel="noopener noreferrer">Repo</a>
+                  </div>
+                </div>
+              </div>`).join("")}
+          </div>`;
+      }
+      scroll.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="meta-tag">PEKOM CTF Swiss-Army Toolbox</span>
+          <button class="circle-close" onclick="closeModal('report-modal')"><span class="gi">close</span></button>
+        </div>
+        <div class="toolbox-tabs">
+          ${tabs.map((tb) => `<button class="tbox-tab ${TBOX.tab === tb.id ? "is-active" : ""}" onclick="TBOX.tab='${tb.id}';renderToolboxModal()">${tb.label}</button>`).join("")}
+        </div>
+        ${body}`;
+      if (TBOX.tab === "hash" && TBOX.radIn) runToolboxHashRadix();
+    }
+
+    function filterToolboxArsenal() {
+      const q = String(TBOX.arsenalQ || "").trim().toLowerCase();
+      const box = document.getElementById("tb-ars-list");
+      if (!box) return;
+      const filtered = (APP_STATE.data.tools || []).filter((t) =>
+        !q || (t.name + " " + t.role + " " + t.domain_id + " " + t.when_to_use).toLowerCase().includes(q)
+      );
+      box.innerHTML = filtered.map((t) => `
+        <div class="card" style="padding:12px;">
+          <div class="card-title"><span>${escapeHtml(t.name)}</span><span class="meta-tag">${escapeHtml(t.domain_id.toUpperCase())} · ${escapeHtml(t.role)}</span></div>
+          <div style="font-size:12.5px;color:var(--text-2);">${escapeHtml(t.when_to_use)}</div>
+          <div class="code-panel">$ ${escapeHtml(t.pro_oneliner)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--text-3);">
+            <code>${escapeHtml(t.install_cmd)}</code>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="copyToolCmd('${escapeHtml(t.tool_id)}')">Copy</button>
+              <a class="btn btn-sm" href="${escapeHtml(t.docs_url)}" target="_blank" rel="noopener noreferrer">Repo</a>
+            </div>
+          </div>
+        </div>`).join("") || `<div style="font-size:13px;color:var(--text-3);">No matching tools for "${escapeHtml(q)}"</div>`;
+    }
+
+    function runToolboxCodec(mode) {
+      const s = TBOX.codecIn || "", out = document.getElementById("tb-codec-out");
+      if (!out) return;
+      try {
+        if (mode === "b64e") out.textContent = btoa(unescape(encodeURIComponent(s)));
+        else if (mode === "b64d") out.textContent = decodeURIComponent(escape(atob(s.trim())));
+        else if (mode === "b64ue") out.textContent = b64urlEncodeUtf8(s);
+        else if (mode === "b64ud") out.textContent = b64urlDecodeUtf8(s.trim());
+        else if (mode === "hexe") out.textContent = Array.from(new TextEncoder().encode(s)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        else if (mode === "hexd") {
+          const clean = s.replace(/^0x/i, "").replace(/\s+/g, "");
+          const bytes = [];
+          for (let i = 0; i < clean.length; i += 2) bytes.push(parseInt(clean.slice(i, i + 2), 16));
+          out.textContent = new TextDecoder().decode(new Uint8Array(bytes));
+        } else if (mode === "rot13") {
+          out.textContent = s.replace(/[a-zA-Z]/g, (c) => String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26));
+        } else if (mode === "urld") {
+          out.textContent = decodeURIComponent(s);
+        }
+      } catch (e) { out.textContent = "Transform error: check input format."; }
+    }
+
+    function runToolboxXor(sweep) {
+      const hex = String(TBOX.xorIn || "").replace(/^0x/i, "").replace(/\s+/g, "");
+      const out = document.getElementById("tb-xor-out");
+      if (!out) return;
+      if (!hex || hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) {
+        out.textContent = "Enter valid even-length hex bytes (e.g. 1207090d0f)."; return;
+      }
+      const bytes = [];
+      for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.slice(i, i + 2), 16));
+      if (!sweep) {
+        const k = parseInt(String(TBOX.xorKey || "0").replace(/^0x/i, ""), 16) || 0;
+        const x = bytes.map((b) => b ^ k);
+        out.textContent = `Key 0x${k.toString(16).padStart(2, "0")}:\nASCII: ${x.map((b) => (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".").join("")}\nHex  : ${x.map((b) => b.toString(16).padStart(2, "0")).join(" ")}`;
+      } else {
+        const hits = [];
+        for (let k = 1; k < 256; k++) {
+          const dec = bytes.map((b) => b ^ k);
+          const good = dec.filter((b) => b >= 32 && b <= 126).length / dec.length;
+          if (good >= 0.9) {
+            const txt = dec.map((b) => String.fromCharCode(b)).join("");
+            hits.push(`0x${k.toString(16).padStart(2, "0")}: ${txt}${txt.includes("PEKOM{") ? "  <-- MATCH" : ""}`);
+          }
+        }
+        out.textContent = hits.slice(0, 16).join("\n") || "No >=90% printable single-byte XOR candidates.";
+      }
+    }
+
+    function runToolboxHashRadix() {
+      const s = String(TBOX.radIn || "").trim(), out = document.getElementById("tb-rad-out");
+      if (!out) return;
+      if (!s) { out.textContent = "(SHA-256 digest & radix conversion appear live)"; return; }
+      const sha = sha256Hex(s);
+      let numLine = "";
+      if (/^0x[0-9a-f]+$/i.test(s) || /^\d+$/.test(s)) {
+        const n = /^0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10);
+        if (Number.isSafeInteger(n) && n >= 0) {
+          numLine = `\nDecimal: ${n}\nHex    : 0x${n.toString(16)}\nBinary : 0b${n.toString(2)}\n8-bit ROL1: 0x${(((n << 1) | ((n & 0xff) >> 7)) & 0xff).toString(16).padStart(2, "0")} | ROR1: 0x${((((n & 0xff) >> 1) | ((n & 1) << 7)) & 0xff).toString(16).padStart(2, "0")}`;
+        }
+      }
+      out.textContent = `SHA-256("${s}"):\n${sha}${numLine}`;
     }
 
     /* ---------- AI Thesis Modal & Command Palette ---------- */

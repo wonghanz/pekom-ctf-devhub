@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-10T08:43:40Z",
+  "updated_at": "2026-12-10T08:51:30Z",
   "overview": {
-    "updated_at": "2026-12-10T08:43:40Z",
+    "updated_at": "2026-12-10T08:51:30Z",
     "summit_date": "2027-03-14T09:00:00+08:00",
     "readiness_mode": "SUMMIT PREP ACTIVE",
     "total_cases": 24,
-    "total_tools": 30,
+    "total_tools": 48,
     "active_squads": 8,
     "upcoming_ctfs_count": 8,
     "featured_brief_json": "[{\"domain_id\": \"web\", \"title\": \"Web X-Ray: JWT alg:none & Blind SQLi\", \"tip\": \"Inspect token segment headers before trusting signatures.\"}, {\"domain_id\": \"pwn\", \"title\": \"Pwn X-Ray: 16-Byte Stack Alignment\", \"tip\": \"Prepend a single `ret` gadget before win() to prevent movaps SIGSEGV.\"}, {\"domain_id\": \"dfir\", \"title\": \"DFIR X-Ray: PNG IEND + PKZIP Polyglot\", \"tip\": \"Check raw bytes past IEND (49 45 4E 44 AE 42 60 82) for hidden archives.\"}]"
@@ -25,7 +25,7 @@
       "flag_sha256": "cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b",
       "arsenal_script": "arsenal/web/jwt_inspector.py",
       "reference_url": "https://portswigger.net/web-security/jwt",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "web-02",
@@ -41,7 +41,7 @@
       "flag_sha256": "e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71",
       "arsenal_script": "arsenal/web/sqli_query_lab.py",
       "reference_url": "https://portswigger.net/web-security/sql-injection/blind",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "web-03",
@@ -57,7 +57,7 @@
       "flag_sha256": "cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30",
       "arsenal_script": "arsenal/web/ssti_sandbox_audit.py",
       "reference_url": "https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "crypto-01",
@@ -73,7 +73,7 @@
       "flag_sha256": "f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832",
       "arsenal_script": "arsenal/crypto/rsa_math_lab.py",
       "reference_url": "https://cryptohack.org/courses/public-key/rsa_starter_1/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "crypto-02",
@@ -89,7 +89,7 @@
       "flag_sha256": "be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f",
       "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
       "reference_url": "https://cryptohack.org/challenges/aes/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "crypto-03",
@@ -105,7 +105,7 @@
       "flag_sha256": "1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25",
       "arsenal_script": "arsenal/crypto/ecdsa_audit_lab.py",
       "reference_url": "https://cryptohack.org/courses/elliptic/ecc0/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "rev-01",
@@ -121,7 +121,7 @@
       "flag_sha256": "0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274",
       "arsenal_script": "arsenal/rev/elf_inspector.sh",
       "reference_url": "https://beginners.re/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "rev-02",
@@ -137,7 +137,7 @@
       "flag_sha256": "59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8",
       "arsenal_script": "arsenal/rev/z3_constraint_solver.py",
       "reference_url": "https://ericpony.github.io/z3py-tutorial/guide-examples.htm",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "rev-03",
@@ -153,7 +153,7 @@
       "flag_sha256": "85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f",
       "arsenal_script": "arsenal/rev/vm_disassembler.py",
       "reference_url": "https://ghidra-sre.org/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "pwn-01",
@@ -169,7 +169,7 @@
       "flag_sha256": "b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2",
       "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
       "reference_url": "https://pwn.college/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "pwn-02",
@@ -185,7 +185,7 @@
       "flag_sha256": "90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d",
       "arsenal_script": "arsenal/pwn/format_string_audit.py",
       "reference_url": "https://ir0nstone.gitbook.io/notes/binexp/stack/format-string",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "pwn-03",
@@ -201,7 +201,7 @@
       "flag_sha256": "85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812",
       "arsenal_script": "arsenal/pwn/binary_checksec.sh",
       "reference_url": "https://ropemporium.com/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "dfir-01",
@@ -217,7 +217,7 @@
       "flag_sha256": "d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53",
       "arsenal_script": "arsenal/dfir/polyglot_carver.py",
       "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "dfir-02",
@@ -233,7 +233,7 @@
       "flag_sha256": "5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927",
       "arsenal_script": "arsenal/dfir/pcap_dns_inspector.py",
       "reference_url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "dfir-03",
@@ -249,7 +249,7 @@
       "flag_sha256": "2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8",
       "arsenal_script": "arsenal/dfir/vol3_triage_guide.sh",
       "reference_url": "https://volatility3.readthedocs.io/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "osint-01",
@@ -265,7 +265,7 @@
       "flag_sha256": "c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b",
       "arsenal_script": "arsenal/osint/git_history_audit.sh",
       "reference_url": "https://git-scm.com/docs/git-log",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "osint-02",
@@ -281,7 +281,7 @@
       "flag_sha256": "8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9",
       "arsenal_script": "arsenal/osint/exif_metadata_audit.py",
       "reference_url": "https://exiftool.org/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "osint-03",
@@ -297,7 +297,7 @@
       "flag_sha256": "5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409",
       "arsenal_script": "arsenal/osint/ct_log_inspector.py",
       "reference_url": "https://crt.sh/",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-web",
@@ -313,7 +313,7 @@
       "arsenal_script": "arsenal/web/jwt_inspector.py",
       "reference_url": "https://portswigger.net/web-security/jwt",
       "flag_sha256": "4af972ccbd93b3ea68fe54ee0f6bf4a0f9b137b4a372899c769351b297382901",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-crypto",
@@ -329,7 +329,7 @@
       "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
       "reference_url": "https://gchq.github.io/CyberChef/",
       "flag_sha256": "4d4b0586acb5e7be414521244d13ce55aab39e557a0b6d4feeebc5bedc672cdd",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-rev",
@@ -345,7 +345,7 @@
       "arsenal_script": "arsenal/rev/vm_disassembler.py",
       "reference_url": "https://beginners.re/",
       "flag_sha256": "ab927433587b3b65892dc3ee1408953924cf438246cef011167e91aee5ecbc2f",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-pwn",
@@ -361,7 +361,7 @@
       "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
       "reference_url": "https://pwn.college/",
       "flag_sha256": "4104a2e8d57cf5398c3913dfac0e1dd50d329cfe062a90d9b350355e3992bd6d",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-dfir",
@@ -377,7 +377,7 @@
       "arsenal_script": "arsenal/dfir/polyglot_carver.py",
       "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
       "flag_sha256": "07911ff60e9d390dc8ee32eff57a07bb4c91b906c21e95668fa72bc285c70c91",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     },
     {
       "case_id": "daily-osint",
@@ -393,7 +393,7 @@
       "arsenal_script": "arsenal/osint/git_history_audit.sh",
       "reference_url": "https://git-scm.com/docs/git-log",
       "flag_sha256": "3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49",
-      "updated_at": "2026-12-10T08:43:40Z"
+      "updated_at": "2026-12-10T08:51:30Z"
     }
   ],
   "tools": [
@@ -402,10 +402,10 @@
       "domain_id": "web",
       "name": "Burp Suite Community",
       "role": "HTTP Intercept Proxy",
-      "install_cmd": "Download from portswigger.net",
+      "install_cmd": "Download from portswigger.net/burp",
       "pro_oneliner": "Proxy -> Repeater (Ctrl+R) -> Diff response lengths",
       "when_to_use": "Inspecting cookies, headers, and parameter tampering live",
-      "docs_url": "https://portswigger.net/burp"
+      "docs_url": "https://github.com/PortSwigger/burp-extensions"
     },
     {
       "tool_id": "tool-web-2",
@@ -425,87 +425,147 @@
       "install_cmd": "pip install sqlmap",
       "pro_oneliner": "sqlmap -r req.txt --level=3 --risk=2 --batch",
       "when_to_use": "Confirming and dumping confirmed SQL injection points",
-      "docs_url": "https://sqlmap.org/"
+      "docs_url": "https://github.com/sqlmapproject/sqlmap"
     },
     {
       "tool_id": "tool-web-4",
+      "domain_id": "web",
+      "name": "jwt_tool",
+      "role": "JWT Audit Suite",
+      "install_cmd": "git clone https://github.com/ticarpi/jwt_tool",
+      "pro_oneliner": "python3 jwt_tool.py <JWT> -X a",
+      "when_to_use": "Testing alg:none, weak HMAC secrets, and kid injection",
+      "docs_url": "https://github.com/ticarpi/jwt_tool"
+    },
+    {
+      "tool_id": "tool-web-5",
+      "domain_id": "web",
+      "name": "nuclei",
+      "role": "Template Vuln Scanner",
+      "install_cmd": "go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest",
+      "pro_oneliner": "nuclei -u https://TARGET -tags cve,misconfig",
+      "when_to_use": "Rapidly scanning exposed configs, panels, and known CVEs",
+      "docs_url": "https://github.com/projectdiscovery/nuclei"
+    },
+    {
+      "tool_id": "tool-web-6",
+      "domain_id": "web",
+      "name": "SecLists",
+      "role": "CTF Wordlist Standard",
+      "install_cmd": "git clone --depth 1 https://github.com/danielmiessler/SecLists",
+      "pro_oneliner": "ffuf -w SecLists/Discovery/Web-Content/raft-medium-files.txt -u https://T/FUZZ",
+      "when_to_use": "Canonical fuzzing wordlists for routes, subdomains, and payloads",
+      "docs_url": "https://github.com/danielmiessler/SecLists"
+    },
+    {
+      "tool_id": "tool-web-7",
       "domain_id": "web",
       "name": "jwt_inspector.py",
       "role": "PEKOM JWT Lab Kit",
       "install_cmd": "Included in arsenal/web/jwt_inspector.py",
       "pro_oneliner": "python arsenal/web/jwt_inspector.py --inspect <JWT>",
-      "when_to_use": "Auditing JWT header alg downgrades and claim integrity",
+      "when_to_use": "Auditing JWT header alg downgrades offline in labs",
       "docs_url": "https://github.com/wonghanz/pekom-ctf-devhub"
     },
     {
-      "tool_id": "tool-web-5",
+      "tool_id": "tool-web-8",
       "domain_id": "web",
       "name": "curl",
       "role": "Raw HTTP CLI",
       "install_cmd": "Pre-installed (macOS/Linux/Win11)",
       "pro_oneliner": "curl -i -s -X POST https://TARGET/api -H 'Content-Type: application/json' -d '{}'",
-      "when_to_use": "Reproducing exact requests cleanly in scripts",
-      "docs_url": "https://curl.se/docs/manual.html"
+      "when_to_use": "Reproducing exact requests cleanly in Python/shell scripts",
+      "docs_url": "https://github.com/curl/curl"
     },
     {
       "tool_id": "tool-crypto-1",
       "domain_id": "crypto",
-      "name": "Python + PyCryptodome",
-      "role": "Crypto Scripting",
+      "name": "PyCryptodome",
+      "role": "Crypto Scripting Library",
       "install_cmd": "pip install pycryptodome",
       "pro_oneliner": "python -c 'from Crypto.Util.number import long_to_bytes'",
-      "when_to_use": "Fast modular arithmetic, AES modes, and BigInt scripts",
-      "docs_url": "https://pycryptodome.readthedocs.io/"
+      "when_to_use": "Fast modular arithmetic, AES modes, and BigInt solvers",
+      "docs_url": "https://github.com/Legrandin/pycryptodome"
     },
     {
       "tool_id": "tool-crypto-2",
       "domain_id": "crypto",
       "name": "CyberChef",
       "role": "Visual Cipher Pipeline",
-      "install_cmd": "Browser / Self-hosted HTML",
+      "install_cmd": "Hosted HTML / Offline ZIP",
       "pro_oneliner": "From Hex -> XOR -> From Base64 -> Magic",
       "when_to_use": "Rapid encoding triage and XOR keystream testing",
-      "docs_url": "https://gchq.github.io/CyberChef/"
+      "docs_url": "https://github.com/gchq/CyberChef"
     },
     {
       "tool_id": "tool-crypto-3",
       "domain_id": "crypto",
-      "name": "SageMath",
-      "role": "Lattice & Algebraic Solver",
-      "install_cmd": "conda install sage / sagecell",
-      "pro_oneliner": "Matrix(ZZ, basis).LLL()",
-      "when_to_use": "Solving Coppersmith, Hastad, and biased ECDSA nonces",
-      "docs_url": "https://www.sagemath.org/"
+      "name": "RsaCtfTool",
+      "role": "Multi-Attack RSA Suite",
+      "install_cmd": "git clone https://github.com/RsaCtfTool/RsaCtfTool",
+      "pro_oneliner": "python3 RsaCtfTool.py --publickey pub.pem --uncipherfile c.bin",
+      "when_to_use": "Testing Wiener, Fermat, Pollard-p-1, and Hastad attacks",
+      "docs_url": "https://github.com/RsaCtfTool/RsaCtfTool"
     },
     {
       "tool_id": "tool-crypto-4",
+      "domain_id": "crypto",
+      "name": "SageMath",
+      "role": "Lattice & ECC Solver",
+      "install_cmd": "conda install sage / sagecell",
+      "pro_oneliner": "Matrix(ZZ, basis).LLL()",
+      "when_to_use": "Solving Coppersmith bounds and biased ECDSA nonces",
+      "docs_url": "https://github.com/sagemath/sage"
+    },
+    {
+      "tool_id": "tool-crypto-5",
+      "domain_id": "crypto",
+      "name": "xortool",
+      "role": "Repeating-XOR Analyzer",
+      "install_cmd": "pip install xortool",
+      "pro_oneliner": "xortool -l 8 -c 20 cipher.bin",
+      "when_to_use": "Estimating XOR key length via Index of Coincidence",
+      "docs_url": "https://github.com/hellman/xortool"
+    },
+    {
+      "tool_id": "tool-crypto-6",
+      "domain_id": "crypto",
+      "name": "factordb-pycli",
+      "role": "Prime Factor Lookup",
+      "install_cmd": "pip install factordb-pycli",
+      "pro_oneliner": "factordb 115792089237316195423570985008687907853269984665640564039457584007913129639937",
+      "when_to_use": "Checking known integer factorizations on FactorDB API",
+      "docs_url": "https://github.com/SySS-Research/factordb-pycli"
+    },
+    {
+      "tool_id": "tool-crypto-7",
+      "domain_id": "crypto",
+      "name": "hashcat",
+      "role": "GPU Hash Cracker",
+      "install_cmd": "apt install hashcat",
+      "pro_oneliner": "hashcat -m 0 hashes.txt rockyou.txt",
+      "when_to_use": "Cracking leaked salted/unsalted hashes at speed",
+      "docs_url": "https://github.com/hashcat/hashcat"
+    },
+    {
+      "tool_id": "tool-crypto-8",
       "domain_id": "crypto",
       "name": "rsa_math_lab.py",
       "role": "PEKOM BigInt RSA Kit",
       "install_cmd": "Included in arsenal/crypto/rsa_math_lab.py",
       "pro_oneliner": "python arsenal/crypto/rsa_math_lab.py",
-      "when_to_use": "Exact integer cube roots and Fermat close-prime checks",
+      "when_to_use": "Exact integer cube roots and CBC XOR verification",
       "docs_url": "https://github.com/wonghanz/pekom-ctf-devhub"
-    },
-    {
-      "tool_id": "tool-crypto-5",
-      "domain_id": "crypto",
-      "name": "RsaCtfTool",
-      "role": "Multi-Attack RSA Suite",
-      "install_cmd": "git clone RsaCtfTool && pip install -r reqs",
-      "pro_oneliner": "python3 RsaCtfTool.py --publickey pub.pem --uncipherfile c.bin",
-      "when_to_use": "Testing standard Wiener/Pollard-p-1/FactorDB attacks",
-      "docs_url": "https://github.com/RsaCtfTool/RsaCtfTool"
     },
     {
       "tool_id": "tool-rev-1",
       "domain_id": "rev",
       "name": "Ghidra",
       "role": "NSA Decompiler Suite",
-      "install_cmd": "Download ghidra-sre.org (requires JDK)",
+      "install_cmd": "Download from ghidra-sre.org (requires JDK)",
       "pro_oneliner": "Analyze -> Search Strings -> XREF -> Decompile C",
       "when_to_use": "Reconstructing readable C pseudocode from stripped binaries",
-      "docs_url": "https://ghidra-sre.org/"
+      "docs_url": "https://github.com/NationalSecurityAgency/ghidra"
     },
     {
       "tool_id": "tool-rev-2",
@@ -525,10 +585,40 @@
       "install_cmd": "apt install radare2",
       "pro_oneliner": "r2 -AAA ./bin -> afl -> pdf @main",
       "when_to_use": "Quick terminal CFG inspection and binary patching",
-      "docs_url": "https://rada.re/n/"
+      "docs_url": "https://github.com/radareorg/radare2"
     },
     {
       "tool_id": "tool-rev-4",
+      "domain_id": "rev",
+      "name": "angr",
+      "role": "Symbolic Binary Analysis",
+      "install_cmd": "pip install angr",
+      "pro_oneliner": "proj.factory.simulation_manager(state).explore(find=WIN)",
+      "when_to_use": "Automating complex path constraint solving on ELF challenges",
+      "docs_url": "https://github.com/angr/angr"
+    },
+    {
+      "tool_id": "tool-rev-5",
+      "domain_id": "rev",
+      "name": "Detect It Easy (DiE)",
+      "role": "Packer & Compiler ID",
+      "install_cmd": "github.com/horsicq/Detect-It-Easy",
+      "pro_oneliner": "diec ./sample.bin",
+      "when_to_use": "Detecting UPX/PyInstaller packers, entropy, and compiler signatures",
+      "docs_url": "https://github.com/horsicq/Detect-It-Easy"
+    },
+    {
+      "tool_id": "tool-rev-6",
+      "domain_id": "rev",
+      "name": "x64dbg",
+      "role": "Windows PE Debugger",
+      "install_cmd": "x64dbg.com",
+      "pro_oneliner": "Load .exe -> Search Intermodular Calls -> Set Breakpoint",
+      "when_to_use": "Debugging Windows GUI/CLI binaries dynamically",
+      "docs_url": "https://github.com/x64dbg/x64dbg"
+    },
+    {
+      "tool_id": "tool-rev-7",
       "domain_id": "rev",
       "name": "objdump + readelf",
       "role": "GNU Binutils Triage",
@@ -538,7 +628,7 @@
       "docs_url": "https://sourceware.org/binutils/docs/"
     },
     {
-      "tool_id": "tool-rev-5",
+      "tool_id": "tool-rev-8",
       "domain_id": "rev",
       "name": "vm_disassembler.py",
       "role": "PEKOM VM Disassembler",
@@ -555,17 +645,17 @@
       "install_cmd": "pip install pwntools",
       "pro_oneliner": "from pwn import *; p = process('./vuln'); p.interactive()",
       "when_to_use": "Packing addresses, cyclic patterns, ELF/ROP automation",
-      "docs_url": "https://docs.pwntools.com/"
+      "docs_url": "https://github.com/Gallopsled/pwntools"
     },
     {
       "tool_id": "tool-pwn-2",
       "domain_id": "pwn",
-      "name": "gdb + pwndbg",
-      "role": "Dynamic Memory Debugger",
+      "name": "pwndbg",
+      "role": "Modern GDB Enhancer",
       "install_cmd": "curl -qsL https://install.pwndbg.re | sh",
       "pro_oneliner": "gdb -q ./vuln -> cyclic 128 -> r -> telescope $rsp",
-      "when_to_use": "Inspecting live stack frames, registers, and heap bins",
-      "docs_url": "https://pwndbg.re/"
+      "when_to_use": "Inspecting live stack frames, registers, and heap chunks",
+      "docs_url": "https://github.com/pwndbg/pwndbg"
     },
     {
       "tool_id": "tool-pwn-3",
@@ -575,13 +665,13 @@
       "install_cmd": "Included with pwntools (pwn checksec)",
       "pro_oneliner": "pwn checksec ./vuln",
       "when_to_use": "Checking NX, PIE, Stack Canary, and RELRO before planning",
-      "docs_url": "https://docs.pwntools.com/en/stable/commandline.html"
+      "docs_url": "https://github.com/Gallopsled/pwntools"
     },
     {
       "tool_id": "tool-pwn-4",
       "domain_id": "pwn",
       "name": "ROPgadget",
-      "role": "Gadget Finder",
+      "role": "ROP Gadget Finder",
       "install_cmd": "pip install ROPgadget",
       "pro_oneliner": "ROPgadget --binary ./vuln --only 'pop|ret' | grep rdi",
       "when_to_use": "Finding `ret` alignment and `pop rdi; ret` gadgets",
@@ -589,6 +679,36 @@
     },
     {
       "tool_id": "tool-pwn-5",
+      "domain_id": "pwn",
+      "name": "Ropper",
+      "role": "Fast Gadget Searcher",
+      "install_cmd": "pip install ropper",
+      "pro_oneliner": "ropper --file ./vuln --search 'pop rdi'",
+      "when_to_use": "Alternative multi-arch gadget finder for ARM/MIPS/x64",
+      "docs_url": "https://github.com/sashs/Ropper"
+    },
+    {
+      "tool_id": "tool-pwn-6",
+      "domain_id": "pwn",
+      "name": "one_gadget",
+      "role": "Libc Execve Offsets",
+      "install_cmd": "gem install one_gadget",
+      "pro_oneliner": "one_gadget libc.so.6",
+      "when_to_use": "Finding single-address shell gadgets inside target libc",
+      "docs_url": "https://github.com/david942j/one_gadget"
+    },
+    {
+      "tool_id": "tool-pwn-7",
+      "domain_id": "pwn",
+      "name": "libc-database",
+      "role": "Remote Libc Fingerprinter",
+      "install_cmd": "git clone https://github.com/niklasb/libc-database",
+      "pro_oneliner": "./find puts 690 printf 2b0",
+      "when_to_use": "Identifying exact remote libc version from leaked GOT offsets",
+      "docs_url": "https://github.com/niklasb/libc-database"
+    },
+    {
+      "tool_id": "tool-pwn-8",
       "domain_id": "pwn",
       "name": "stack_frame_lab.py",
       "role": "PEKOM Stack Visualizer",
@@ -605,7 +725,7 @@
       "install_cmd": "apt install wireshark tshark",
       "pro_oneliner": "tshark -r cap.pcap -Y 'dns.flags.response==0' -T fields -e dns.qry.name",
       "when_to_use": "Filtering protocols and carving transferred streams",
-      "docs_url": "https://www.wireshark.org/docs/"
+      "docs_url": "https://github.com/wireshark/wireshark"
     },
     {
       "tool_id": "tool-dfir-2",
@@ -615,7 +735,7 @@
       "install_cmd": "pip install volatility3",
       "pro_oneliner": "vol -f mem.raw windows.pstree && vol -f mem.raw windows.cmdline",
       "when_to_use": "Inspecting processes, CLI history, and injected memory",
-      "docs_url": "https://volatility3.readthedocs.io/"
+      "docs_url": "https://github.com/volatilityfoundation/volatility3"
     },
     {
       "tool_id": "tool-dfir-3",
@@ -630,22 +750,52 @@
     {
       "tool_id": "tool-dfir-4",
       "domain_id": "dfir",
+      "name": "stegseek",
+      "role": "Fast Steghide Cracker",
+      "install_cmd": "github.com/RickReddington/stegseek",
+      "pro_oneliner": "stegseek image.jpg rockyou.txt",
+      "when_to_use": "Cracking steghide passphrases at millions of keys/sec",
+      "docs_url": "https://github.com/RickReddington/stegseek"
+    },
+    {
+      "tool_id": "tool-dfir-5",
+      "domain_id": "dfir",
+      "name": "zsteg",
+      "role": "PNG/BMP LSB Auditor",
+      "install_cmd": "gem install zsteg",
+      "pro_oneliner": "zsteg -a image.png",
+      "when_to_use": "Rapid LSB bit-plane and embedded stego detection",
+      "docs_url": "https://github.com/zed-0xff/zsteg"
+    },
+    {
+      "tool_id": "tool-dfir-6",
+      "domain_id": "dfir",
+      "name": "Autopsy / SleuthKit",
+      "role": "Disk Image Forensics",
+      "install_cmd": "sleuthkit.org / apt install sleuthkit",
+      "pro_oneliner": "fls -r -p disk.img",
+      "when_to_use": "Recovering deleted files and timeline metadata from E01/dd images",
+      "docs_url": "https://github.com/sleuthkit/sleuthkit"
+    },
+    {
+      "tool_id": "tool-dfir-7",
+      "domain_id": "dfir",
+      "name": "apsdehal/awesome-ctf",
+      "role": "Master CTF Tool Index",
+      "install_cmd": "github.com/apsdehal/awesome-ctf",
+      "pro_oneliner": "Browse categorized forensic, stego, and reversing libraries",
+      "when_to_use": "Curated open-source master list covering every CTF category",
+      "docs_url": "https://github.com/apsdehal/awesome-ctf"
+    },
+    {
+      "tool_id": "tool-dfir-8",
+      "domain_id": "dfir",
       "name": "polyglot_carver.py",
       "role": "PEKOM Magic-Byte Carver",
       "install_cmd": "Included in arsenal/dfir/polyglot_carver.py",
       "pro_oneliner": "python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip",
       "when_to_use": "Carving appended payloads past PNG IEND / JPEG EOI",
       "docs_url": "https://github.com/wonghanz/pekom-ctf-devhub"
-    },
-    {
-      "tool_id": "tool-dfir-5",
-      "domain_id": "dfir",
-      "name": "zsteg / steghide",
-      "role": "Image Stego Checkers",
-      "install_cmd": "gem install zsteg && apt install steghide",
-      "pro_oneliner": "zsteg -a image.png",
-      "when_to_use": "Rapid LSB bit-plane and embedded stego detection",
-      "docs_url": "https://github.com/zed-0xff/zsteg"
     },
     {
       "tool_id": "tool-osint-1",
@@ -655,7 +805,7 @@
       "install_cmd": "apt install libimage-exiftool-perl",
       "pro_oneliner": "exiftool -a -u -g1 suspect.jpg",
       "when_to_use": "Reading GPS, camera serials, XMP, and UserComment tags",
-      "docs_url": "https://exiftool.org/"
+      "docs_url": "https://github.com/exiftool/exiftool"
     },
     {
       "tool_id": "tool-osint-2",
@@ -670,37 +820,67 @@
     {
       "tool_id": "tool-osint-3",
       "domain_id": "osint",
-      "name": "crt.sh / CT Inspector",
-      "role": "TLS Subdomain Inventory",
-      "install_cmd": "Included in arsenal/osint/ct_log_inspector.py",
-      "pro_oneliner": "python arsenal/osint/ct_log_inspector.py um.edu.my",
-      "when_to_use": "Discovering staging subdomains from public TLS logs",
-      "docs_url": "https://crt.sh/"
+      "name": "sherlock",
+      "role": "Username Recon",
+      "install_cmd": "pip install sherlock-project",
+      "pro_oneliner": "sherlock target_handle --timeout 5",
+      "when_to_use": "Hunting social accounts matching a CTF persona handle across 400+ sites",
+      "docs_url": "https://github.com/sherlock-project/sherlock"
     },
     {
       "tool_id": "tool-osint-4",
       "domain_id": "osint",
-      "name": "Overpass Turbo",
-      "role": "OpenStreetMap Spatial Query",
-      "install_cmd": "Browser: overpass-turbo.eu",
-      "pro_oneliner": "Query node[amenity=cafe](around:80, ...)",
-      "when_to_use": "Geolocating photos by unique nearby street furniture/POIs",
-      "docs_url": "https://overpass-turbo.eu/"
+      "name": "holehe",
+      "role": "Email Registration Check",
+      "install_cmd": "pip install holehe",
+      "pro_oneliner": "holehe target@example.org",
+      "when_to_use": "Checking where an OSINT clue email is registered cleanly",
+      "docs_url": "https://github.com/megadose/holehe"
     },
     {
       "tool_id": "tool-osint-5",
       "domain_id": "osint",
-      "name": "SunCalc",
-      "role": "Shadow Chronolocation",
-      "install_cmd": "Browser: suncalc.org",
-      "pro_oneliner": "Match measured shadow azimuth + elevation angle",
-      "when_to_use": "Determining exact time of day and hemisphere from shadows",
-      "docs_url": "https://www.suncalc.org/"
+      "name": "gau (GetAllUrls)",
+      "role": "Wayback & Archive Pivot",
+      "install_cmd": "go install github.com/lc/gau/v2/cmd/gau@latest",
+      "pro_oneliner": "gau um.edu.my --subs",
+      "when_to_use": "Pulling historical indexed endpoints from Wayback/CommonCrawl",
+      "docs_url": "https://github.com/lc/gau"
+    },
+    {
+      "tool_id": "tool-osint-6",
+      "domain_id": "osint",
+      "name": "sajjadium/ctf-archives",
+      "role": "Past CTF Archive",
+      "install_cmd": "github.com/sajjadium/ctf-archives",
+      "pro_oneliner": "Study real competition source files and docker setups",
+      "when_to_use": "Massive open archive of real international CTF challenges",
+      "docs_url": "https://github.com/sajjadium/ctf-archives"
+    },
+    {
+      "tool_id": "tool-osint-7",
+      "domain_id": "osint",
+      "name": "Overpass Turbo",
+      "role": "OpenStreetMap GEOINT",
+      "install_cmd": "Browser: overpass-turbo.eu",
+      "pro_oneliner": "Query node[amenity=cafe](around:80, ...)",
+      "when_to_use": "Geolocating photos by nearby street furniture & campus POIs",
+      "docs_url": "https://overpass-turbo.eu/"
+    },
+    {
+      "tool_id": "tool-osint-8",
+      "domain_id": "osint",
+      "name": "SunCalc + CT Inspector",
+      "role": "Chronolocation & TLS",
+      "install_cmd": "Included in arsenal/osint/ct_log_inspector.py",
+      "pro_oneliner": "python arsenal/osint/ct_log_inspector.py um.edu.my",
+      "when_to_use": "Shadow azimuth timing + crt.sh passive subdomain enumeration",
+      "docs_url": "https://github.com/wonghanz/pekom-ctf-devhub"
     }
   ],
   "balloons": [
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "PEKOM-Cmdr",
       "domain_id": "pwn",
       "batch": "Y3",
@@ -709,7 +889,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "FSKTM-Kestrel",
       "domain_id": "web",
       "batch": "Y1",
@@ -718,7 +898,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "Lattice-Adi",
       "domain_id": "crypto",
       "batch": "Y2",
@@ -727,7 +907,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "Byte-Aina",
       "domain_id": "rev",
       "batch": "Y1",
@@ -736,7 +916,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "Pcap-Zaf",
       "domain_id": "dfir",
       "batch": "Y1",
@@ -745,7 +925,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "Orbital-Maya",
       "domain_id": "osint",
       "batch": "Y2",
@@ -754,7 +934,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "ZeroDay-Rafi",
       "domain_id": "pwn",
       "batch": "Y1",
@@ -763,7 +943,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-10T08:43:40Z",
+      "timestamp": "2026-12-10T08:51:30Z",
       "callsign": "SSTI-Nadia",
       "domain_id": "web",
       "batch": "Y1",

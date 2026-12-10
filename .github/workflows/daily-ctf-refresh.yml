@@ -1,0 +1,39 @@
+name: Daily AI CTF Refresh
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # 08:00 UTC+8 daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-daily-challenges:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Scrape public signals & generate 6 Daily AI questions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: 'gemini-2.5-flash'
+        run: python sheet/pekom_ctf_pipeline.py
+
+      - name: Commit updated daily seed & workbook
+        run: |
+          git config user.name "pekom-ctf-bot"
+          git config user.email "pekom-ctf-bot@users.noreply.github.com"
+          git add sheet/live_ctf_seed.json sheet/pekom_ctf_sheet.xlsx
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily): refresh Daily AI CTF questions"
+            git push
+          else
+            echo "No changes to commit."
+          fi
