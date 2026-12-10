@@ -43,8 +43,8 @@
       --border: rgba(238, 240, 245, 0.09);
       --border-strong: rgba(238, 240, 245, 0.16);
       --text-1: #eef0f5;
-      --text-2: #a3a9b8;
-      --text-3: #7a8296;
+      --text-2: #b4bac8;
+      --text-3: #949cb0;
       --accent: #38bdf8;
       --primary-bg: #eef0f5;
       --primary-ink: #0b0d14;
@@ -118,7 +118,7 @@
       background: var(--surface); border: 1px solid var(--border-strong);
       box-shadow: var(--shadow); cursor: pointer;
       font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap;
-      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.15s var(--ease);
+      transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
     }
     .header-pill:hover,
     .island-pill-stack.is-hovered .header-pill,
@@ -154,7 +154,6 @@
     .brand-bar {
       height: 44px; padding: 0 14px; border-radius: 12px;
       display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
-      transition: background-color 0.15s var(--ease);
     }
     .brand-bar:hover { background: var(--surface-subtle); }
     .brand-mark { width: 18px; height: 18px; color: var(--text-1); flex-shrink: 0; }
@@ -1049,6 +1048,8 @@
     function setAtmosphere(mode) {
       APP_STATE.atmoOverride = mode;
       document.querySelectorAll(".atmo-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-atmo") === mode));
+      if (typeof window.THREE !== "undefined") computeTargetEnv();
+      else document.body.setAttribute("data-theme", (mode === "night" || mode === "dusk") ? "night" : "day");
       playSfx("click");
     }
 
@@ -1633,7 +1634,7 @@
         const stack = document.getElementById("pill-stack-" + isl.id); if (!stack) return;
         stack.classList.toggle("is-hovered", isH); stack.classList.toggle("is-focused", isF);
         const v = _tmpV.set(isl.pos[0], isl.labelY, isl.pos[2]).clone().project(sceneCtx.camera);
-        const vis = v.z <= 1 && v.x > -1.12 && v.x < 1.12 && v.y > -1.12 && v.y < 1.22;
+        const vis = !(panelOpen && isF) && v.z <= 1 && v.x > -1.12 && v.x < 1.12 && v.y > -1.12 && v.y < 1.22;
         stack.style.opacity = vis ? "1" : "0";
         if (vis) stack.style.transform = `translate3d(${((v.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * window.innerHeight).toFixed(1)}px, 0) translate(-50%, -100%)`;
       });
@@ -1663,7 +1664,11 @@
           document.getElementById("minimap-coords").textContent = c.x.toFixed(1) + ", " + c.z.toFixed(1);
         }
       }
-      if (sceneCtx.frame === 3) document.getElementById("loader").classList.add("is-done");
+      if (sceneCtx.frame === 3) {
+        const done = () => document.getElementById("loader").classList.add("is-done");
+        if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 450))]).then(done);
+        else done();
+      }
       sceneCtx.renderer.render(sceneCtx.scene, sceneCtx.camera);
     }
 
