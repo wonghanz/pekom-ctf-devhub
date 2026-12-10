@@ -2070,7 +2070,7 @@
     }
 
     function renderSkillTreeSvg() {
-      const cx = 190, cy = 148, cases = APP_STATE.data.cases || [];
+      const cx = 200, cy = 156, cases = APP_STATE.data.cases || [];
       const tiers = ["Recruit", "Operator", "Apex", "Daily AI"];
       const tierTag = { Recruit: "01", Operator: "02", Apex: "03", "Daily AI": "AI" };
       const lines = [], nodes = [];
@@ -2080,17 +2080,18 @@
         const branchCases = tiers.map((tr) => cases.find((c) => c.domain_id === did && c.tier === tr)).filter(Boolean);
         let prevX = cx, prevY = cy;
         branchCases.forEach((c, ni) => {
-          const r = 38 + ni * 25, nx = cx + cosA * r, ny = cy + sinA * r;
+          const r = 34 + ni * 22, nx = cx + cosA * r, ny = cy + sinA * r;
           const solved = APP_STATE.solvedIds.has(c.case_id);
           const tab = ni === 0 ? "lab" : "cases";
           lines.push(`<line x1="${prevX.toFixed(1)}" y1="${prevY.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${solved ? isl.color : "currentColor"}" stroke-opacity="${solved ? "0.9" : "0.18"}" stroke-width="${solved ? "2" : "1.2"}"/>`);
           nodes.push(`<g style="cursor:pointer" onclick="focusIsland('${did}','${tab}')"><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${solved ? 10 : 8.5}" fill="${solved ? isl.color : "var(--surface)"}" stroke="${isl.color}" stroke-width="${solved ? "2" : "1.4"}"/><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono" font-size="8" font-weight="600" fill="${solved ? "#ffffff" : "currentColor"}">${tierTag[c.tier] || "*"}</text><title>${escapeHtml(c.case_id + ": " + c.title)}</title></g>`);
           prevX = nx; prevY = ny;
         });
-        const lx = cx + cosA * 134, ly = cy + sinA * 134;
+        const labelR = Math.abs(cosA) < 0.1 ? 124 : 140;
+        const lx = cx + cosA * labelR, ly = cy + sinA * labelR;
         nodes.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="${isl.color}" style="cursor:pointer" onclick="focusIsland('${did}','lab')">${isl.short}</text>`);
       });
-      return `<svg id="skill-tree-svg" viewBox="0 0 380 296" style="width:100%;max-width:390px;display:block;margin:0 auto;color:var(--text-1);">${lines.join("")}<circle cx="${cx}" cy="${cy}" r="15" fill="var(--primary-bg)" stroke="var(--accent)" stroke-width="2"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="var(--primary-ink)">UM</text>${nodes.join("")}</svg>`;
+      return `<svg id="skill-tree-svg" viewBox="0 0 400 312" style="width:100%;max-width:400px;display:block;margin:0 auto;color:var(--text-1);">${lines.join("")}<circle cx="${cx}" cy="${cy}" r="15" fill="var(--primary-bg)" stroke="var(--accent)" stroke-width="2"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="var(--primary-ink)">UM</text>${nodes.join("")}</svg>`;
     }
 
     function generateWriteupPrPreview() {
