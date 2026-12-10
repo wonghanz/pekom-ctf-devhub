@@ -743,6 +743,9 @@
     };
 
     try {
+      if (new URLSearchParams(window.location.search).get("reset") === "1") {
+        Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+      }
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SOLVED) || "[]");
       if (Array.isArray(saved)) saved.forEach((id) => APP_STATE.solvedIds.add(id));
     } catch (e) {}
@@ -2090,7 +2093,10 @@
         ls.pwnState = "err"; ls.pwnOutput = "Enter a valid non-negative integer padding length.";
         playSfx("error"); renderWorkbenchBody(); return;
       }
-      const chain = String(ls.pwnChainInput || "").trim().split(/[\s,->]+/).filter(Boolean).map((s) => s.toLowerCase());
+      const chain = String(ls.pwnChainInput || "").trim().split(/(?:\s|,|->)+/).filter(Boolean).map((s) => {
+        const low = s.toLowerCase();
+        return /^[0-9a-f]{5,16}$/.test(low) ? "0x" + low : low;
+      });
       if (pad < 40) {
         ls.pwnState = "idle"; ls.pwnOutput = `Process exited normally (${pad} bytes read; saved RIP untouched at main+0x44).`;
         playSfx("click");
