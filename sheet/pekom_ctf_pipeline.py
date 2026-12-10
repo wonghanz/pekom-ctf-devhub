@@ -10,12 +10,17 @@ Zero-dependency Python 3 pipeline that:
      in-place via `gdrive mutate update`.
 """
 
+import base64
 import datetime
+import hashlib
 import json
 import os
 import re
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 from typing import Any, Dict, List
 from xml.sax.saxutils import escape as xml_escape
@@ -91,6 +96,217 @@ UPCOMING_HEADERS = [
 
 def utc_now_iso() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def myt_date_str() -> str:
+    tz = datetime.timezone(datetime.timedelta(hours=8))
+    return datetime.datetime.now(tz).strftime("%Y-%m-%d")
+
+
+def fetch_daily_signals() -> List[Dict[str, str]]:
+    """Scrape public cybersecurity & CTF signals (CISA KEV, THN RSS, GitHub)."""
+    signals: List[Dict[str, str]] = []
+    # 1. CISA KEV recent entries
+    try:
+        req = urllib.request.Request(
+            "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            headers={"User-Agent": USER_AGENT},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            kev = json.loads(resp.read().decode("utf-8", errors="replace"))
+        for v in (kev.get("vulnerabilities") or [])[-4:][::-1]:
+            signals.append({
+                "source": "CISA KEV",
+                "title": f"{v.get('cveID', '')} — {str(v.get('vulnerabilityName', ''))[:80]}",
+                "summary": str(v.get("shortDescription", ""))[:180],
+            })
+    except Exception:
+        pass
+
+    # 2. The Hacker News RSS
+    try:
+        req = urllib.request.Request("https://feeds.feedburner.com/TheHackersNews", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            root = ET.fromstring(resp.read().decode("utf-8", errors="replace"))
+        for item in root.findall("./channel/item")[:4]:
+            title = (item.findtext("title") or "").strip()[:90]
+            desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", item.findtext("description") or "")).strip()[:180]
+            if title:
+                signals.append({"source": "The Hacker News", "title": title, "summary": desc})
+    except Exception:
+        pass
+
+    # 3. GitHub recent security / CTF repos
+    try:
+        since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=14)).strftime("%Y-%m-%d")
+        q = urllib.parse.quote(f"(ctf OR appsec OR reverse-engineering OR forensics) pushed:>{since} stars:>20")
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT}
+        gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+        if gh_token:
+            headers["Authorization"] = f"Bearer {gh_token}"
+        req = urllib.request.Request(f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page=4", headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            repos = (json.loads(resp.read().decode("utf-8", errors="replace")).get("items")) or []
+        for r in repos:
+            signals.append({
+                "source": "GitHub",
+                "title": str(r.get("full_name", "")),
+                "summary": str(r.get("description") or "")[:180],
+            })
+    except Exception:
+        pass
+
+    if not signals:
+        signals.append({
+            "source": "UM Summit Desk",
+            "title": "Web Auth, Applied Crypto, x86-64 ABI, Forensics & OSINT Practice",
+            "summary": "Daily foundational CTF micro-drills rotated on UTC+8 schedule.",
+        })
+    return signals
+
+
+def build_daily_ai_cases(signals: List[Dict[str, str]], date_myt: str, now_iso: str) -> List[Dict[str, Any]]:
+    """Build 6 date-seeded daily CTF questions (with optional Gemini API override)."""
+    tag = hashlib.sha256(f"pekom:{date_myt}".encode("utf-8")).hexdigest()[:6]
+    seed = int(hashlib.sha256(date_myt.encode("utf-8")).hexdigest()[:8], 16)
+    sig_web = (signals[0]["title"] if len(signals) > 0 else "API Gateway Header Verification")[:55]
+    sig_crypto = (signals[1]["title"] if len(signals) > 1 else "Session Keystream XOR")[:55]
+    sig_dfir = (signals[2]["title"] if len(signals) > 2 else "Container Magic-Byte Triage")[:55]
+
+    web_flag = f"PEKOM{{daily_web_{tag}}}"
+    web_b64 = base64.urlsafe_b64encode(
+        json.dumps({"sub": "um_y1", "date": date_myt, "scope": "audit", "token": web_flag}, separators=(",", ":")).encode("utf-8")
+    ).decode("ascii").rstrip("=")
+
+    crypto_flag = f"PEKOM{{daily_crypto_{tag}}}"
+    xor_key = 0x20 + (seed % 0x4F)
+    cipher_hex = "".join(f"{ord(ch) ^ xor_key:02x}" for ch in crypto_flag)
+
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    rev_key = "".join(alphabet[(seed >> (r * 5)) % len(alphabet)] for r in range(4))
+    rev_target = [f"0x{((((ord(c) ^ 0x5A) << 1) | ((ord(c) ^ 0x5A) >> 7)) & 0xFF):02x}" for c in rev_key]
+    rev_flag = f"PEKOM{{daily_rev_{rev_key}}}"
+
+    buf_size = 24 + ((seed % 4) * 8)
+    total_off = buf_size + 8
+    pwn_flag = f"PEKOM{{daily_pwn_off{total_off}_{tag[:4]}}}"
+
+    zip_off = 0x30 + ((seed % 6) * 8)
+    hex_off = f"0x{zip_off:04x}"
+    dfir_flag = f"PEKOM{{daily_dfir_{hex_off}_{tag[:4]}}}"
+
+    commit_hash = hashlib.sha256(f"commit:{date_myt}".encode("utf-8")).hexdigest()[:7]
+    osint_flag = f"PEKOM{{daily_osint_{commit_hash}}}"
+
+    fallback = [
+        {
+            "case_id": "daily-web", "domain_id": "web", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: JWT Claim Leak Audit ({sig_web[:28]})",
+            "archetype": "Daily Signal / Base64URL Audit",
+            "brief": f"Inspired by {sig_web}: decode the Base64URL token payload `{web_b64}` to extract today's verification flag.",
+            "sop_steps": "1. Copy Base64URL payload segment | 2. Decode UTF-8 JSON (e.g. Web X-Ray scratchpad) | 3. Submit token field",
+            "hint_1": "Use the Web X-Ray Lab Base64URL decoder scratchpad or Python base64.urlsafe_b64decode.",
+            "hint_2": "Remember Base64URL uses '-' and '_' instead of '+' and '/', and strips trailing '='.",
+            "flag_plaintext": web_flag,
+            "arsenal_script": "arsenal/web/jwt_inspector.py", "reference_url": "https://portswigger.net/web-security/jwt",
+        },
+        {
+            "case_id": "daily-crypto", "domain_id": "crypto", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: Single-Byte XOR Keystream ({sig_crypto[:26]})",
+            "archetype": "Daily Signal / XOR Stream Audit",
+            "brief": f"Recover plaintext from hex `{cipher_hex}` knowing the cipher XORs every byte with key `0x{xor_key:02x}`.",
+            "sop_steps": f"1. Parse hex string into bytes | 2. XOR each byte with 0x{xor_key:02x} | 3. Verify ASCII PEKOM{{...}} header",
+            "hint_1": f"In Python: bytes([b ^ 0x{xor_key:02x} for b in bytes.fromhex(h)]).decode().",
+            "hint_2": "Or paste the hex into CyberChef -> From Hex -> XOR.",
+            "flag_plaintext": crypto_flag,
+            "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py", "reference_url": "https://gchq.github.io/CyberChef/",
+        },
+        {
+            "case_id": "daily-rev", "domain_id": "rev", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: Daily Register Check [{', '.join(rev_target)}]",
+            "archetype": "Daily Signal / Bitwise Inversion",
+            "brief": f"Invert `xor al, 0x5a; rol al, 1` on target array `[{', '.join(rev_target)}]` to recover the 4-char KEY and wrap as `PEKOM{{daily_rev_<KEY>}}`.",
+            "sop_steps": "1. Rotate right (ror) each byte by 1 bit | 2. XOR each result with 0x5a | 3. Wrap KEY inside PEKOM{daily_rev_<KEY>}",
+            "hint_1": "Right-rotate 8-bit: ((b >> 1) | ((b & 1) << 7)) & 0xFF before XOR 0x5a.",
+            "hint_2": "All 4 characters are uppercase alphanumeric ASCII.",
+            "flag_plaintext": rev_flag,
+            "arsenal_script": "arsenal/rev/vm_disassembler.py", "reference_url": "https://beginners.re/",
+        },
+        {
+            "case_id": "daily-pwn", "domain_id": "pwn", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: x86-64 Frame Offset (buf[{buf_size}])",
+            "archetype": "Daily Signal / Stack ABI Arithmetic",
+            "brief": f"On 64-bit SysV ABI, `char buf[{buf_size}]` sits just below saved RBP (8B) and saved RIP. Compute OFFSET = bytes to saved RIP; flag is `PEKOM{{daily_pwn_off<OFFSET>_{tag[:4]}}}`.",
+            "sop_steps": f"1. Sum local char buf[{buf_size}] and saved RBP (8B) | 2. Confirm OFFSET = {buf_size} + 8 | 3. Format flag cleanly",
+            "hint_1": "On 64-bit x86-64, saved RBP occupies 8 bytes right above local stack buffers.",
+            "hint_2": "Replace <OFFSET> with the decimal sum without spaces.",
+            "flag_plaintext": pwn_flag,
+            "arsenal_script": "arsenal/pwn/stack_frame_lab.py", "reference_url": "https://pwn.college/",
+        },
+        {
+            "case_id": "daily-dfir", "domain_id": "dfir", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: Header Carving Offset ({sig_dfir[:26]})",
+            "archetype": "Daily Signal / Magic-Byte Offset",
+            "brief": f"PNG image IEND ends at decimal byte {zip_off - 1}. What 4-digit lowercase hex offset `0x....` starts the appended PKZIP? Flag: `PEKOM{{daily_dfir_0x...._{tag[:4]}}}`.",
+            "sop_steps": f"1. Convert decimal {zip_off} to hexadecimal | 2. Pad to 4 lowercase hex digits (`0x00xx`) | 3. Format flag",
+            "hint_1": f"Next byte right after index {zip_off - 1} is decimal {zip_off}.",
+            "hint_2": f"In Python: hex({zip_off}) gives the offset (pad to 4 digits after 0x).",
+            "flag_plaintext": dfir_flag,
+            "arsenal_script": "arsenal/dfir/polyglot_carver.py", "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
+        },
+        {
+            "case_id": "daily-osint", "domain_id": "osint", "tier": "Daily AI", "xp": 150,
+            "title": f"Daily AI [{date_myt}]: Commit Metadata Artifact Inspection",
+            "archetype": "Daily Signal / Source Archaeology",
+            "brief": f"Audit release note digest `{commit_hash}` (source blob `.env.backup`: `AUDIT_KEY={osint_flag}`) and record the verified identifier.",
+            "sop_steps": "1. Inspect extracted blob value for AUDIT_KEY | 2. Confirm PEKOM{daily_osint_<7hex>} format | 3. Submit flag",
+            "hint_1": f"The commit hash prefix `{commit_hash}` matches the scrubbed environment key identifier.",
+            "hint_2": "Always check deleted `.env*` blobs with `git log --all -p`.",
+            "flag_plaintext": osint_flag,
+            "arsenal_script": "arsenal/osint/git_history_audit.sh", "reference_url": "https://git-scm.com/docs/git-log",
+        },
+    ]
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    if api_key:
+        try:
+            prompt = (
+                "You are an educational Capture-The-Flag (CTF) mentor designing 6 daily beginner-to-intermediate training micro-challenges.\n"
+                f"Today date (UTC+8): {date_myt}.\nToday public cybersecurity signals:\n{json.dumps(signals)}\n\n"
+                'Return ONLY valid JSON: { "cases": [ ... ] } with 6 objects for ["web","crypto","rev","pwn","dfir","osint"], '
+                'fields: case_id ("daily-"+domain_id), domain_id, title, archetype, brief, sop_steps, hint_1, hint_2, '
+                'flag_plaintext (PEKOM{daily_<domain>_<short>}), arsenal_script, reference_url.'
+            )
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            txt = body["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", txt.strip(), flags=re.I))
+            by_dom = {str(c.get("domain_id", "")).lower(): c for c in (parsed.get("cases") or []) if isinstance(c, dict)}
+            for idx, base in enumerate(fallback):
+                ai = by_dom.get(base["domain_id"])
+                if ai and re.match(r"^PEKOM\{[A-Za-z0-9_\-]{6,48}\}$", str(ai.get("flag_plaintext", "")).strip()):
+                    for fld in ("title", "archetype", "brief", "sop_steps", "hint_1", "hint_2", "arsenal_script", "reference_url"):
+                        if ai.get(fld):
+                            fallback[idx][fld] = str(ai[fld])
+                    fallback[idx]["flag_plaintext"] = str(ai["flag_plaintext"]).strip()
+        except Exception as exc:
+            print(f"[warn] Gemini daily generation fallback ({exc}); using UTC+8 date-seeded questions.")
+
+    out: List[Dict[str, Any]] = []
+    for item in fallback:
+        pt = item.pop("flag_plaintext")
+        item["flag_sha256"] = hashlib.sha256(pt.encode("utf-8")).hexdigest()
+        item["updated_at"] = now_iso
+        out.append(item)
+    return out
 
 
 def load_flag_hashes() -> Dict[str, str]:
@@ -539,8 +755,12 @@ def write_xlsx(payload: Dict[str, Any], out_path: str = XLSX_PATH) -> None:
 
 def main() -> int:
     now_iso = utc_now_iso()
+    date_myt = myt_date_str()
     hashes = load_flag_hashes()
-    cases = build_cases(hashes, now_iso)
+    core_cases = build_cases(hashes, now_iso)
+    signals = fetch_daily_signals()
+    daily_cases = build_daily_ai_cases(signals, date_myt, now_iso)
+    cases = core_cases + daily_cases
     tools = build_tools()
     balloons = build_seed_balloons(now_iso)
     upcoming = fetch_upcoming_ctfs()
@@ -572,6 +792,7 @@ def main() -> int:
         json.dump(payload, f, indent=2, ensure_ascii=False)
         f.write("\n")
     write_xlsx(payload, XLSX_PATH)
+    print(f"[+] Daily date (UTC+8): {date_myt} | Signals scraped: {len(signals)} | Daily AI cases: {len(daily_cases)}")
     print(f"[+] Wrote {len(cases)} cases, {len(tools)} tools, {len(balloons)} squad balloons, {len(upcoming)} upcoming CTFs")
     print(f"[+] Saved: {SEED_JSON_PATH}")
     print(f"[+] Saved: {XLSX_PATH}")

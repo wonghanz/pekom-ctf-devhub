@@ -14,7 +14,7 @@
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-      /* Light Ink Neutral Ramp */
+      /* Light Ink Neutral Ramp + Liquid Glass */
       --surface: #ffffff;
       --surface-subtle: #f5f7fa;
       --surface-raised: #eceff4;
@@ -34,6 +34,13 @@
       --code-ink: #e5e7eb;
       --shadow: 0 4px 18px rgba(17, 24, 39, 0.08);
       --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.52);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
+      --glass-card: rgba(255, 255, 255, 0.48);
+      --glass-hover: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.56);
+      --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+      --glass-blur: blur(22px) saturate(185%);
     }
 
     body[data-theme="night"] {
@@ -56,6 +63,13 @@
       --code-ink: #e2e8f0;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
       --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+      --glass-bg: rgba(15, 21, 34, 0.52);
+      --glass-bg-strong: rgba(13, 18, 30, 0.74);
+      --glass-card: rgba(255, 255, 255, 0.045);
+      --glass-hover: rgba(34, 46, 70, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+      --glass-blur: blur(22px) saturate(175%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,9 +97,11 @@
     }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
 
     /* ---------- 3D Stage ---------- */
@@ -115,15 +131,17 @@
     .header-pill {
       pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
       height: 32px; padding: 0 10px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow); cursor: pointer;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(175%); -webkit-backdrop-filter: blur(16px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow); cursor: pointer;
       font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap;
-      transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
+      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.15s var(--ease);
     }
     .header-pill:hover,
     .island-pill-stack.is-hovered .header-pill,
     .island-pill-stack.is-focused .header-pill {
-      background: var(--surface-raised);
+      background: var(--glass-hover);
       border-color: var(--text-2);
     }
     .island-pill-stack.is-focused .header-pill { border-color: var(--accent); }
@@ -136,7 +154,9 @@
       position: absolute; left: 0; top: 0;
       transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
       pointer-events: auto; cursor: pointer; padding: 2px 6px; border-radius: 4px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid var(--glass-border); color: var(--text-2);
       font-family: var(--font-mono); font-size: 11px; white-space: nowrap;
       opacity: 0; transition: opacity 0.18s var(--ease);
     }
@@ -155,7 +175,7 @@
       height: 44px; padding: 0 14px; border-radius: 12px;
       display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
     }
-    .brand-bar:hover { background: var(--surface-subtle); }
+    .brand-bar:hover { background: var(--glass-hover); }
     .brand-mark { width: 18px; height: 18px; color: var(--text-1); flex-shrink: 0; }
     .brand-title { font-size: 15px; font-weight: 500; color: var(--text-1); white-space: nowrap; }
     .brand-sep { width: 1px; height: 16px; background: var(--border-strong); }
@@ -202,12 +222,13 @@
     .minimap-head span:last-child { font-family: var(--font-mono); color: var(--text-3); }
     #minimap-svg { display: block; width: 100%; height: auto; border-radius: 6px; cursor: crosshair; border: 1px solid var(--border); }
 
+    .icon-strip { display: flex; align-items: center; gap: 8px; }
     .sfx-btn {
       width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
       display: grid; place-items: center;
       transition: background-color 0.15s var(--ease);
     }
-    .sfx-btn:hover { background: var(--surface-raised); }
+    .sfx-btn:hover { background: var(--glass-hover); }
 
     /* ---------- Bottom-Right Navigation Bar ---------- */
     .bottom-right-dock {
@@ -221,8 +242,8 @@
       display: inline-flex; align-items: center; gap: 6px;
       transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
     }
-    .dock-btn:hover { background: var(--surface-subtle); color: var(--text-1); }
-    .dock-btn.is-active { background: var(--surface-raised); color: var(--text-1); }
+    .dock-btn:hover { background: var(--glass-hover); color: var(--text-1); }
+    .dock-btn.is-active { background: var(--glass-hover); color: var(--text-1); }
     .dock-divider { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
     .dock-join-btn {
       height: 34px; padding: 0 14px; border-radius: 8px; border: none; cursor: pointer;
@@ -248,11 +269,25 @@
     .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); cursor: pointer; }
     .tour-dot.is-active { width: 16px; border-radius: 3px; background: var(--text-1); }
 
+    .tutorial-card {
+      position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 48;
+      width: min(460px, calc(100vw - 32px)); padding: 16px 20px; border-radius: 14px;
+      display: none; flex-direction: column; gap: 12px;
+      transition: left 0.25s var(--ease);
+    }
+    .tutorial-card.is-open { display: flex; }
+    @media (min-width: 980px) {
+      body.has-drawer .tutorial-card { left: calc(50% - 260px); }
+    }
+    .tut-highlight { outline: 2px solid var(--accent) !important; outline-offset: 3px; }
+
     /* ---------- Workbench Drawer ---------- */
     .cream-drawer {
       position: fixed; top: 16px; right: 16px; bottom: 72px; width: min(520px, calc(100vw - 32px)); z-index: 40;
       border-radius: 16px;
-      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
       display: flex; flex-direction: column; overflow: hidden;
       opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px);
       transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s linear 0.2s;
@@ -272,7 +307,7 @@
 
     .drawer-tabs {
       display: flex; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
+      background: var(--glass-card);
     }
     .dtab {
       height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: transparent;
@@ -280,8 +315,8 @@
       display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
       transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
     }
-    .dtab:hover { color: var(--text-1); background: var(--surface-raised); }
-    .dtab.is-active { background: var(--surface); color: var(--text-1); border-color: var(--border-strong); }
+    .dtab:hover { color: var(--text-1); background: var(--glass-hover); }
+    .dtab.is-active { background: var(--glass-hover); color: var(--text-1); border-color: var(--glass-border); }
 
     .drawer-body {
       padding: 16px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
@@ -299,17 +334,18 @@
     /* ---------- Cards & Instruments ---------- */
     .card {
       padding: 16px; border-radius: 10px;
-      background: var(--surface-subtle); border: 1px solid var(--border);
+      background: var(--glass-card); border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 12px;
     }
     .card-title { font-size: 14px; font-weight: 500; color: var(--text-1); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-    .meta-tag { padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+    .meta-tag { padding: 2px 8px; border-radius: 6px; background: var(--glass-card); border: 1px solid var(--border); color: var(--text-2); }
     .meta-tag.is-solved { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+    .meta-tag.is-daily { color: var(--accent); border-color: var(--accent); }
 
     .step-note {
       padding: 10px 12px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border);
+      background: var(--glass-card); border: 1px solid var(--border);
       font-size: 12.5px; line-height: 19px; color: var(--text-2);
     }
     .step-note strong { font-weight: 500; color: var(--text-1); }
@@ -382,7 +418,9 @@
     .modal-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s var(--ease); }
     .report-paper {
       width: min(760px, 100%); max-height: calc(100vh - 40px); border-radius: 16px;
-      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
       display: flex; flex-direction: column; overflow: hidden;
       transform: translateY(8px); transition: transform 0.2s var(--ease);
     }
@@ -392,14 +430,16 @@
 
     .summit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .countdown-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .cd-box { padding: 12px 8px; border-radius: 8px; text-align: center; background: var(--surface); border: 1px solid var(--border); }
+    .cd-box { padding: 12px 8px; border-radius: 8px; text-align: center; background: var(--glass-card); border: 1px solid var(--border); }
     .cd-val { font-family: var(--font-mono); font-size: 24px; font-weight: 500; line-height: 28px; color: var(--text-1); }
     .cd-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; }
 
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-8px); z-index: 90;
       padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
       color: var(--text-1); font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none;
       transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
     }
@@ -477,22 +517,27 @@
     <div class="hud-strip panel">
       <div class="hud-metric" onclick="focusIsland('summit_hq')"><strong id="stat-xp">0</strong><span>XP</span></div>
       <span class="hud-div"></span>
-      <div class="hud-metric" onclick="focusIsland('summit_hq')"><strong id="stat-solved">0/18</strong><span>solved</span></div>
+      <div class="hud-metric" onclick="focusIsland('summit_hq')"><strong id="stat-solved">0/24</strong><span>solved</span></div>
       <span class="hud-div"></span>
       <button class="btn-quest" onclick="launchBeginnerFirstFlag()">Start web-01</button>
       <button class="keycap-btn" onclick="openCmdPalette()" title="Search cases and tools">Ctrl+K</button>
     </div>
   </div>
 
-  <!-- Bottom-Left: Minimap & Audio -->
+  <!-- Bottom-Left: Minimap, Tutorial & Audio -->
   <div class="bottom-left-bar">
     <div class="minimap panel">
       <div class="minimap-head"><span>Sea chart</span><span id="minimap-coords">0.0, 0.0</span></div>
       <svg id="minimap-svg" viewBox="0 0 172 116" aria-label="Sea chart minimap"></svg>
     </div>
-    <button id="sfx-toggle-btn" class="sfx-btn panel" onclick="toggleAudioSfx()" title="Toggle sound feedback" aria-label="Toggle sound feedback">
-      <span id="sfx-icon" class="gi">volume_off</span>
-    </button>
+    <div class="icon-strip">
+      <button id="tutorial-icon-btn" class="sfx-btn panel" onclick="startSceneTutorial(false)" title="Interactive scene tutorial" aria-label="Interactive scene tutorial">
+        <span class="gi">help</span>
+      </button>
+      <button id="sfx-toggle-btn" class="sfx-btn panel" onclick="toggleAudioSfx()" title="Toggle sound feedback" aria-label="Toggle sound feedback">
+        <span id="sfx-icon" class="gi">volume_off</span>
+      </button>
+    </div>
   </div>
 
   <!-- Bottom-Right Navigation -->
@@ -501,6 +546,7 @@
     <button id="dock-summit" class="dock-btn" onclick="focusIsland('summit_hq')"><span class="gi">radar</span><span class="dock-label">Summit</span></button>
     <button id="dock-manifesto" class="dock-btn" onclick="openManifestoModal()"><span class="gi">insights</span><span class="dock-label">AI thesis</span></button>
     <button id="dock-tour" class="dock-btn" onclick="startGuidedTour()"><span class="gi">tour</span><span class="dock-label">Tour</span></button>
+    <button id="dock-guide" class="dock-btn" onclick="startSceneTutorial(false)" title="Interactive scene tutorial"><span class="gi">school</span><span class="dock-label">Guide</span></button>
     <span class="dock-divider" aria-hidden="true"></span>
     <button id="dock-join" class="dock-join-btn" onclick="focusIsland('summit_hq', 'join')">Join squad</button>
   </nav>
@@ -522,6 +568,22 @@
         <button id="tour-pause-btn" class="btn btn-sm" onclick="toggleTourPause()">Pause</button>
         <button class="btn btn-sm btn-primary" onclick="nextTourStep()">Next</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Interactive Scene Tutorial -->
+  <section id="tutorial-card" class="tutorial-card panel" aria-live="polite">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <div>
+        <div id="tut-kicker" class="tour-kicker"></div>
+        <h2 id="tut-title" class="tour-title"></h2>
+      </div>
+      <button class="circle-close" aria-label="Skip tutorial" onclick="finishSceneTutorial(false)"><span class="gi">close</span></button>
+    </div>
+    <p id="tut-text" class="tour-text"></p>
+    <div class="tour-footer">
+      <div id="tut-dots" class="tour-dots"></div>
+      <div id="tut-actions" style="display:flex;align-items:center;gap:8px;"></div>
     </div>
   </section>
 
@@ -630,8 +692,8 @@
     const ISLAND_BY_ID = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 
     const SEED_DATA = {
-      updated_at: "2026-12-09T16:59:28Z",
-      overview: { summit_date: "2027-03-14T09:00:00+08:00", readiness_mode: "Summit prep", total_cases: 18, total_tools: 30 },
+      updated_at: "2026-12-10T08:43:40Z",
+      overview: { summit_date: "2027-03-14T09:00:00+08:00", readiness_mode: "SUMMIT PREP ACTIVE", total_cases: 24, total_tools: 30 },
       cases: [
         { case_id:"web-01", domain_id:"web", tier:"Recruit", xp:100, title:"JWT alg:none & Claim Elevation", archetype:"Auth / Token Forgery", brief:"Audit an HS256 session cookie where the legacy backend trusts header['alg'] blindly.", sop_steps:"1. Decode header + payload from base64url | 2. Set alg='none' and role='summit_admin' | 3. Strip signature after trailing dot", hint_1:"Decode segment 0 and 1 using base64url; notice the trailing dot format header.payload.", hint_2:"Use the Web X-Ray Lab or arsenal/web/jwt_inspector.py to verify what happens when alg='none'.", flag_sha256:"cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt" },
         { case_id:"web-02", domain_id:"web", tier:"Operator", xp:250, title:"Boolean-Blind SQLi Binary Search", archetype:"Database AST Injection", brief:"Extract a 24-char secret when the endpoint returns only HTTP 200 (True) vs 404 (False).", sop_steps:"1. Confirm AST truth diff ('1'='1 vs '1'='2) | 2. Probe LENGTH() | 3. Binary search ASCII > mid in 7 reqs/char", hint_1:"Sequential brute force takes ~95 reqs/char; binary search cuts that to 7.", hint_2:"Inspect arsenal/web/sqli_query_lab.py and implement the LENGTH check before bisecting.", flag_sha256:"e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71", arsenal_script:"arsenal/web/sqli_query_lab.py", reference_url:"https://portswigger.net/web-security/sql-injection/blind" },
@@ -655,7 +717,14 @@
 
         { case_id:"osint-01", domain_id:"osint", tier:"Recruit", xp:100, title:"Git Reflog & Deleted Commit Archaeology", archetype:"Source History Intelligence", brief:"Recover an API/summit secret that an intern deleted in HEAD—still preserved inside commit history.", sop_steps:"1. Inspect git log --all -p | 2. Search commits for deleted '-' lines | 3. Inspect labs/dist/osint_git_audit.patch", hint_1:"Removing a line in a new commit leaves the previous blob permanently in .git/objects.", hint_2:"Open the OSINT X-Ray Lab or inspect labs/dist/osint_git_audit.patch.", flag_sha256:"c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log" },
         { case_id:"osint-02", domain_id:"osint", tier:"Operator", xp:250, title:"EXIF Metadata & Campus GEOINT Pivot", archetype:"Image & Spatial Attribution", brief:"Audit raw PNG tEXt / EXIF chunks to pinpoint exact FSKTM UM coordinates and concealed operator comments.", sop_steps:"1. Run exif_metadata_audit.py on labs/dist/osint_exif_note.png | 2. Verify GPS + UserComment | 3. Cross-check map", hint_1:"Never trust visual pixels alone—tEXt/zTXt and APP1 EXIF chunks carry GPS & comments.", hint_2:"Run python arsenal/osint/exif_metadata_audit.py labs/dist/osint_exif_note.png.", flag_sha256:"8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9", arsenal_script:"arsenal/osint/exif_metadata_audit.py", reference_url:"https://exiftool.org/" },
-        { case_id:"osint-03", domain_id:"osint", tier:"Apex", xp:450, title:"Certificate Transparency (crt.sh) Pivot", archetype:"Passive Infrastructure Recon", brief:"Enumerate unlisted staging subdomains permanently recorded in public TLS Certificate Transparency logs.", sop_steps:"1. Query crt.sh JSON API for %.domain | 2. Deduplicate SAN entries | 3. Correlate staging vs prod DNS", hint_1:"Even private internal subdomains leak publicly if they ever obtained a Let's Encrypt certificate.", hint_2:"Run python arsenal/osint/ct_log_inspector.py um.edu.my to audit public CT entries.", flag_sha256:"5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409", arsenal_script:"arsenal/osint/ct_log_inspector.py", reference_url:"https://crt.sh/" }
+        { case_id:"osint-03", domain_id:"osint", tier:"Apex", xp:450, title:"Certificate Transparency (crt.sh) Pivot", archetype:"Passive Infrastructure Recon", brief:"Enumerate unlisted staging subdomains permanently recorded in public TLS Certificate Transparency logs.", sop_steps:"1. Query crt.sh JSON API for %.domain | 2. Deduplicate SAN entries | 3. Correlate staging vs prod DNS", hint_1:"Even private internal subdomains leak publicly if they ever obtained a Let's Encrypt certificate.", hint_2:"Run python arsenal/osint/ct_log_inspector.py um.edu.my to audit public CT entries.", flag_sha256:"5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409", arsenal_script:"arsenal/osint/ct_log_inspector.py", reference_url:"https://crt.sh/" },
+
+        { case_id:"daily-web", domain_id:"web", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: JWT Claim Leak Audit (CVE-2020-29583 — Zyxel Multi)", archetype:"Daily Signal / Base64URL Audit", brief:"Inspired by CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co: decode the Base64URL token payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTEwIiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzgwNWFlYn0ifQ` to extract today's verification flag.", sop_steps:"1. Copy Base64URL payload segment | 2. Decode UTF-8 JSON (e.g. Web X-Ray scratchpad) | 3. Submit token field", hint_1:"Use the Web X-Ray Lab Base64URL decoder scratchpad or Python base64.urlsafe_b64decode.", hint_2:"Remember Base64URL uses '-' and '_' instead of '+' and '/', and strips trailing '='.", flag_sha256:"4af972ccbd93b3ea68fe54ee0f6bf4a0f9b137b4a372899c769351b297382901", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt", updated_at:"2026-12-10T08:43:40Z" },
+        { case_id:"daily-crypto", domain_id:"crypto", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Single-Byte XOR Keystream (CVE-2019-8394 — Zoho Manag)", archetype:"Daily Signal / XOR Stream Audit", brief:"Recover plaintext from hex `1207090d0f3926232b2e3b1d21303b32362d1d7a72772327203f` knowing the cipher XORs every byte with key `0x42`.", sop_steps:"1. Parse hex string into bytes | 2. XOR each byte with 0x42 | 3. Verify ASCII PEKOM{...} header", hint_1:"In Python: bytes([b ^ 0x42 for b in bytes.fromhex(h)]).decode().", hint_2:"Or paste the hex into CyberChef -> From Hex -> XOR.", flag_sha256:"4d4b0586acb5e7be414521244d13ce55aab39e557a0b6d4feeebc5bedc672cdd", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://gchq.github.io/CyberChef/", updated_at:"2026-12-10T08:43:40Z" },
+        { case_id:"daily-rev", domain_id:"rev", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Daily Register Check [0x24, 0x1e, 0x22, 0x14]", archetype:"Daily Signal / Bitwise Inversion", brief:"Invert `xor al, 0x5a; rol al, 1` on target array `[0x24, 0x1e, 0x22, 0x14]` to recover the 4-char KEY and wrap as `PEKOM{daily_rev_<KEY>}`.", sop_steps:"1. Rotate right (ror) each byte by 1 bit | 2. XOR each result with 0x5a | 3. Wrap KEY inside PEKOM{daily_rev_<KEY>}", hint_1:"Right-rotate 8-bit: ((b >> 1) | ((b & 1) << 7)) & 0xFF before XOR 0x5a.", hint_2:"All 4 characters are uppercase alphanumeric ASCII.", flag_sha256:"ab927433587b3b65892dc3ee1408953924cf438246cef011167e91aee5ecbc2f", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://beginners.re/", updated_at:"2026-12-10T08:43:40Z" },
+        { case_id:"daily-pwn", domain_id:"pwn", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: x86-64 Frame Offset (buf[48])", archetype:"Daily Signal / Stack ABI Arithmetic", brief:"On 64-bit SysV ABI, `char buf[48]` sits just below saved RBP (8B) and saved RIP. Compute OFFSET = bytes to saved RIP; flag is `PEKOM{daily_pwn_off<OFFSET>_805a}`.", sop_steps:"1. Sum local char buf[48] and saved RBP (8B) | 2. Confirm OFFSET = 48 + 8 | 3. Format flag cleanly", hint_1:"On 64-bit x86-64, saved RBP occupies 8 bytes right above local stack buffers.", hint_2:"Replace <OFFSET> with the decimal sum without spaces.", flag_sha256:"4104a2e8d57cf5398c3913dfac0e1dd50d329cfe062a90d9b350355e3992bd6d", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/", updated_at:"2026-12-10T08:43:40Z" },
+        { case_id:"daily-dfir", domain_id:"dfir", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Header Carving Offset (CVE-2020-10189 — Zoho Mana)", archetype:"Daily Signal / Magic-Byte Offset", brief:"PNG image IEND ends at decimal byte 55. What 4-digit lowercase hex offset `0x....` starts the appended PKZIP? Flag: `PEKOM{daily_dfir_0x...._805a}`.", sop_steps:"1. Convert decimal 56 to hexadecimal | 2. Pad to 4 lowercase hex digits (`0x00xx`) | 3. Format flag", hint_1:"Next byte right after index 55 is decimal 56.", hint_2:"In Python: hex(56) gives the offset (pad to 4 digits after 0x).", flag_sha256:"07911ff60e9d390dc8ee32eff57a07bb4c91b906c21e95668fa72bc285c70c91", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures", updated_at:"2026-12-10T08:43:40Z" },
+        { case_id:"daily-osint", domain_id:"osint", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Commit Metadata Artifact Inspection", archetype:"Daily Signal / Source Archaeology", brief:"Audit release note digest `f3ded94` (source blob `.env.backup`: `AUDIT_KEY=PEKOM{daily_osint_f3ded94}`) and record the verified identifier.", sop_steps:"1. Inspect extracted blob value for AUDIT_KEY | 2. Confirm PEKOM{daily_osint_<7hex>} format | 3. Submit flag", hint_1:"The commit hash prefix `f3ded94` matches the scrubbed environment key identifier.", hint_2:"Always check deleted `.env*` blobs with `git log --all -p`.", flag_sha256:"3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", updated_at:"2026-12-10T08:43:40Z" }
       ],
       tools: [
         { tool_id:"tool-web-1", domain_id:"web", name:"Burp Suite Community", role:"HTTP intercept proxy", install_cmd:"portswigger.net/burp", pro_oneliner:"Proxy -> Repeater (Ctrl+R) -> Diff response lengths", when_to_use:"Inspecting cookies, headers, and parameter tampering live", docs_url:"https://portswigger.net/burp" },
@@ -711,7 +780,8 @@
     const STORAGE_KEYS = {
       SOLVED: "pekom_ctf_solved_v2",
       BALLOONS: "pekom_ctf_local_balloons_v2",
-      CALLSIGN: "pekom_ctf_callsign_v2"
+      CALLSIGN: "pekom_ctf_callsign_v2",
+      TUTORIAL_SEEN: "pekom_ctf_tutorial_seen_v1"
     };
 
     const CRYPTO_ORIG_PLAIN = "role=guest;id=01";
@@ -730,6 +800,8 @@
       tourPaused: false,
       tourIndex: 0,
       tourTimer: null,
+      tutorialActive: false,
+      tutorialIndex: 0,
       expandToken: 0,
       labState: {
         webToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1bV95MV8wNDIiLCJyb2xlIjoiZ3Vlc3QiLCJzdW1taXQiOiIyMDI2In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
@@ -1737,7 +1809,12 @@
         }
       }
       if (sceneCtx.frame === 3) {
-        const done = () => document.getElementById("loader").classList.add("is-done");
+        const done = () => {
+          document.getElementById("loader").classList.add("is-done");
+          if (!localStorage.getItem(STORAGE_KEYS.TUTORIAL_SEEN) && new URLSearchParams(window.location.search).get("notour") !== "1") {
+            setTimeout(() => startSceneTutorial(true), 550);
+          }
+        };
         if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 450))]).then(done);
         else done();
       }
@@ -1766,17 +1843,17 @@
       }
     }
     function setDockActive(id) {
-      ["dock-overview", "dock-summit", "dock-manifesto", "dock-tour"].forEach((k) => {
+      ["dock-overview", "dock-summit", "dock-manifesto", "dock-tour", "dock-guide"].forEach((k) => {
         const el = document.getElementById(k); if (el) el.classList.toggle("is-active", k === id);
       });
     }
     function goOverview() {
-      stopGuidedTour(true); APP_STATE.expandToken++;
+      stopGuidedTour(true); stopSceneTutorial(true); APP_STATE.expandToken++;
       hideDrawerInstant(); hideModalInstant("report-modal");
       APP_STATE.focusedIslandId = null; flyCameraToOverview(); setDockActive("dock-overview");
     }
     function launchBeginnerFirstFlag() {
-      playSfx("click"); focusIsland("web", "lab");
+      stopSceneTutorial(true); playSfx("click"); focusIsland("web", "lab");
     }
 
     function focusIsland(islandId, tab) {
@@ -1807,6 +1884,8 @@
     }
 
     function renderWorkbenchTabs(islandId) {
+      const nCases = (APP_STATE.data.cases || []).filter((c) => c.domain_id === islandId).length;
+      const nTools = (APP_STATE.data.tools || []).filter((t) => t.domain_id === islandId).length;
       const tabs = islandId === "summit_hq"
         ? [
             { id: "radar", label: "Skill radar" },
@@ -1816,8 +1895,8 @@
           ]
         : [
             { id: "lab", label: "X-ray lab" },
-            { id: "cases", label: "Cases (3)" },
-            { id: "tools", label: "Arsenal (5)" },
+            { id: "cases", label: `Cases (${nCases})` },
+            { id: "tools", label: `Arsenal (${nTools})` },
             { id: "coach", label: "AI coach" }
           ];
       if (!tabs.some((t) => t.id === APP_STATE.activeTab)) APP_STATE.activeTab = tabs[0].id;
@@ -2355,14 +2434,19 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
     }
 
     function renderDomainCases(domainId) {
-      const list = (APP_STATE.data.cases || []).filter((c) => c.domain_id === domainId);
+      const list = (APP_STATE.data.cases || [])
+        .filter((c) => c.domain_id === domainId)
+        .slice()
+        .sort((a, b) => (a.tier === "Daily AI" ? 0 : 1) - (b.tier === "Daily AI" ? 0 : 1));
       return list.map((c) => {
         const solved = APP_STATE.solvedIds.has(c.case_id);
+        const isDaily = c.tier === "Daily AI";
+        const tierLabel = isDaily && c.updated_at ? `Daily AI · ${String(c.updated_at).slice(0, 10)}` : c.tier;
         return `
           <div class="card">
             <div class="card-title">
               <span>${escapeHtml(c.title)}</span>
-              <span class="meta-tag ${solved ? "is-solved" : ""}">${solved ? "Solved" : escapeHtml(c.tier)} · ${c.xp} XP</span>
+              <span class="meta-tag ${solved ? "is-solved" : (isDaily ? "is-daily" : "")}">${solved ? "Solved" : escapeHtml(tierLabel)} · ${c.xp} XP</span>
             </div>
             <div class="meta-row"><span>${escapeHtml(c.case_id)}</span><span>·</span><span>${escapeHtml(c.archetype)}</span></div>
             <p style="font-size:13px;line-height:19px;color:var(--text-2);">${escapeHtml(c.brief)}</p>
@@ -2510,8 +2594,137 @@ python labs/generate_labs.py</div>
       box.innerHTML = rows.slice(0, 14).join("") || `<div style="color:var(--text-3);font-size:13px;">No matches for "${escapeHtml(q)}"</div>`;
     }
 
+    /* ---------- Real-Scene Interactive Tutorial ---------- */
+    const TUTORIAL_STEPS = [
+      {
+        title: "Explore the 7-island archipelago",
+        text: "Drag to pan, scroll to zoom, and click any island—or click inside the Sea chart minimap—to inspect a CTF discipline.",
+        highlight: ".minimap",
+        run: () => {
+          hideDrawerInstant();
+          APP_STATE.focusedIslandId = null;
+          flyCameraToOverview();
+        }
+      },
+      {
+        title: "Solve interactive X-ray labs",
+        text: "Each domain opens a live technical workbench (forged JWTs, CBC hex bytes, x86-64 registers, stack alignment, hex offsets, and git archaeology). Recover the PEKOM{...} flag and verify it for XP.",
+        highlight: "#cream-drawer",
+        run: () => {
+          APP_STATE.focusedIslandId = "web";
+          APP_STATE.activeTab = "lab";
+          flyCameraToIsland(ISLAND_BY_ID.web);
+          openWorkbenchDrawer("web");
+        }
+      },
+      {
+        title: "Daily AI challenges, Arsenal & AI coach",
+        text: "Switch tabs to attempt today's Daily AI challenge (scraped daily and refreshed via Gemini & Google Sheets), copy real CLI one-liners in Arsenal, or load the Socratic SKILL.md AI coach.",
+        highlight: "#drawer-tabs",
+        run: () => {
+          APP_STATE.focusedIslandId = "web";
+          APP_STATE.activeTab = "cases";
+          flyCameraToIsland(ISLAND_BY_ID.web);
+          openWorkbenchDrawer("web");
+        }
+      },
+      {
+        title: "Summit readiness & squad balloons",
+        text: "PEKOM Summit Citadel tracks your 6-axis mastery radar, countdown to the UM Cybersecurity Summit, upcoming CTFtime events, and your registered squad balloon.",
+        highlight: "#cream-drawer",
+        run: () => {
+          APP_STATE.focusedIslandId = "summit_hq";
+          APP_STATE.activeTab = "radar";
+          flyCameraToIsland(ISLAND_BY_ID.summit_hq);
+          openWorkbenchDrawer("summit_hq");
+        }
+      },
+      {
+        title: "Quick search & start your first flag",
+        text: "Press Ctrl+K anytime to search cases or tools, click the help button (?) or Guide dock item to replay this walkthrough, or jump straight into web-01 now.",
+        highlight: ".hud-strip",
+        run: () => {
+          hideDrawerInstant();
+          APP_STATE.focusedIslandId = null;
+          flyCameraToOverview();
+        }
+      }
+    ];
+
+    function clearTutHighlight() {
+      document.querySelectorAll(".tut-highlight").forEach((el) => el.classList.remove("tut-highlight"));
+    }
+
+    function startSceneTutorial(autoEntry) {
+      if (APP_STATE.tourActive) stopGuidedTour(true);
+      hideModalInstant("report-modal");
+      APP_STATE.tutorialActive = true;
+      APP_STATE.tutorialIndex = 0;
+      document.getElementById("tutorial-card").classList.add("is-open");
+      setDockActive("dock-guide");
+      applyTutorialStep(0);
+      if (!autoEntry) playSfx("click");
+    }
+
+    function stopSceneTutorial(silent) {
+      const was = APP_STATE.tutorialActive;
+      APP_STATE.tutorialActive = false;
+      clearTutHighlight();
+      const card = document.getElementById("tutorial-card");
+      if (card) card.classList.remove("is-open");
+      if (!silent && was) {
+        hideDrawerInstant();
+        APP_STATE.focusedIslandId = null;
+        flyCameraToOverview();
+        setDockActive("dock-overview");
+      }
+    }
+
+    function finishSceneTutorial(launchFirst) {
+      try { localStorage.setItem(STORAGE_KEYS.TUTORIAL_SEEN, "1"); } catch (e) {}
+      if (launchFirst) {
+        stopSceneTutorial(true);
+        playSfx("click");
+        focusIsland("web", "lab");
+      } else {
+        stopSceneTutorial(false);
+        playSfx("click");
+      }
+    }
+
+    function applyTutorialStep(idx) {
+      const n = TUTORIAL_STEPS.length;
+      const safe = clampNum(idx, 0, n - 1);
+      APP_STATE.tutorialIndex = safe;
+      const step = TUTORIAL_STEPS[safe];
+      clearTutHighlight();
+      if (step.run) step.run();
+      setDockActive("dock-guide");
+      if (step.highlight) {
+        const targetEl = document.querySelector(step.highlight);
+        if (targetEl) targetEl.classList.add("tut-highlight");
+      }
+      document.getElementById("tut-kicker").textContent = `Guide · ${safe + 1} of ${n}`;
+      document.getElementById("tut-title").textContent = step.title;
+      document.getElementById("tut-text").textContent = step.text;
+      document.getElementById("tut-dots").innerHTML = TUTORIAL_STEPS.map((_, i) =>
+        `<span class="tour-dot ${i === safe ? "is-active" : ""}" onclick="applyTutorialStep(${i})"></span>`
+      ).join("");
+      const isLast = safe === n - 1;
+      document.getElementById("tut-actions").innerHTML = isLast
+        ? `${safe > 0 ? `<button class="btn btn-sm" onclick="prevTutorialStep()">Back</button>` : ""}
+           <button class="btn btn-sm" onclick="finishSceneTutorial(false)">Done</button>
+           <button class="btn btn-sm btn-primary" onclick="finishSceneTutorial(true)">Start web-01</button>`
+        : `${safe > 0 ? `<button class="btn btn-sm" onclick="prevTutorialStep()">Back</button>` : `<button class="btn btn-sm" onclick="finishSceneTutorial(false)">Skip</button>`}
+           <button class="btn btn-sm btn-primary" onclick="nextTutorialStep()">Next</button>`;
+    }
+
+    function nextTutorialStep() { playSfx("click"); applyTutorialStep(APP_STATE.tutorialIndex + 1); }
+    function prevTutorialStep() { playSfx("click"); applyTutorialStep(APP_STATE.tutorialIndex - 1); }
+
     /* ---------- Tour ---------- */
     function startGuidedTour() {
+      stopSceneTutorial(true);
       hideDrawerInstant(); hideModalInstant("report-modal");
       APP_STATE.tourActive = true; APP_STATE.tourPaused = false; APP_STATE.tourIndex = 0;
       document.getElementById("tour-banner").classList.add("is-open");
@@ -2554,7 +2767,12 @@ python labs/generate_labs.py</div>
 
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
-      else if (e.key === "Escape") { closeModal("report-modal"); closeDrawer(); if (APP_STATE.tourActive) stopGuidedTour(); }
+      else if (e.key === "Escape") {
+        closeModal("report-modal");
+        if (APP_STATE.tutorialActive) finishSceneTutorial(false);
+        else closeDrawer();
+        if (APP_STATE.tourActive) stopGuidedTour();
+      }
     });
 
     init3DScene();

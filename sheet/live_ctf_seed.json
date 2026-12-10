@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-09T16:59:28Z",
+  "updated_at": "2026-12-10T08:43:40Z",
   "overview": {
-    "updated_at": "2026-12-09T16:59:28Z",
+    "updated_at": "2026-12-10T08:43:40Z",
     "summit_date": "2027-03-14T09:00:00+08:00",
     "readiness_mode": "SUMMIT PREP ACTIVE",
-    "total_cases": 18,
+    "total_cases": 24,
     "total_tools": 30,
     "active_squads": 8,
     "upcoming_ctfs_count": 8,
@@ -25,7 +25,7 @@
       "flag_sha256": "cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b",
       "arsenal_script": "arsenal/web/jwt_inspector.py",
       "reference_url": "https://portswigger.net/web-security/jwt",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "web-02",
@@ -41,7 +41,7 @@
       "flag_sha256": "e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71",
       "arsenal_script": "arsenal/web/sqli_query_lab.py",
       "reference_url": "https://portswigger.net/web-security/sql-injection/blind",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "web-03",
@@ -57,7 +57,7 @@
       "flag_sha256": "cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30",
       "arsenal_script": "arsenal/web/ssti_sandbox_audit.py",
       "reference_url": "https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "crypto-01",
@@ -73,7 +73,7 @@
       "flag_sha256": "f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832",
       "arsenal_script": "arsenal/crypto/rsa_math_lab.py",
       "reference_url": "https://cryptohack.org/courses/public-key/rsa_starter_1/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "crypto-02",
@@ -89,7 +89,7 @@
       "flag_sha256": "be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f",
       "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
       "reference_url": "https://cryptohack.org/challenges/aes/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "crypto-03",
@@ -105,7 +105,7 @@
       "flag_sha256": "1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25",
       "arsenal_script": "arsenal/crypto/ecdsa_audit_lab.py",
       "reference_url": "https://cryptohack.org/courses/elliptic/ecc0/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "rev-01",
@@ -121,7 +121,7 @@
       "flag_sha256": "0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274",
       "arsenal_script": "arsenal/rev/elf_inspector.sh",
       "reference_url": "https://beginners.re/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "rev-02",
@@ -137,7 +137,7 @@
       "flag_sha256": "59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8",
       "arsenal_script": "arsenal/rev/z3_constraint_solver.py",
       "reference_url": "https://ericpony.github.io/z3py-tutorial/guide-examples.htm",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "rev-03",
@@ -153,7 +153,7 @@
       "flag_sha256": "85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f",
       "arsenal_script": "arsenal/rev/vm_disassembler.py",
       "reference_url": "https://ghidra-sre.org/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "pwn-01",
@@ -169,7 +169,7 @@
       "flag_sha256": "b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2",
       "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
       "reference_url": "https://pwn.college/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "pwn-02",
@@ -185,7 +185,7 @@
       "flag_sha256": "90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d",
       "arsenal_script": "arsenal/pwn/format_string_audit.py",
       "reference_url": "https://ir0nstone.gitbook.io/notes/binexp/stack/format-string",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "pwn-03",
@@ -201,7 +201,7 @@
       "flag_sha256": "85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812",
       "arsenal_script": "arsenal/pwn/binary_checksec.sh",
       "reference_url": "https://ropemporium.com/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "dfir-01",
@@ -217,7 +217,7 @@
       "flag_sha256": "d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53",
       "arsenal_script": "arsenal/dfir/polyglot_carver.py",
       "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "dfir-02",
@@ -233,7 +233,7 @@
       "flag_sha256": "5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927",
       "arsenal_script": "arsenal/dfir/pcap_dns_inspector.py",
       "reference_url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "dfir-03",
@@ -249,7 +249,7 @@
       "flag_sha256": "2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8",
       "arsenal_script": "arsenal/dfir/vol3_triage_guide.sh",
       "reference_url": "https://volatility3.readthedocs.io/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "osint-01",
@@ -265,7 +265,7 @@
       "flag_sha256": "c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b",
       "arsenal_script": "arsenal/osint/git_history_audit.sh",
       "reference_url": "https://git-scm.com/docs/git-log",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "osint-02",
@@ -281,7 +281,7 @@
       "flag_sha256": "8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9",
       "arsenal_script": "arsenal/osint/exif_metadata_audit.py",
       "reference_url": "https://exiftool.org/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
     },
     {
       "case_id": "osint-03",
@@ -297,7 +297,103 @@
       "flag_sha256": "5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409",
       "arsenal_script": "arsenal/osint/ct_log_inspector.py",
       "reference_url": "https://crt.sh/",
-      "updated_at": "2026-12-09T16:59:28Z"
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-web",
+      "domain_id": "web",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: JWT Claim Leak Audit (CVE-2020-29583 — Zyxel Multi)",
+      "archetype": "Daily Signal / Base64URL Audit",
+      "brief": "Inspired by CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co: decode the Base64URL token payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTEwIiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzgwNWFlYn0ifQ` to extract today's verification flag.",
+      "sop_steps": "1. Copy Base64URL payload segment | 2. Decode UTF-8 JSON (e.g. Web X-Ray scratchpad) | 3. Submit token field",
+      "hint_1": "Use the Web X-Ray Lab Base64URL decoder scratchpad or Python base64.urlsafe_b64decode.",
+      "hint_2": "Remember Base64URL uses '-' and '_' instead of '+' and '/', and strips trailing '='.",
+      "arsenal_script": "arsenal/web/jwt_inspector.py",
+      "reference_url": "https://portswigger.net/web-security/jwt",
+      "flag_sha256": "4af972ccbd93b3ea68fe54ee0f6bf4a0f9b137b4a372899c769351b297382901",
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-crypto",
+      "domain_id": "crypto",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: Single-Byte XOR Keystream (CVE-2019-8394 — Zoho Manag)",
+      "archetype": "Daily Signal / XOR Stream Audit",
+      "brief": "Recover plaintext from hex `1207090d0f3926232b2e3b1d21303b32362d1d7a72772327203f` knowing the cipher XORs every byte with key `0x42`.",
+      "sop_steps": "1. Parse hex string into bytes | 2. XOR each byte with 0x42 | 3. Verify ASCII PEKOM{...} header",
+      "hint_1": "In Python: bytes([b ^ 0x42 for b in bytes.fromhex(h)]).decode().",
+      "hint_2": "Or paste the hex into CyberChef -> From Hex -> XOR.",
+      "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
+      "reference_url": "https://gchq.github.io/CyberChef/",
+      "flag_sha256": "4d4b0586acb5e7be414521244d13ce55aab39e557a0b6d4feeebc5bedc672cdd",
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-rev",
+      "domain_id": "rev",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: Daily Register Check [0x24, 0x1e, 0x22, 0x14]",
+      "archetype": "Daily Signal / Bitwise Inversion",
+      "brief": "Invert `xor al, 0x5a; rol al, 1` on target array `[0x24, 0x1e, 0x22, 0x14]` to recover the 4-char KEY and wrap as `PEKOM{daily_rev_<KEY>}`.",
+      "sop_steps": "1. Rotate right (ror) each byte by 1 bit | 2. XOR each result with 0x5a | 3. Wrap KEY inside PEKOM{daily_rev_<KEY>}",
+      "hint_1": "Right-rotate 8-bit: ((b >> 1) | ((b & 1) << 7)) & 0xFF before XOR 0x5a.",
+      "hint_2": "All 4 characters are uppercase alphanumeric ASCII.",
+      "arsenal_script": "arsenal/rev/vm_disassembler.py",
+      "reference_url": "https://beginners.re/",
+      "flag_sha256": "ab927433587b3b65892dc3ee1408953924cf438246cef011167e91aee5ecbc2f",
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-pwn",
+      "domain_id": "pwn",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: x86-64 Frame Offset (buf[48])",
+      "archetype": "Daily Signal / Stack ABI Arithmetic",
+      "brief": "On 64-bit SysV ABI, `char buf[48]` sits just below saved RBP (8B) and saved RIP. Compute OFFSET = bytes to saved RIP; flag is `PEKOM{daily_pwn_off<OFFSET>_805a}`.",
+      "sop_steps": "1. Sum local char buf[48] and saved RBP (8B) | 2. Confirm OFFSET = 48 + 8 | 3. Format flag cleanly",
+      "hint_1": "On 64-bit x86-64, saved RBP occupies 8 bytes right above local stack buffers.",
+      "hint_2": "Replace <OFFSET> with the decimal sum without spaces.",
+      "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
+      "reference_url": "https://pwn.college/",
+      "flag_sha256": "4104a2e8d57cf5398c3913dfac0e1dd50d329cfe062a90d9b350355e3992bd6d",
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-dfir",
+      "domain_id": "dfir",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: Header Carving Offset (CVE-2020-10189 — Zoho Mana)",
+      "archetype": "Daily Signal / Magic-Byte Offset",
+      "brief": "PNG image IEND ends at decimal byte 55. What 4-digit lowercase hex offset `0x....` starts the appended PKZIP? Flag: `PEKOM{daily_dfir_0x...._805a}`.",
+      "sop_steps": "1. Convert decimal 56 to hexadecimal | 2. Pad to 4 lowercase hex digits (`0x00xx`) | 3. Format flag",
+      "hint_1": "Next byte right after index 55 is decimal 56.",
+      "hint_2": "In Python: hex(56) gives the offset (pad to 4 digits after 0x).",
+      "arsenal_script": "arsenal/dfir/polyglot_carver.py",
+      "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
+      "flag_sha256": "07911ff60e9d390dc8ee32eff57a07bb4c91b906c21e95668fa72bc285c70c91",
+      "updated_at": "2026-12-10T08:43:40Z"
+    },
+    {
+      "case_id": "daily-osint",
+      "domain_id": "osint",
+      "tier": "Daily AI",
+      "xp": 150,
+      "title": "Daily AI [2026-12-10]: Commit Metadata Artifact Inspection",
+      "archetype": "Daily Signal / Source Archaeology",
+      "brief": "Audit release note digest `f3ded94` (source blob `.env.backup`: `AUDIT_KEY=PEKOM{daily_osint_f3ded94}`) and record the verified identifier.",
+      "sop_steps": "1. Inspect extracted blob value for AUDIT_KEY | 2. Confirm PEKOM{daily_osint_<7hex>} format | 3. Submit flag",
+      "hint_1": "The commit hash prefix `f3ded94` matches the scrubbed environment key identifier.",
+      "hint_2": "Always check deleted `.env*` blobs with `git log --all -p`.",
+      "arsenal_script": "arsenal/osint/git_history_audit.sh",
+      "reference_url": "https://git-scm.com/docs/git-log",
+      "flag_sha256": "3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49",
+      "updated_at": "2026-12-10T08:43:40Z"
     }
   ],
   "tools": [
@@ -604,7 +700,7 @@
   ],
   "balloons": [
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "PEKOM-Cmdr",
       "domain_id": "pwn",
       "batch": "Y3",
@@ -613,7 +709,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "FSKTM-Kestrel",
       "domain_id": "web",
       "batch": "Y1",
@@ -622,7 +718,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "Lattice-Adi",
       "domain_id": "crypto",
       "batch": "Y2",
@@ -631,7 +727,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "Byte-Aina",
       "domain_id": "rev",
       "batch": "Y1",
@@ -640,7 +736,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "Pcap-Zaf",
       "domain_id": "dfir",
       "batch": "Y1",
@@ -649,7 +745,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "Orbital-Maya",
       "domain_id": "osint",
       "batch": "Y2",
@@ -658,7 +754,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "ZeroDay-Rafi",
       "domain_id": "pwn",
       "batch": "Y1",
@@ -667,7 +763,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-09T16:59:28Z",
+      "timestamp": "2026-12-10T08:43:40Z",
       "callsign": "SSTI-Nadia",
       "domain_id": "web",
       "batch": "Y1",

@@ -31,12 +31,16 @@ All cloud resources are already linked to your account (`wonghanz2007@gmail.com`
 
 The 3D Island already reads all 5 tabs (`Summit_Overview`, `CTF_Cases`, `CTF_Tools_Arsenal`, `Squad_Balloons`, `Upcoming_CTFs`) live via Google's public `gviz/tq` JSONP endpoint.
 
-To also save new **Squad Balloons** and **Flag Submissions** directly into the Sheet remotely:
+To also enable **Daily AI Question Scraping (Gemini + CISA/THN/GitHub)**, **Squad Balloon signups**, and **Remote Scoreboard**:
 1. Open your Apps Script project: https://script.google.com/d/1-PkbNF2bwe9tNzTqzzg1BuBQZpAo3o1uMJXpTXmyZ96N7MSG5Vua0FHw/edit
 2. Replace `Code.gs` with the full contents of `sheet/pekom_ctf_apps_script.gs` and press `Ctrl+S`.
-3. Run `setupAutoPilot` once to register the 6-hour CTFtime feed sync trigger.
-4. Click **Deploy** -> **New deployment** -> **Web app** (**Execute as:** `Me`, **Who has access:** `Anyone`).
-5. Copy the `/exec` Web App URL into `CONFIG.GOOGLE_SHEET_WEBAPP_URL` inside `index.html` and push to GitHub.
+3. *(Optional Gemini AI Mode)* Open **Project Settings** -> **Script Properties** and add:
+   - `GEMINI_API_KEY`: your Google AI Studio API key (`https://aistudio.google.com/apikey`).
+   - `GEMINI_MODEL` *(optional)*: defaults to `gemini-2.5-flash`.
+   *(If `GEMINI_API_KEY` is omitted, a deterministic UTC+8 daily fallback still rotates all 6 `daily-*` questions daily.)*
+4. Run `setupAutoPilot` once to register the **daily 8:00 AM question scraper/generator trigger** + **6-hour CTFtime feed sync trigger**.
+5. Click **Deploy** -> **New deployment** -> **Web app** (**Execute as:** `Me`, **Who has access:** `Anyone`).
+6. Copy the `/exec` Web App URL into `CONFIG.GOOGLE_SHEET_WEBAPP_URL` inside `index.html` and push to GitHub.
 
 ---
 
