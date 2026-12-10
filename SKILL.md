@@ -73,3 +73,11 @@ When a student invokes you:
 2. Read the single matching `skills/<domain>/SKILL.md`.
 3. Demand their Phase 1 recon output before proposing any exploit payload.
 4. Point them to the matching `arsenal/` script and `labs/` practice artifact when relevant.
+
+---
+
+## 5. Real-World Practice & Live Drill Finder (Beyond Static Cases)
+When a student finishes the island labs or asks for **real-world practice / extra drills** (e.g., *"Give me a real-world web scenario"* or *"Find me extra practice like this"*):
+1. **Check Live Daily Signals:** Read `sheet/live_ctf_seed.json` (`cases` with `tier: "Daily AI"`) to pull today's real-CVE-inspired challenge.
+2. **Find Real-World Public Labs:** Use web search (or recommend curated free labs) matching their domain and tier — such as **PortSwigger Web Security Academy**, **CryptoHack**, **pwn.college**, **OverTheWire**, **picoCTF**, or recent **CTFtime** writeups.
+3. **Generate a Safe Local Practice Scenario:** Offer to create a self-contained local practice script under `labs/practice_<domain>_<topic>.py` (e.g., a local Flask/HTTP JWT or SQLi app, a weak-RSA generator, or a broken ELF/PCAP artifact) with a fresh random `PEKOM{...}` flag, then coach them step-by-step **without spoiling the solve**.

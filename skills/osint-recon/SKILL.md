@@ -58,3 +58,11 @@ Subdomains hidden from public HTML often leak in public TLS Certificate Transpar
 - **`osint-01`:** Ask what `git log --all -p` shows that `ls -la` on `HEAD` hides. Do not point directly to the commit hash.
 - **`osint-02`:** Require them to extract `UserComment` / GPS / timestamp via `exiftool` or `arsenal/osint/exif_metadata_audit.py` before analyzing visual clues.
 - **`osint-03`:** Ask why a staging subdomain with a Let's Encrypt TLS cert is permanently visible even if never linked from `index.html`.
+
+
+---
+
+## Real-World Practice Generator & External Drills
+When the student finishes `osint-01..03` or asks for **real-world OSINT practice**:
+1. **Recommend Live Labs:** Point them to **Bellingcat OSINT challenges**, **OhMyOSINT**, **crt.sh**, or today's `daily-osint` in `sheet/live_ctf_seed.json`.
+2. **Generate a Local Recon Artifact:** Offer to create a safe synthetic git repo, EXIF-tagged PNG, or mock CT-log JSON dataset under `labs/practice_osint_<topic>.py` with a randomized `PEKOM{...}` flag and coach them one recon pivot at a time.

@@ -93,6 +93,17 @@ UPCOMING_HEADERS = [
     "ctftime_url",
 ]
 
+REELS_HEADERS = [
+    "reel_id",
+    "domain_id",
+    "title",
+    "creator",
+    "video_id",
+    "shorts_url",
+    "summary",
+    "updated_at",
+]
+
 
 def utc_now_iso() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -666,6 +677,75 @@ def _build_worksheet_xml(
     )
 
 
+def scrape_ctf_reels(now_iso: str) -> List[Dict[str, str]]:
+    """Scrape public YouTube Shorts per CTF domain and verify via oEmbed."""
+    queries = {
+        "web": ("jwt sql injection web ctf #shorts", "Quick 60s breakdown of web authentication, SQL, and HTTP bugs."),
+        "crypto": ("rsa aes xor cryptography ctf #shorts", "Short visual guide to modular math, XOR, and cipher weaknesses."),
+        "rev": ("reverse engineering ghidra assembly #shorts", "Fast walkthrough of reading assembly, strings, and binary checks."),
+        "pwn": ("buffer overflow stack binary exploitation #shorts", "Bite-sized visual explanation of stack memory and return addresses."),
+        "dfir": ("wireshark forensics steganography ctf #shorts", "60-second demo of inspecting packets, file bytes, and hidden data."),
+        "osint": ("osint exiftool git recon ctf #shorts", "Quick tip on finding clues in metadata, git history, and public records."),
+    }
+    fallback = {
+        "web": [
+            ("vB6vBQzaRNw", "Kerem Tech", "7 JWT Attacks Every Bug Hunter Should Know #shorts"),
+            ("soKG5rbfQbE", "WhiteHatWay", "JWT Tampering Explained in Seconds! #Shorts"),
+            ("AVuzr2-vxvc", "0xshahriar", "How Hackers Hijack JWT Auth (alg: none) #shorts"),
+        ],
+    }
+    reels: List[Dict[str, str]] = []
+    for dom, (q, default_sum) in queries.items():
+        found_for_dom: List[Dict[str, str]] = []
+        try:
+            url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote(q)
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept-Language": "en-US,en;q=0.9"},
+            )
+            html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", errors="ignore")
+            ids = list(dict.fromkeys(re.findall(r'"reelWatchEndpoint":\{"videoId":"([A-Za-z0-9_-]{11})"', html)))
+            for vid in ids[:10]:
+                if len(found_for_dom) >= 4:
+                    break
+                try:
+                    oe_url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/{vid}&format=json"
+                    oe = json.loads(urllib.request.urlopen(oe_url, timeout=5).read().decode("utf-8"))
+                    title = str(oe.get("title") or "").strip()
+                    creator = str(oe.get("author_name") or "YouTube Creator").strip()
+                    if not title:
+                        continue
+                    idx = len(found_for_dom) + 1
+                    found_for_dom.append({
+                        "reel_id": f"reel-{dom}-{idx}",
+                        "domain_id": dom,
+                        "title": title[:110],
+                        "creator": creator[:48],
+                        "video_id": vid,
+                        "shorts_url": f"https://www.youtube.com/shorts/{vid}",
+                        "summary": default_sum,
+                        "updated_at": now_iso,
+                    })
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        if not found_for_dom and dom in fallback:
+            for idx, (vid, creator, title) in enumerate(fallback[dom], start=1):
+                found_for_dom.append({
+                    "reel_id": f"reel-{dom}-{idx}",
+                    "domain_id": dom,
+                    "title": title,
+                    "creator": creator,
+                    "video_id": vid,
+                    "shorts_url": f"https://www.youtube.com/shorts/{vid}",
+                    "summary": default_sum,
+                    "updated_at": now_iso,
+                })
+        reels.extend(found_for_dom)
+    return reels
+
+
 def write_xlsx(payload: Dict[str, Any], out_path: str = XLSX_PATH) -> None:
     ov = payload["overview"]
     overview_rows = [
@@ -685,6 +765,7 @@ def write_xlsx(payload: Dict[str, Any], out_path: str = XLSX_PATH) -> None:
     tools_rows = [list(TOOLS_HEADERS)] + [[t.get(h, "") for h in TOOLS_HEADERS] for t in payload["tools"]]
     balloons_rows = [list(BALLOONS_HEADERS)] + [[b.get(h, "") for h in BALLOONS_HEADERS] for b in payload["balloons"]]
     upcoming_rows = [list(UPCOMING_HEADERS)] + [[u.get(h, "") for h in UPCOMING_HEADERS] for u in payload["upcoming_ctfs"]]
+    reels_rows = [list(REELS_HEADERS)] + [[r.get(h, "") for h in REELS_HEADERS] for r in payload.get("reels", [])]
 
     sheets_spec = [
         ("Summit_Overview", overview_rows, [22, 22, 18, 12, 12, 14, 18, 60]),
@@ -692,6 +773,7 @@ def write_xlsx(payload: Dict[str, Any], out_path: str = XLSX_PATH) -> None:
         ("CTF_Tools_Arsenal", tools_rows, [14, 12, 24, 24, 34, 48, 44, 38]),
         ("Squad_Balloons", balloons_rows, [22, 18, 12, 8, 10, 12, 16]),
         ("Upcoming_CTFs", upcoming_rows, [16, 36, 14, 10, 24, 14, 40]),
+        ("CTF_Reels", reels_rows, [14, 10, 48, 24, 14, 42, 48, 22]),
     ]
 
     string_index: Dict[str, int] = {}
@@ -783,6 +865,7 @@ def main() -> int:
     tools = build_tools()
     balloons = build_seed_balloons(now_iso)
     upcoming = fetch_upcoming_ctfs()
+    reels = scrape_ctf_reels(now_iso)
 
     featured_brief = [
         {"domain_id": "web", "title": "Web X-Ray: JWT alg:none & Blind SQLi", "tip": "Inspect token segment headers before trusting signatures."},
@@ -806,13 +889,14 @@ def main() -> int:
         "tools": tools,
         "balloons": balloons,
         "upcoming_ctfs": upcoming,
+        "reels": reels,
     }
     with open(SEED_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
         f.write("\n")
     write_xlsx(payload, XLSX_PATH)
     print(f"[+] Daily date (UTC+8): {date_myt} | Signals scraped: {len(signals)} | Daily AI cases: {len(daily_cases)}")
-    print(f"[+] Wrote {len(cases)} cases, {len(tools)} tools, {len(balloons)} squad balloons, {len(upcoming)} upcoming CTFs")
+    print(f"[+] Wrote {len(cases)} cases, {len(tools)} tools, {len(reels)} reels, {len(balloons)} squad balloons, {len(upcoming)} upcoming CTFs")
     print(f"[+] Saved: {SEED_JSON_PATH}")
     print(f"[+] Saved: {XLSX_PATH}")
     return 0

@@ -489,6 +489,59 @@
       .bottom-left-bar { left: 12px; bottom: 68px; }
       .cream-drawer { top: 12px; left: 12px; right: 12px; bottom: 68px; width: auto; }
     }
+
+    /* Practices Stage Map, X-ray Primers & 9:16 Reels */
+    .stage-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+    .stage-pill {
+      padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--glass-card); color: var(--text-2); font-size: 11px; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .stage-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .stage-pill.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stage-pill.is-done { border-color: var(--ok); color: var(--ok); }
+    .stage-pill.is-done.is-active { background: var(--ok); color: #fff; }
+    .stage-pill.is-locked { opacity: 0.62; }
+    .primer-box {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-subtle); font-size: 12.5px; line-height: 18px; color: var(--text-2);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .primer-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+    .cmd-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cmd-chip {
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--glass-card); font-family: "JetBrains Mono", monospace; font-size: 11px;
+      color: var(--text-1); cursor: pointer;
+    }
+    .cmd-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .reel-card {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--glass-card);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .reel-thumb-wrap {
+      position: relative; aspect-ratio: 9 / 16; max-height: 230px; width: 100%;
+      background: #0b1220; overflow: hidden; cursor: pointer;
+    }
+    .reel-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.92; transition: transform 0.2s ease; }
+    .reel-thumb-wrap:hover img { transform: scale(1.03); opacity: 1; }
+    .reel-play-badge {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(to top, rgba(8,12,22,0.72), transparent 55%);
+    }
+    .reel-play-circle {
+      width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.92); color: #111827;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    .reel-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .reel-player-frame {
+      width: 100%; max-width: 340px; aspect-ratio: 9 / 16; margin: 0 auto;
+      border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+    .reel-player-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
   </style>
 </head>
 <body data-theme="day">
@@ -712,33 +765,33 @@
     const ISLAND_BY_ID = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 
     const SEED_DATA = {
-      updated_at: "2026-12-10T09:13:29Z",
+      updated_at: "2026-12-10T09:25:56Z",
       overview: { summit_date: "2027-03-14T09:00:00+08:00", readiness_mode: "SUMMIT PREP ACTIVE", total_cases: 24, total_tools: 48 },
       cases: [
-        { case_id:"web-01", domain_id:"web", tier:"Recruit", xp:100, title:"JWT alg:none Admin Bypass", archetype:"Web / Token Check", brief:"Test a login cookie where the server trusts the 'alg' field inside the token header without checking the key.", sop_steps:"1. Decode header and payload from Base64URL | 2. Change alg to 'none' and role to 'summit_admin' | 3. Remove the signature but keep the final dot", hint_1:"Decode the first two token parts using Base64URL in Toolbox -> Codec.", hint_2:"Try it in the Web X-ray lab or run arsenal/web/jwt_inspector.py to see how unsigned tokens behave.", flag_sha256:"cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"web-02", domain_id:"web", tier:"Operator", xp:250, title:"Blind SQLi Binary Search", archetype:"Web / Database Injection", brief:"Find a 24-character secret when a page only shows True (200 OK) or False (404 Not Found).", sop_steps:"1. Confirm a True vs False SQL test | 2. Check the secret length | 3. Use binary search (7 guesses per letter) to read each character", hint_1:"Checking one letter at a time takes ~95 requests per letter. Binary search cuts that down to 7.", hint_2:"Read arsenal/web/sqli_query_lab.py and check LENGTH() before running binary search.", flag_sha256:"e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71", arsenal_script:"arsenal/web/sqli_query_lab.py", reference_url:"https://portswigger.net/web-security/sql-injection/blind", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"web-03", domain_id:"web", tier:"Apex", xp:450, title:"Jinja2 Template Sandbox Check", archetype:"Web / Template Injection", brief:"Check how a Python Jinja2 template handles expressions like {{7*'7'}} and inspect its Python class chain.", sop_steps:"1. Test {{7*'7'}} to spot Jinja2 | 2. Inspect ''.__class__.__mro__[-1].__subclasses__() | 3. List exposed helpers safely", hint_1:"If {{7*'7'}} gives 7777777 instead of 49, the server is using Python Jinja2.", hint_2:"Run arsenal/web/ssti_sandbox_audit.py to see which Python classes are loaded.", flag_sha256:"cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30", arsenal_script:"arsenal/web/ssti_sandbox_audit.py", reference_url:"https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"crypto-01", domain_id:"crypto", tier:"Recruit", xp:100, title:"Small RSA Root & CBC Byte Flip", archetype:"Crypto / Math & XOR", brief:"When e=3 and m^3 is smaller than n, RSA never wraps around n. You can also flip IV bytes in AES-CBC to change guest into admin.", sop_steps:"1. Compare bit length of ciphertext vs n | 2. Compute exact integer cube root | 3. XOR the needed letter change into the IV", hint_1:"Do not use float math like c**(1/3) on huge integers. It loses accuracy after 53 bits.", hint_2:"Practice in the Crypto X-ray lab or run arsenal/crypto/rsa_math_lab.py on labs/dist/crypto_rsa_e3.txt.", flag_sha256:"f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832", arsenal_script:"arsenal/crypto/rsa_math_lab.py", reference_url:"https://cryptohack.org/courses/public-key/rsa_starter_1/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"crypto-02", domain_id:"crypto", tier:"Operator", xp:250, title:"AES-CBC Padding Oracle", archetype:"Crypto / Block Cipher Side-Channel", brief:"Use different error messages from invalid padding to recover plaintext byte by byte without knowing the AES key.", sop_steps:"1. Split ciphertext into 16-byte blocks | 2. Test byte values 0..255 from right to left for valid padding | 3. Solve the hidden intermediate bytes", hint_1:"Testing 0..255 takes at most 256 tries per byte (4,096 per block) to unlock the full text.", hint_2:"Check how CBC XOR works in arsenal/crypto/cbc_block_visualizer.py.", flag_sha256:"be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://cryptohack.org/challenges/aes/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"crypto-03", domain_id:"crypto", tier:"Apex", xp:450, title:"ECDSA Reused Nonce Key Recovery", archetype:"Crypto / Elliptic Curves", brief:"Spot two signatures that share the same r value, recover the random nonce k, and solve the private key d.", sop_steps:"1. Compare r across messages | 2. Solve k = (z1-z2)*inv(s1-s2, n) | 3. Solve private key d = (s1*k-z1)*inv(r, n)", hint_1:"If two signatures share the exact same r, they reused the same random number k.", hint_2:"Run arsenal/crypto/ecdsa_audit_lab.py to verify modular inverse math.", flag_sha256:"1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25", arsenal_script:"arsenal/crypto/ecdsa_audit_lab.py", reference_url:"https://cryptohack.org/courses/elliptic/ecc0/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"rev-01", domain_id:"rev", tier:"Recruit", xp:100, title:"x86-64 Bitwise Key Check", archetype:"Rev / Assembly Math", brief:"Read a short assembly loop (`xor al, 0x5a; rol al, 1`) and undo the steps in reverse order.", sop_steps:"1. Find the check loop in objdump or Ghidra | 2. Write down the exact order | 3. Undo ROR-1 first, then XOR 0x5a", hint_1:"The code did XOR first and ROL-1 second. To reverse it, undo the last step first (ROR-1, then XOR 0x5a).", hint_2:"Practice in the Rev X-ray lab or inspect labs/dist/rev_bytecode_vm.bin.", flag_sha256:"0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274", arsenal_script:"arsenal/rev/elf_inspector.sh", reference_url:"https://beginners.re/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"rev-02", domain_id:"rev", tier:"Operator", xp:250, title:"Solve License Rules with Z3", archetype:"Rev / Constraint Solver", brief:"Turn multiple 8-bit arithmetic checks into Z3 rules using z3.BitVec(8) to find the valid key fast.", sop_steps:"1. Copy the math checks from the decompiler | 2. Represent each byte as BitVec(8) | 3. Keep answers within printable text", hint_1:"Always use BitVec(8) instead of z3.Int so 8-bit wraparound and XOR match C code.", hint_2:"Open arsenal/rev/z3_constraint_solver.py to see the Z3 solver example.", flag_sha256:"59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8", arsenal_script:"arsenal/rev/z3_constraint_solver.py", reference_url:"https://ericpony.github.io/z3py-tutorial/guide-examples.htm", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"rev-03", domain_id:"rev", tier:"Apex", xp:450, title:"Decode a Custom Stack VM", archetype:"Rev / Bytecode Analysis", brief:"Read custom virtual machine opcodes (PUSH_IMM, XOR_IMM, ROL_IMM, CMP_EXPECT) without source code.", sop_steps:"1. Find the VM switch loop | 2. Map each opcode number to its action | 3. Run the disassembler on labs/dist/rev_bytecode_vm.bin", hint_1:"Run python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin to print the instructions.", hint_2:"Each 8-byte block checks one password character ending with CMP_EXPECT <byte>.", flag_sha256:"85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://ghidra-sre.org/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"pwn-01", domain_id:"pwn", tier:"Recruit", xp:100, title:"Stack Overflow & 16-Byte Alignment", archetype:"Pwn / Stack Frames", brief:"Fill past buf[32] and saved RBP to reach the return address, and add a `ret` gadget so the stack stays 16-byte aligned.", sop_steps:"1. Find exact buffer + RBP padding (40 bytes) | 2. See what happens without alignment | 3. Jump via ret (0x40101a) -> win (0x4011d6)", hint_1:"If jumping straight to win() crashes inside system(), check whether RSP % 16 == 0 before movaps.", hint_2:"Test this in the Pwn X-ray lab or run arsenal/pwn/stack_frame_lab.py --align-ret.", flag_sha256:"b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"pwn-02", domain_id:"pwn", tier:"Operator", xp:250, title:"Format String Memory Audit", archetype:"Pwn / Format Strings", brief:"Find which parameter index holds your input (%k$p) and safely inspect how printf writes memory.", sop_steps:"1. Send AAAA.%p.%p... to find your offset | 2. Confirm %6$p position | 3. Study pwntools fmtstr_payload layout", hint_1:"On 64-bit Linux, addresses contain 0x00 bytes, so put target addresses after the format specifiers.", hint_2:"Run arsenal/pwn/format_string_audit.py to practice x86-64 parameter offsets.", flag_sha256:"90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d", arsenal_script:"arsenal/pwn/format_string_audit.py", reference_url:"https://ir0nstone.gitbook.io/notes/binexp/stack/format-string", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"pwn-03", domain_id:"pwn", tier:"Apex", xp:450, title:"Leak Libc & Bypass ASLR (ret2libc)", archetype:"Pwn / ROP Chains", brief:"When NX is on and win() does not exist, print a libc address via puts@PLT, return to main, and locate system.", sop_steps:"1. Call puts(puts@GOT) and return to main | 2. Calculate libc base address | 3. Call system('/bin/sh') with 16-byte alignment", hint_1:"Stage 1 must jump back to main() so the program waits for your second input after leaking libc.", hint_2:"Check ELF protections first with arsenal/pwn/binary_checksec.sh.", flag_sha256:"85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812", arsenal_script:"arsenal/pwn/binary_checksec.sh", reference_url:"https://ropemporium.com/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"dfir-01", domain_id:"dfir", tier:"Recruit", xp:100, title:"Carve a ZIP Hidden Inside a PNG", archetype:"DFIR / File Signatures", brief:"Look at raw hex bytes to find a hidden ZIP file attached right after the PNG image trailer (IEND).", sop_steps:"1. Find the PNG IEND bytes (49 45 4E 44 AE 42 60 82) | 2. Spot PK (50 4B 03 04) right after it | 3. Save those bytes as out.zip", hint_1:"Image viewers stop reading at IEND, while unzip reads from the end of the file to open the hidden archive.", hint_2:"Run python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip.", flag_sha256:"d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"dfir-02", domain_id:"dfir", tier:"Operator", xp:250, title:"Rebuild Data from DNS Traffic", archetype:"DFIR / Network Packets", brief:"Collect hex chunks from DNS query subdomains and remove duplicate UDP retries to read the message.", sop_steps:"1. Keep only DNS query lines | 2. Skip repeated [RETRANSMISSION] packets | 3. Join and hex-decode the labels", hint_1:"Watch out for `[RETRANSMISSION]` lines in dfir_dns_capture.log. Reading duplicates will scramble the text.", hint_2:"Run python arsenal/dfir/pcap_dns_inspector.py labs/dist/dfir_dns_capture.log.", flag_sha256:"5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927", arsenal_script:"arsenal/dfir/pcap_dns_inspector.py", reference_url:"https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"dfir-03", domain_id:"dfir", tier:"Apex", xp:450, title:"Memory Dump Process & Script Hunt", archetype:"DFIR / RAM Forensics", brief:"Check running process trees in a RAM image and decode hidden UTF-16LE Base64 commands.", sop_steps:"1. Run windows.pstree to find odd child shells | 2. Inspect windows.cmdline | 3. Decode UTF-16LE Base64 text", hint_1:"PowerShell -EncodedCommand encodes text as UTF-16LE before Base64. Decode it cleanly with UTF-16LE.", hint_2:"Follow the step-by-step checklist in arsenal/dfir/vol3_triage_guide.sh.", flag_sha256:"2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8", arsenal_script:"arsenal/dfir/vol3_triage_guide.sh", reference_url:"https://volatility3.readthedocs.io/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"osint-01", domain_id:"osint", tier:"Recruit", xp:100, title:"Find Secrets in Old Git Commits", archetype:"OSINT / Git History", brief:"Recover an API key that a developer deleted in the latest commit but left inside Git history.", sop_steps:"1. List commit history with git log | 2. View full diffs with git log -p or git show | 3. Inspect labs/dist/osint_git_audit.patch", hint_1:"Deleting a line in a new commit does not erase it from older commits stored in .git.", hint_2:"Practice in the OSINT X-ray lab or read labs/dist/osint_git_audit.patch.", flag_sha256:"c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"osint-02", domain_id:"osint", tier:"Operator", xp:250, title:"Image EXIF & Campus Map Check", archetype:"OSINT / Image Metadata", brief:"Inspect hidden PNG text chunks and EXIF tags to find FSKTM UM coordinates and operator notes.", sop_steps:"1. Run exif_metadata_audit.py on labs/dist/osint_exif_note.png | 2. Read GPS and UserComment fields | 3. Check location", hint_1:"Pictures often store GPS location, camera details, and comments inside hidden metadata headers.", hint_2:"Run python arsenal/osint/exif_metadata_audit.py labs/dist/osint_exif_note.png.", flag_sha256:"8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9", arsenal_script:"arsenal/osint/exif_metadata_audit.py", reference_url:"https://exiftool.org/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"osint-03", domain_id:"osint", tier:"Apex", xp:450, title:"Find Subdomains in TLS Logs", archetype:"OSINT / Public Certificates", brief:"Check public Certificate Transparency logs (crt.sh) to discover unlisted staging or test subdomains.", sop_steps:"1. Query crt.sh for %.domain | 2. Remove duplicate hostnames | 3. Compare staging and production domains", hint_1:"Even internal subdomains appear in public logs if anyone ever issued an HTTPS certificate for them.", hint_2:"Run python arsenal/osint/ct_log_inspector.py um.edu.my to check public TLS entries.", flag_sha256:"5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409", arsenal_script:"arsenal/osint/ct_log_inspector.py", reference_url:"https://crt.sh/", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-web", domain_id:"web", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Decode a JWT Token (CVE-2020-29583 — Zyxel Mul)", archetype:"Web / Base64URL Decode", brief:"Based on today's news (CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co): decode the Base64URL payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTEwIiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzgwNWFlYn0ifQ` to read today's hidden flag.", sop_steps:"1. Copy the Base64URL string | 2. Decode it to plain UTF-8 text (you can use Toolbox -> Codec) | 3. Submit the token value", hint_1:"Use the browser Toolbox (Codec -> B64URL Dec) or Python base64.urlsafe_b64decode.", hint_2:"Base64URL uses '-' and '_' instead of '+' and '/', and leaves out trailing '='.", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt", flag_sha256:"4af972ccbd93b3ea68fe54ee0f6bf4a0f9b137b4a372899c769351b297382901", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-crypto", domain_id:"crypto", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Simple XOR Cipher (CVE-2019-8394 — Zoho Manag)", archetype:"Crypto / Single-Byte XOR", brief:"Read the original message from hex `1207090d0f3926232b2e3b1d21303b32362d1d7a72772327203f`. Every byte was XORed with the single key `0x42`.", sop_steps:"1. Turn the hex string into bytes | 2. XOR each byte with 0x42 | 3. Read the PEKOM{...} flag", hint_1:"Use Toolbox -> XOR & Bits with key 42, or run: bytes([b ^ 0x42 for b in bytes.fromhex(h)]).", hint_2:"You can also paste the hex into CyberChef (From Hex -> XOR).", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://gchq.github.io/CyberChef/", flag_sha256:"4d4b0586acb5e7be414521244d13ce55aab39e557a0b6d4feeebc5bedc672cdd", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-rev", domain_id:"rev", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Reverse a 4-Byte Key [0x24, 0x1e, 0x22, 0x14]", archetype:"Rev / Reverse Bit Math", brief:"A program checks each letter with `xor 0x5a` then `rol 1` to match `[0x24, 0x1e, 0x22, 0x14]`. Reverse the steps to find the 4-letter KEY and submit `PEKOM{daily_rev_<KEY>}`.", sop_steps:"1. Rotate each byte right by 1 bit | 2. XOR the result with 0x5a | 3. Put the 4 letters inside PEKOM{daily_rev_<KEY>}", hint_1:"Undo the last step first: rotate right 1 bit (`((b >> 1) | ((b & 1) << 7)) & 0xFF`), then XOR 0x5a.", hint_2:"All 4 characters are uppercase letters or digits.", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://beginners.re/", flag_sha256:"ab927433587b3b65892dc3ee1408953924cf438246cef011167e91aee5ecbc2f", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-pwn", domain_id:"pwn", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Stack Padding Math (buf[48])", archetype:"Pwn / 64-Bit Stack Layout", brief:"In 64-bit Linux, `char buf[48]` sits right below saved RBP (8 bytes) and the return address. Find total padding bytes to reach the return address, then submit `PEKOM{daily_pwn_off<BYTES>_805a}`.", sop_steps:"1. Add buf size (48) + saved RBP (8) | 2. Check the sum (48 + 8) | 3. Replace <BYTES> in the flag", hint_1:"On 64-bit x86-64, saved RBP always takes 8 bytes right before the saved return address.", hint_2:"Write the total byte count as a plain number with no spaces.", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/", flag_sha256:"4104a2e8d57cf5398c3913dfac0e1dd50d329cfe062a90d9b350355e3992bd6d", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-dfir", domain_id:"dfir", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Find Hidden ZIP Offset (CVE-2020-10189 — Zoho Ma)", archetype:"DFIR / File Magic Offset", brief:"A PNG file ends after byte 55. Find the 4-digit hex address (`0x....`) where the hidden ZIP starts next, and submit `PEKOM{daily_dfir_0x...._805a}`.", sop_steps:"1. Take the next byte (56) and convert it to hex | 2. Pad it to 4 lowercase hex digits (`0x00xx`) | 3. Put it in the flag", hint_1:"The byte right after index 55 is decimal 56.", hint_2:"Use Toolbox -> Hash & Radix on 56 (or Python hex(56)).", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures", flag_sha256:"07911ff60e9d390dc8ee32eff57a07bb4c91b906c21e95668fa72bc285c70c91", updated_at:"2026-12-10T09:13:29Z" },
-        { case_id:"daily-osint", domain_id:"osint", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Check Leaked Release Note", archetype:"OSINT / Config Leak Check", brief:"Inspect this old release note from commit `f3ded94` (`AUDIT_KEY=PEKOM{daily_osint_f3ded94}`) and submit the leaked key.", sop_steps:"1. Read the AUDIT_KEY value from the snippet | 2. Check that it matches PEKOM{daily_osint_<7hex>} | 3. Submit the flag", hint_1:"Look at the value right after `AUDIT_KEY=` using commit hash `f3ded94`.", hint_2:"In real Git repos, use `git log --all -p` to find deleted keys.", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", flag_sha256:"3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49", updated_at:"2026-12-10T09:13:29Z" }
+        { case_id:"web-01", domain_id:"web", tier:"Recruit", xp:100, title:"JWT alg:none Admin Bypass", archetype:"Web / Token Check", brief:"Test a login cookie where the server trusts the 'alg' field inside the token header without checking the key.", sop_steps:"1. Decode header and payload from Base64URL | 2. Change alg to 'none' and role to 'summit_admin' | 3. Remove the signature but keep the final dot", hint_1:"Decode the first two token parts using Base64URL in Toolbox -> Codec.", hint_2:"Try it in the Web X-ray lab or run arsenal/web/jwt_inspector.py to see how unsigned tokens behave.", flag_sha256:"cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"web-02", domain_id:"web", tier:"Operator", xp:250, title:"Blind SQLi Binary Search", archetype:"Web / Database Injection", brief:"Find a 24-character secret when a page only shows True (200 OK) or False (404 Not Found).", sop_steps:"1. Confirm a True vs False SQL test | 2. Check the secret length | 3. Use binary search (7 guesses per letter) to read each character", hint_1:"Checking one letter at a time takes ~95 requests per letter. Binary search cuts that down to 7.", hint_2:"Read arsenal/web/sqli_query_lab.py and check LENGTH() before running binary search.", flag_sha256:"e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71", arsenal_script:"arsenal/web/sqli_query_lab.py", reference_url:"https://portswigger.net/web-security/sql-injection/blind", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"web-03", domain_id:"web", tier:"Apex", xp:450, title:"Jinja2 Template Sandbox Check", archetype:"Web / Template Injection", brief:"Check how a Python Jinja2 template handles expressions like {{7*'7'}} and inspect its Python class chain.", sop_steps:"1. Test {{7*'7'}} to spot Jinja2 | 2. Inspect ''.__class__.__mro__[-1].__subclasses__() | 3. List exposed helpers safely", hint_1:"If {{7*'7'}} gives 7777777 instead of 49, the server is using Python Jinja2.", hint_2:"Run arsenal/web/ssti_sandbox_audit.py to see which Python classes are loaded.", flag_sha256:"cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30", arsenal_script:"arsenal/web/ssti_sandbox_audit.py", reference_url:"https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"crypto-01", domain_id:"crypto", tier:"Recruit", xp:100, title:"Small RSA Root & CBC Byte Flip", archetype:"Crypto / Math & XOR", brief:"When e=3 and m^3 is smaller than n, RSA never wraps around n. You can also flip IV bytes in AES-CBC to change guest into admin.", sop_steps:"1. Compare bit length of ciphertext vs n | 2. Compute exact integer cube root | 3. XOR the needed letter change into the IV", hint_1:"Do not use float math like c**(1/3) on huge integers. It loses accuracy after 53 bits.", hint_2:"Practice in the Crypto X-ray lab or run arsenal/crypto/rsa_math_lab.py on labs/dist/crypto_rsa_e3.txt.", flag_sha256:"f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832", arsenal_script:"arsenal/crypto/rsa_math_lab.py", reference_url:"https://cryptohack.org/courses/public-key/rsa_starter_1/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"crypto-02", domain_id:"crypto", tier:"Operator", xp:250, title:"AES-CBC Padding Oracle", archetype:"Crypto / Block Cipher Side-Channel", brief:"Use different error messages from invalid padding to recover plaintext byte by byte without knowing the AES key.", sop_steps:"1. Split ciphertext into 16-byte blocks | 2. Test byte values 0..255 from right to left for valid padding | 3. Solve the hidden intermediate bytes", hint_1:"Testing 0..255 takes at most 256 tries per byte (4,096 per block) to unlock the full text.", hint_2:"Check how CBC XOR works in arsenal/crypto/cbc_block_visualizer.py.", flag_sha256:"be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://cryptohack.org/challenges/aes/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"crypto-03", domain_id:"crypto", tier:"Apex", xp:450, title:"ECDSA Reused Nonce Key Recovery", archetype:"Crypto / Elliptic Curves", brief:"Spot two signatures that share the same r value, recover the random nonce k, and solve the private key d.", sop_steps:"1. Compare r across messages | 2. Solve k = (z1-z2)*inv(s1-s2, n) | 3. Solve private key d = (s1*k-z1)*inv(r, n)", hint_1:"If two signatures share the exact same r, they reused the same random number k.", hint_2:"Run arsenal/crypto/ecdsa_audit_lab.py to verify modular inverse math.", flag_sha256:"1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25", arsenal_script:"arsenal/crypto/ecdsa_audit_lab.py", reference_url:"https://cryptohack.org/courses/elliptic/ecc0/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"rev-01", domain_id:"rev", tier:"Recruit", xp:100, title:"x86-64 Bitwise Key Check", archetype:"Rev / Assembly Math", brief:"Read a short assembly loop (`xor al, 0x5a; rol al, 1`) and undo the steps in reverse order.", sop_steps:"1. Find the check loop in objdump or Ghidra | 2. Write down the exact order | 3. Undo ROR-1 first, then XOR 0x5a", hint_1:"The code did XOR first and ROL-1 second. To reverse it, undo the last step first (ROR-1, then XOR 0x5a).", hint_2:"Practice in the Rev X-ray lab or inspect labs/dist/rev_bytecode_vm.bin.", flag_sha256:"0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274", arsenal_script:"arsenal/rev/elf_inspector.sh", reference_url:"https://beginners.re/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"rev-02", domain_id:"rev", tier:"Operator", xp:250, title:"Solve License Rules with Z3", archetype:"Rev / Constraint Solver", brief:"Turn multiple 8-bit arithmetic checks into Z3 rules using z3.BitVec(8) to find the valid key fast.", sop_steps:"1. Copy the math checks from the decompiler | 2. Represent each byte as BitVec(8) | 3. Keep answers within printable text", hint_1:"Always use BitVec(8) instead of z3.Int so 8-bit wraparound and XOR match C code.", hint_2:"Open arsenal/rev/z3_constraint_solver.py to see the Z3 solver example.", flag_sha256:"59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8", arsenal_script:"arsenal/rev/z3_constraint_solver.py", reference_url:"https://ericpony.github.io/z3py-tutorial/guide-examples.htm", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"rev-03", domain_id:"rev", tier:"Apex", xp:450, title:"Decode a Custom Stack VM", archetype:"Rev / Bytecode Analysis", brief:"Read custom virtual machine opcodes (PUSH_IMM, XOR_IMM, ROL_IMM, CMP_EXPECT) without source code.", sop_steps:"1. Find the VM switch loop | 2. Map each opcode number to its action | 3. Run the disassembler on labs/dist/rev_bytecode_vm.bin", hint_1:"Run python arsenal/rev/vm_disassembler.py labs/dist/rev_bytecode_vm.bin to print the instructions.", hint_2:"Each 8-byte block checks one password character ending with CMP_EXPECT <byte>.", flag_sha256:"85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://ghidra-sre.org/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"pwn-01", domain_id:"pwn", tier:"Recruit", xp:100, title:"Stack Overflow & 16-Byte Alignment", archetype:"Pwn / Stack Frames", brief:"Fill past buf[32] and saved RBP to reach the return address, and add a `ret` gadget so the stack stays 16-byte aligned.", sop_steps:"1. Find exact buffer + RBP padding (40 bytes) | 2. See what happens without alignment | 3. Jump via ret (0x40101a) -> win (0x4011d6)", hint_1:"If jumping straight to win() crashes inside system(), check whether RSP % 16 == 0 before movaps.", hint_2:"Test this in the Pwn X-ray lab or run arsenal/pwn/stack_frame_lab.py --align-ret.", flag_sha256:"b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"pwn-02", domain_id:"pwn", tier:"Operator", xp:250, title:"Format String Memory Audit", archetype:"Pwn / Format Strings", brief:"Find which parameter index holds your input (%k$p) and safely inspect how printf writes memory.", sop_steps:"1. Send AAAA.%p.%p... to find your offset | 2. Confirm %6$p position | 3. Study pwntools fmtstr_payload layout", hint_1:"On 64-bit Linux, addresses contain 0x00 bytes, so put target addresses after the format specifiers.", hint_2:"Run arsenal/pwn/format_string_audit.py to practice x86-64 parameter offsets.", flag_sha256:"90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d", arsenal_script:"arsenal/pwn/format_string_audit.py", reference_url:"https://ir0nstone.gitbook.io/notes/binexp/stack/format-string", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"pwn-03", domain_id:"pwn", tier:"Apex", xp:450, title:"Leak Libc & Bypass ASLR (ret2libc)", archetype:"Pwn / ROP Chains", brief:"When NX is on and win() does not exist, print a libc address via puts@PLT, return to main, and locate system.", sop_steps:"1. Call puts(puts@GOT) and return to main | 2. Calculate libc base address | 3. Call system('/bin/sh') with 16-byte alignment", hint_1:"Stage 1 must jump back to main() so the program waits for your second input after leaking libc.", hint_2:"Check ELF protections first with arsenal/pwn/binary_checksec.sh.", flag_sha256:"85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812", arsenal_script:"arsenal/pwn/binary_checksec.sh", reference_url:"https://ropemporium.com/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"dfir-01", domain_id:"dfir", tier:"Recruit", xp:100, title:"Carve a ZIP Hidden Inside a PNG", archetype:"DFIR / File Signatures", brief:"Look at raw hex bytes to find a hidden ZIP file attached right after the PNG image trailer (IEND).", sop_steps:"1. Find the PNG IEND bytes (49 45 4E 44 AE 42 60 82) | 2. Spot PK (50 4B 03 04) right after it | 3. Save those bytes as out.zip", hint_1:"Image viewers stop reading at IEND, while unzip reads from the end of the file to open the hidden archive.", hint_2:"Run python arsenal/dfir/polyglot_carver.py labs/dist/dfir_polyglot.png --extract out.zip.", flag_sha256:"d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"dfir-02", domain_id:"dfir", tier:"Operator", xp:250, title:"Rebuild Data from DNS Traffic", archetype:"DFIR / Network Packets", brief:"Collect hex chunks from DNS query subdomains and remove duplicate UDP retries to read the message.", sop_steps:"1. Keep only DNS query lines | 2. Skip repeated [RETRANSMISSION] packets | 3. Join and hex-decode the labels", hint_1:"Watch out for `[RETRANSMISSION]` lines in dfir_dns_capture.log. Reading duplicates will scramble the text.", hint_2:"Run python arsenal/dfir/pcap_dns_inspector.py labs/dist/dfir_dns_capture.log.", flag_sha256:"5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927", arsenal_script:"arsenal/dfir/pcap_dns_inspector.py", reference_url:"https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"dfir-03", domain_id:"dfir", tier:"Apex", xp:450, title:"Memory Dump Process & Script Hunt", archetype:"DFIR / RAM Forensics", brief:"Check running process trees in a RAM image and decode hidden UTF-16LE Base64 commands.", sop_steps:"1. Run windows.pstree to find odd child shells | 2. Inspect windows.cmdline | 3. Decode UTF-16LE Base64 text", hint_1:"PowerShell -EncodedCommand encodes text as UTF-16LE before Base64. Decode it cleanly with UTF-16LE.", hint_2:"Follow the step-by-step checklist in arsenal/dfir/vol3_triage_guide.sh.", flag_sha256:"2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8", arsenal_script:"arsenal/dfir/vol3_triage_guide.sh", reference_url:"https://volatility3.readthedocs.io/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"osint-01", domain_id:"osint", tier:"Recruit", xp:100, title:"Find Secrets in Old Git Commits", archetype:"OSINT / Git History", brief:"Recover an API key that a developer deleted in the latest commit but left inside Git history.", sop_steps:"1. List commit history with git log | 2. View full diffs with git log -p or git show | 3. Inspect labs/dist/osint_git_audit.patch", hint_1:"Deleting a line in a new commit does not erase it from older commits stored in .git.", hint_2:"Practice in the OSINT X-ray lab or read labs/dist/osint_git_audit.patch.", flag_sha256:"c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"osint-02", domain_id:"osint", tier:"Operator", xp:250, title:"Image EXIF & Campus Map Check", archetype:"OSINT / Image Metadata", brief:"Inspect hidden PNG text chunks and EXIF tags to find FSKTM UM coordinates and operator notes.", sop_steps:"1. Run exif_metadata_audit.py on labs/dist/osint_exif_note.png | 2. Read GPS and UserComment fields | 3. Check location", hint_1:"Pictures often store GPS location, camera details, and comments inside hidden metadata headers.", hint_2:"Run python arsenal/osint/exif_metadata_audit.py labs/dist/osint_exif_note.png.", flag_sha256:"8c1c053c3f9b0d60159c286dc0efcc8f0fe92d815c7b98def0d5f70db92572f9", arsenal_script:"arsenal/osint/exif_metadata_audit.py", reference_url:"https://exiftool.org/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"osint-03", domain_id:"osint", tier:"Apex", xp:450, title:"Find Subdomains in TLS Logs", archetype:"OSINT / Public Certificates", brief:"Check public Certificate Transparency logs (crt.sh) to discover unlisted staging or test subdomains.", sop_steps:"1. Query crt.sh for %.domain | 2. Remove duplicate hostnames | 3. Compare staging and production domains", hint_1:"Even internal subdomains appear in public logs if anyone ever issued an HTTPS certificate for them.", hint_2:"Run python arsenal/osint/ct_log_inspector.py um.edu.my to check public TLS entries.", flag_sha256:"5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409", arsenal_script:"arsenal/osint/ct_log_inspector.py", reference_url:"https://crt.sh/", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-web", domain_id:"web", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Decode a JWT Token (CVE-2020-29583 — Zyxel Mul)", archetype:"Web / Base64URL Decode", brief:"Based on today's news (CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co): decode the Base64URL payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTEwIiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzgwNWFlYn0ifQ` to read today's hidden flag.", sop_steps:"1. Copy the Base64URL string | 2. Decode it to plain UTF-8 text (you can use Toolbox -> Codec) | 3. Submit the token value", hint_1:"Use the browser Toolbox (Codec -> B64URL Dec) or Python base64.urlsafe_b64decode.", hint_2:"Base64URL uses '-' and '_' instead of '+' and '/', and leaves out trailing '='.", arsenal_script:"arsenal/web/jwt_inspector.py", reference_url:"https://portswigger.net/web-security/jwt", flag_sha256:"4af972ccbd93b3ea68fe54ee0f6bf4a0f9b137b4a372899c769351b297382901", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-crypto", domain_id:"crypto", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Simple XOR Cipher (CVE-2019-8394 — Zoho Manag)", archetype:"Crypto / Single-Byte XOR", brief:"Read the original message from hex `1207090d0f3926232b2e3b1d21303b32362d1d7a72772327203f`. Every byte was XORed with the single key `0x42`.", sop_steps:"1. Turn the hex string into bytes | 2. XOR each byte with 0x42 | 3. Read the PEKOM{...} flag", hint_1:"Use Toolbox -> XOR & Bits with key 42, or run: bytes([b ^ 0x42 for b in bytes.fromhex(h)]).", hint_2:"You can also paste the hex into CyberChef (From Hex -> XOR).", arsenal_script:"arsenal/crypto/cbc_block_visualizer.py", reference_url:"https://gchq.github.io/CyberChef/", flag_sha256:"4d4b0586acb5e7be414521244d13ce55aab39e557a0b6d4feeebc5bedc672cdd", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-rev", domain_id:"rev", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Reverse a 4-Byte Key [0x24, 0x1e, 0x22, 0x14]", archetype:"Rev / Reverse Bit Math", brief:"A program checks each letter with `xor 0x5a` then `rol 1` to match `[0x24, 0x1e, 0x22, 0x14]`. Reverse the steps to find the 4-letter KEY and submit `PEKOM{daily_rev_<KEY>}`.", sop_steps:"1. Rotate each byte right by 1 bit | 2. XOR the result with 0x5a | 3. Put the 4 letters inside PEKOM{daily_rev_<KEY>}", hint_1:"Undo the last step first: rotate right 1 bit (`((b >> 1) | ((b & 1) << 7)) & 0xFF`), then XOR 0x5a.", hint_2:"All 4 characters are uppercase letters or digits.", arsenal_script:"arsenal/rev/vm_disassembler.py", reference_url:"https://beginners.re/", flag_sha256:"ab927433587b3b65892dc3ee1408953924cf438246cef011167e91aee5ecbc2f", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-pwn", domain_id:"pwn", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Stack Padding Math (buf[48])", archetype:"Pwn / 64-Bit Stack Layout", brief:"In 64-bit Linux, `char buf[48]` sits right below saved RBP (8 bytes) and the return address. Find total padding bytes to reach the return address, then submit `PEKOM{daily_pwn_off<BYTES>_805a}`.", sop_steps:"1. Add buf size (48) + saved RBP (8) | 2. Check the sum (48 + 8) | 3. Replace <BYTES> in the flag", hint_1:"On 64-bit x86-64, saved RBP always takes 8 bytes right before the saved return address.", hint_2:"Write the total byte count as a plain number with no spaces.", arsenal_script:"arsenal/pwn/stack_frame_lab.py", reference_url:"https://pwn.college/", flag_sha256:"4104a2e8d57cf5398c3913dfac0e1dd50d329cfe062a90d9b350355e3992bd6d", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-dfir", domain_id:"dfir", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Find Hidden ZIP Offset (CVE-2020-10189 — Zoho Ma)", archetype:"DFIR / File Magic Offset", brief:"A PNG file ends after byte 55. Find the 4-digit hex address (`0x....`) where the hidden ZIP starts next, and submit `PEKOM{daily_dfir_0x...._805a}`.", sop_steps:"1. Take the next byte (56) and convert it to hex | 2. Pad it to 4 lowercase hex digits (`0x00xx`) | 3. Put it in the flag", hint_1:"The byte right after index 55 is decimal 56.", hint_2:"Use Toolbox -> Hash & Radix on 56 (or Python hex(56)).", arsenal_script:"arsenal/dfir/polyglot_carver.py", reference_url:"https://en.wikipedia.org/wiki/List_of_file_signatures", flag_sha256:"07911ff60e9d390dc8ee32eff57a07bb4c91b906c21e95668fa72bc285c70c91", updated_at:"2026-12-10T09:25:56Z" },
+        { case_id:"daily-osint", domain_id:"osint", tier:"Daily AI", xp:150, title:"Daily AI [2026-12-10]: Check Leaked Release Note", archetype:"OSINT / Config Leak Check", brief:"Inspect this old release note from commit `f3ded94` (`AUDIT_KEY=PEKOM{daily_osint_f3ded94}`) and submit the leaked key.", sop_steps:"1. Read the AUDIT_KEY value from the snippet | 2. Check that it matches PEKOM{daily_osint_<7hex>} | 3. Submit the flag", hint_1:"Look at the value right after `AUDIT_KEY=` using commit hash `f3ded94`.", hint_2:"In real Git repos, use `git log --all -p` to find deleted keys.", arsenal_script:"arsenal/osint/git_history_audit.sh", reference_url:"https://git-scm.com/docs/git-log", flag_sha256:"3c2114335cdf2e43f98ce1f6157de1b030ff0b6884511c221603453a9011cc49", updated_at:"2026-12-10T09:25:56Z" }
       ],
       tools: [
         { tool_id:"tool-web-1", domain_id:"web", name:"Burp Suite Community", role:"HTTP Intercept Proxy", install_cmd:"Download from portswigger.net/burp", pro_oneliner:"Proxy -> Repeater (Ctrl+R) -> Diff response lengths", when_to_use:"View and edit cookies, headers, and requests before sending them.", docs_url:"https://github.com/PortSwigger/burp-extensions" },
@@ -797,6 +850,32 @@
         { callsign:"Byte-Aina", domain_id:"rev", batch:"Y1", xp:350 },
         { callsign:"Pcap-Zaf", domain_id:"dfir", batch:"Y1", xp:600 },
         { callsign:"Orbital-Maya", domain_id:"osint", batch:"Y2", xp:550 }
+      ],
+      reels: [
+        { reel_id:"reel-web-1", domain_id:"web", title:"7 JWT Attacks Every Bug Hunter Should Know (Auth Bypass Explained) #shorts", creator:"Kerem Tech", video_id:"vB6vBQzaRNw", shorts_url:"https://www.youtube.com/shorts/vB6vBQzaRNw", summary:"Quick 60s breakdown of web authentication, SQL, and HTTP bugs.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-web-2", domain_id:"web", title:"JWT Explained in Under a Minute 🔐 #shorts", creator:"Stack & Ship", video_id:"nbOmZf13cZY", shorts_url:"https://www.youtube.com/shorts/nbOmZf13cZY", summary:"Quick 60s breakdown of web authentication, SQL, and HTTP bugs.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-web-3", domain_id:"web", title:"JWT Tampering Explained in Seconds! 🔐 | Ethical Hacking #Shorts", creator:"WhiteHatWay", video_id:"soKG5rbfQbE", shorts_url:"https://www.youtube.com/shorts/soKG5rbfQbE", summary:"Quick 60s breakdown of web authentication, SQL, and HTTP bugs.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-web-4", domain_id:"web", title:"Day 32: JWT kid Header Injection Explained in 60s #shorts #cybersecurity| CyberCIA Forge", creator:"CyberCIA Forge", video_id:"as0dHO97n5Q", shorts_url:"https://www.youtube.com/shorts/as0dHO97n5Q", summary:"Quick 60s breakdown of web authentication, SQL, and HTTP bugs.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-crypto-1", domain_id:"crypto", title:"RSA Cryptosystem in Under 60 Seconds", creator:"Oliver Johnson", video_id:"Y3aoGV_gmXk", shorts_url:"https://www.youtube.com/shorts/Y3aoGV_gmXk", summary:"Short visual guide to modular math, XOR, and cipher weaknesses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-crypto-2", domain_id:"crypto", title:"XOR Encryption in 40 Seconds", creator:"itscybershadow", video_id:"sJ7q1rn3drM", shorts_url:"https://www.youtube.com/shorts/sJ7q1rn3drM", summary:"Short visual guide to modular math, XOR, and cipher weaknesses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-crypto-3", domain_id:"crypto", title:"7 Sites to Learn Cryptography · Stop Memorizing AES and RSA #shorts", creator:"Kerem Tech", video_id:"sDtAUSDTeCY", shorts_url:"https://www.youtube.com/shorts/sDtAUSDTeCY", summary:"Short visual guide to modular math, XOR, and cipher weaknesses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-crypto-4", domain_id:"crypto", title:"Every Encrypted Message on Earth Is Built on a Children's Puzzle #cryptography #shorts #xor", creator:"Kyri & Cou", video_id:"HG3p6x0aLaI", shorts_url:"https://www.youtube.com/shorts/HG3p6x0aLaI", summary:"Short visual guide to modular math, XOR, and cipher weaknesses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-rev-1", domain_id:"rev", title:"Reverse Engineering Made EASY with Ghidra! 🔍 | Beginner Tutorial", creator:"Cyber Ryan | Cyber Security", video_id:"4DpV0zdJEk0", shorts_url:"https://www.youtube.com/shorts/4DpV0zdJEk0", summary:"Fast walkthrough of reading assembly, strings, and binary checks.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-rev-2", domain_id:"rev", title:"Part 2: Reverse Engineering with Ghidra : Importing Files for Reversing #Shorts #short #shortvideo", creator:"Debasish Mandal", video_id:"v_1LHWiU6YA", shorts_url:"https://www.youtube.com/shorts/v_1LHWiU6YA", summary:"Fast walkthrough of reading assembly, strings, and binary checks.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-rev-3", domain_id:"rev", title:"How I Reverse Engineered a Stack Overflow Bug on a Router with Ghidra (LEARN IoT/Hardware Hacking)", creator:"Jarrettgxz", video_id:"7Qt7gTHUufA", shorts_url:"https://www.youtube.com/shorts/7Qt7gTHUufA", summary:"Fast walkthrough of reading assembly, strings, and binary checks.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-rev-4", domain_id:"rev", title:"7 Tools to reverse engineer any binary #shorts", creator:"Kerem Tech", video_id:"Ib2SxsFZhOA", shorts_url:"https://www.youtube.com/shorts/Ib2SxsFZhOA", summary:"Fast walkthrough of reading assembly, strings, and binary checks.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-pwn-1", domain_id:"pwn", title:"Why a Buffer Overflow is Dangerous...", creator:"xyve", video_id:"U1EHxA0g2kg", shorts_url:"https://www.youtube.com/shorts/U1EHxA0g2kg", summary:"Bite-sized visual explanation of stack memory and return addresses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-pwn-2", domain_id:"pwn", title:"How a Buffer Overflow Attack Actually Works", creator:"KodeKloud", video_id:"4yjZV1Xt_OU", shorts_url:"https://www.youtube.com/shorts/4yjZV1Xt_OU", summary:"Bite-sized visual explanation of stack memory and return addresses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-pwn-3", domain_id:"pwn", title:"Buffer overflow attack on my own 8-bit CPU #shorts", creator:"EUP That's Me!", video_id:"85CvWsqPf1k", shorts_url:"https://www.youtube.com/shorts/85CvWsqPf1k", summary:"Bite-sized visual explanation of stack memory and return addresses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-pwn-4", domain_id:"pwn", title:"One Long Name Can Hijack a Program 🏨 (Buffer Overflow Explained)", creator:"Cyber Toons Daily", video_id:"NMpLv9jCTdo", shorts_url:"https://www.youtube.com/shorts/NMpLv9jCTdo", summary:"Bite-sized visual explanation of stack memory and return addresses.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-dfir-1", domain_id:"dfir", title:"What Actually Is Wireshark? | Network Traffic Analysis Explained", creator:"CapricornCyberSecurityWalkthroughs", video_id:"cf1oR81hH3s", shorts_url:"https://www.youtube.com/shorts/cf1oR81hH3s", summary:"60-second demo of inspecting packets, file bytes, and hidden data.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-dfir-2", domain_id:"dfir", title:"Wireshark Packet Capture File CTF  #cybersecurity #coding #hacker #wireshark", creator:"Black Bat Terminal", video_id:"bk6RX-ONVRU", shorts_url:"https://www.youtube.com/shorts/bk6RX-ONVRU", summary:"60-second demo of inspecting packets, file bytes, and hidden data.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-dfir-3", domain_id:"dfir", title:"What is Wireshark? Interview question answered #Shorts", creator:"Securebit", video_id:"192vyhTLv4s", shorts_url:"https://www.youtube.com/shorts/192vyhTLv4s", summary:"60-second demo of inspecting packets, file bytes, and hidden data.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-dfir-4", domain_id:"dfir", title:"7 Steganography Tools Every Analyst Should Know #shorts", creator:"Kerem Tech", video_id:"Ydl1z_B6lQk", shorts_url:"https://www.youtube.com/shorts/Ydl1z_B6lQk", summary:"60-second demo of inspecting packets, file bytes, and hidden data.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-osint-1", domain_id:"osint", title:"5 OSINT Tools to Analyze Photos & Find Hidden Clues 🔎# #coding #osintcurious #exiftool #osint #recon", creator:"Codei Abhi", video_id:"_b3ZynaSK8k", shorts_url:"https://www.youtube.com/shorts/_b3ZynaSK8k", summary:"Quick tip on finding clues in metadata, git history, and public records.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-osint-2", domain_id:"osint", title:"The Hidden Data Inside Every Photo You Send 📸🔍 | ExifTool", creator:"RabiX Security", video_id:"3tHNUvtNk_4", shorts_url:"https://www.youtube.com/shorts/3tHNUvtNk_4", summary:"Quick tip on finding clues in metadata, git history, and public records.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-osint-3", domain_id:"osint", title:"image forensics using exiftool #cybersecurity #linux #cyber #hacker #tech #ctf #pentesting", creator:"Black Bat Terminal", video_id:"Cf94zrI0EYs", shorts_url:"https://www.youtube.com/shorts/Cf94zrI0EYs", summary:"Quick tip on finding clues in metadata, git history, and public records.", updated_at:"2026-12-10T09:25:56Z" },
+        { reel_id:"reel-osint-4", domain_id:"osint", title:"Metadata from Photos (ExifTool)", creator:"Luke Dexter", video_id:"ITVnE759kGg", shorts_url:"https://www.youtube.com/shorts/ITVnE759kGg", summary:"Quick tip on finding clues in metadata, git history, and public records.", updated_at:"2026-12-10T09:25:56Z" }
       ],
       upcoming_ctfs: [
         { event_id:"um-summit-2027", title:"UM Cybersecurity Summit Qualifiers", format:"Jeopardy", weight:50, start_utc:"2027-03-14T09:00:00+08:00", duration_hrs:24, ctftime_url:"https://ctftime.org/calendar/" },
@@ -987,12 +1066,13 @@
 
     async function syncLiveSheet() {
       try {
-        const [ovRows, caseRows, toolRows, balloonRows, upRows] = await Promise.all([
+        const [ovRows, caseRows, toolRows, balloonRows, upRows, reelRows] = await Promise.all([
           fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Summit_Overview"),
           fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "CTF_Cases"),
           fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "CTF_Tools_Arsenal"),
           fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Squad_Balloons").catch(() => []),
-          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Upcoming_CTFs").catch(() => [])
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "Upcoming_CTFs").catch(() => []),
+          fetchGvizSheet(CONFIG.GOOGLE_SHEET_ID, "CTF_Reels").catch(() => [])
         ]);
         if (caseRows.length > 0) {
           APP_STATE.data.overview = ovRows[0] || APP_STATE.data.overview;
@@ -1000,6 +1080,7 @@
           if (toolRows.length > 0) APP_STATE.data.tools = toolRows;
           if (balloonRows.length > 0) APP_STATE.data.balloons = balloonRows;
           if (upRows.length > 0) APP_STATE.data.upcoming_ctfs = upRows;
+          if (reelRows.length > 0) APP_STATE.data.reels = reelRows;
           APP_STATE.dataSource = "live";
         }
       } catch (err) {
@@ -1984,6 +2065,7 @@
     function renderWorkbenchTabs(islandId) {
       const nCases = (APP_STATE.data.cases || []).filter((c) => c.domain_id === islandId).length;
       const nTools = (APP_STATE.data.tools || []).filter((t) => t.domain_id === islandId).length;
+      const nReels = (APP_STATE.data.reels || []).filter((r) => r.domain_id === islandId).length;
       const tabs = islandId === "summit_hq"
         ? [
             { id: "radar", label: "Skill radar" },
@@ -1995,8 +2077,9 @@
           ]
         : [
             { id: "lab", label: "X-ray lab" },
-            { id: "cases", label: `Cases (${nCases})` },
+            { id: "cases", label: `Practices (${nCases})` },
             { id: "tools", label: `Tools (${nTools})` },
+            { id: "reels", label: `Reels (${nReels})` },
             { id: "coach", label: "AI coach" }
           ];
       if (!tabs.some((t) => t.id === APP_STATE.activeTab)) APP_STATE.activeTab = tabs[0].id;
@@ -2013,9 +2096,13 @@
         if (tab === "github") generateWriteupPrPreview();
         return;
       }
-      if (tab === "lab") body.innerHTML = renderDomainXRayLab(id);
-      else if (tab === "cases") body.innerHTML = renderDomainCases(id);
+      if (tab === "lab") {
+        body.innerHTML = renderDomainXRayLab(id);
+        if (id === "web") refreshWebJwtInspector();
+      }
+      else if (tab === "cases") body.innerHTML = renderDomainPractices(id);
       else if (tab === "tools") body.innerHTML = renderDomainTools(id);
+      else if (tab === "reels") body.innerHTML = renderDomainReels(id);
       else body.innerHTML = renderDomainCoach(id);
     }
 
@@ -2304,6 +2391,21 @@ python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
       if (el) el.textContent = ls.webB64Out || "(empty)";
     }
 
+    function refreshWebJwtInspector() {
+      const box = document.getElementById("web-jwt-live");
+      if (!box) return;
+      const parts = String(APP_STATE.labState.webToken || "").trim().split(".");
+      if (parts.length < 2) {
+        box.textContent = "Header: (need at least 2 dot-separated parts)\nPayload: ...";
+        return;
+      }
+      let hTxt = "(invalid Base64URL)", pTxt = "(invalid Base64URL)";
+      try { hTxt = JSON.stringify(JSON.parse(b64urlDecodeUtf8(parts[0]))); } catch (e) {}
+      try { pTxt = JSON.stringify(JSON.parse(b64urlDecodeUtf8(parts[1]))); } catch (e) {}
+      const sigTxt = parts.length === 3 ? (parts[2] === "" ? "(empty — unsigned!)" : `${parts[2].slice(0, 14)}...`) : "(missing 3rd part)";
+      box.textContent = `Live decoded JWT:\n  Header   : ${hTxt}\n  Payload  : ${pTxt}\n  Signature: ${sigTxt}`;
+    }
+
     function submitWebLab() {
       const ls = APP_STATE.labState, parts = String(ls.webToken || "").trim().split(".");
       if (parts.length !== 3) {
@@ -2521,13 +2623,27 @@ python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
       const inEl = document.getElementById("osint-cmd-in"); if (inEl) inEl.focus();
     }
 
+    function runOsintQuickCmd(cmd) {
+      APP_STATE.labState.osintCmdInput = cmd;
+      runOsintGitCmd();
+    }
+
     function renderDomainXRayLab(id) {
       const ls = APP_STATE.labState;
+      const reelsBtn = `<button class="btn btn-sm" onclick="switchTab('reels')"><span class="gi">play_circle</span>Watch 60s Reels</button>`;
       if (id === "web") {
         return `
-          <div class="step-note"><strong>Exercise web-01:</strong> Read the server code below, inspect the raw JWT token, and build a token the server accepts without knowing the secret key.</div>
+          <div class="primer-box">
+            <strong>How JWT login tokens work (in 30 seconds):</strong>
+            <div>A JWT has 3 parts joined by dots: <code>Header . Payload . Signature</code>.</div>
+            <ol class="primer-steps">
+              <li>Look at <b>Live decoded JWT</b> below. Right now <code>alg</code> is <code>"HS256"</code> and <code>role</code> is <code>"guest"</code>.</li>
+              <li>Read the server code: if <code>hdr.alg === "none"</code> and the 3rd part is empty (keep the trailing dot <code>.</code>), it skips checking the secret key!</li>
+              <li>Use the Base64URL tool below to encode a new Header (<code>"alg":"none"</code>) and Payload (<code>"role":"summit_admin"</code>), then paste <code>newHeader.newPayload.</code> and send!</li>
+            </ol>
+          </div>
           <div class="card">
-            <div class="card-title"><span>HTTP Bearer JWT forge</span><span class="meta-tag">web-01</span></div>
+            <div class="card-title"><span>HTTP Bearer JWT forge</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">web-01</span></div></div>
             <div class="code-panel">function verifyAdmin(token) {
   const [h, p, sig] = token.split(".");
   const hdr = JSON.parse(b64uDecode(h)), pay = JSON.parse(b64uDecode(p));
@@ -2535,20 +2651,21 @@ python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
   if (hdr.alg.toLowerCase() === "none" && sig !== "") return 400;
   return pay.role === "summit_admin" ? 200 : 403;
 }</div>
+            <div id="web-jwt-live" class="code-panel" style="font-size:11.5px;"></div>
             <details style="font-size:12px;color:var(--text-2);">
-              <summary style="cursor:pointer;font-weight:500;">Base64URL encoder / decoder scratchpad</summary>
+              <summary style="cursor:pointer;font-weight:500;">Base64URL encoder / decoder helper</summary>
               <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
-                <input class="xray-input" placeholder="Paste Base64URL segment or JSON..." value="${escapeHtml(ls.webB64In)}" oninput="APP_STATE.labState.webB64In=this.value" />
+                <input class="xray-input" placeholder='Paste JSON e.g. {"alg":"none","typ":"JWT"}' value="${escapeHtml(ls.webB64In)}" oninput="APP_STATE.labState.webB64In=this.value" />
                 <div style="display:flex;gap:8px;">
                   <button class="btn btn-sm" onclick="runWebScratchpad('dec')">Decode Base64URL</button>
-                  <button class="btn btn-sm" onclick="runWebScratchpad('enc')">Encode Base64URL</button>
+                  <button class="btn btn-sm btn-primary" onclick="runWebScratchpad('enc')">Encode Base64URL</button>
                 </div>
                 <div id="web-b64-out" class="code-panel">${escapeHtml(ls.webB64Out || "(output appears here)")}</div>
               </div>
             </details>
             <div>
-              <label class="field-label" for="web-jwt-in">Authorization Bearer JWT</label>
-              <textarea id="web-jwt-in" class="xray-input" rows="3" style="height:auto;padding:8px 10px;" oninput="APP_STATE.labState.webToken=this.value">${escapeHtml(ls.webToken)}</textarea>
+              <label class="field-label" for="web-jwt-in">Authorization Bearer JWT (Header.Payload.Signature)</label>
+              <textarea id="web-jwt-in" class="xray-input" rows="3" style="height:auto;padding:8px 10px;" oninput="APP_STATE.labState.webToken=this.value;refreshWebJwtInspector()">${escapeHtml(ls.webToken)}</textarea>
             </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-primary" onclick="submitWebLab()">Send to /api/admin</button>
@@ -2562,9 +2679,17 @@ python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
       if (id === "crypto") {
         const dec = computeCryptoDecrypted(), ok = dec === CRYPTO_TARGET_PLAIN;
         return `
-          <div class="step-note"><strong>Exercise crypto-01:</strong> Use <code>P'[i] = P[i] ^ IV[i] ^ IV'[i]</code> and edit the hex IV bytes below to change the decoded text from <code>role=guest;id=01</code> to <code>role=admin;id=01</code>.</div>
+          <div class="primer-box">
+            <strong>How AES-CBC bit-flipping works (in 30 seconds):</strong>
+            <div>When AES-CBC decrypts the first block, each output letter is simply: <code>Letter[i] = AES_Output[i] ^ IV[i]</code>.</div>
+            <ol class="primer-steps">
+              <li>Look at boxes <b>5 to 9</b> below — they spell <code>g u e s t</code>. We want them to spell <code>a d m i n</code>.</li>
+              <li>Formula for each box: <code>New_IV = Old_IV ^ Old_Char ^ Target_Char</code> (use ASCII hex or Toolbox -&gt; XOR).</li>
+              <li>Type the new 2-digit hex byte into boxes 5..9 and watch the letters flip live!</li>
+            </ol>
+          </div>
           <div class="card">
-            <div class="card-title"><span>AES-CBC 16-byte IV editor</span><span class="meta-tag">crypto-01</span></div>
+            <div class="card-title"><span>AES-CBC 16-byte IV editor</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">crypto-01</span></div></div>
             <div class="byte-grid">
               ${CRYPTO_ORIG_IV.map((origByte, i) => {
                 const curHex = ls.cbcIv[i];
@@ -2572,8 +2697,9 @@ python arsenal/pekom_ctf.py writeup web-01 my-callsign</div>
                 const b = CRYPTO_ORIG_PLAIN.charCodeAt(i) ^ origByte ^ parsed;
                 const ch = (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".";
                 const flipped = curHex.length === 2 && parsed !== origByte;
-                return `<div id="cbc-cell-${i}" class="byte-cell ${flipped ? "is-flipped" : ""}">
-                  <div class="byte-cell-idx">${i}</div>
+                const isTargetSlot = i >= 5 && i <= 9;
+                return `<div id="cbc-cell-${i}" class="byte-cell ${flipped ? "is-flipped" : ""}" style="${isTargetSlot && !flipped ? "border-color:var(--accent);" : ""}">
+                  <div class="byte-cell-idx">${i}${isTargetSlot ? "*" : ""}</div>
                   <div id="cbc-ch-${i}" class="byte-cell-ch">${escapeHtml(ch)}</div>
                   <input class="byte-cell-edit" maxlength="2" aria-label="IV byte ${i}" value="${escapeHtml(curHex)}" oninput="updateCbcIvByte(${i}, this.value)" />
                 </div>`;
@@ -2588,9 +2714,17 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
 
       if (id === "rev") {
         return `
-          <div class="step-note"><strong>Exercise rev-01:</strong> Read the assembly check (<code>xor al, 0x5a</code> then <code>rol al, 1</code>) and work backwards on <code>[0x14, 0x3e, 0x22, 0xd6]</code> to find the 4-letter key.</div>
+          <div class="primer-box">
+            <strong>How to reverse assembly checks (in 30 seconds):</strong>
+            <div>Imagine locking a box: you <b>put item in</b>, then <b>turn the key</b>. To unlock it, you undo in <b>reverse order</b>!</div>
+            <ol class="primer-steps">
+              <li>Forward code does: <code>(1) XOR 0x5a</code> -&gt; <code>(2) Rotate Left 1 bit (rol)</code>.</li>
+              <li>To reverse target bytes <code>[0x14, 0x3e, 0x22, 0xd6]</code>: do <code>(1) Rotate Right 1 bit (ror)</code> -&gt; <code>(2) XOR 0x5a</code>.</li>
+              <li>Type the 4 resulting ASCII characters below to watch all 4 indices match!</li>
+            </ol>
+          </div>
           <div class="card">
-            <div class="card-title"><span>x86-64 register trace</span><span class="meta-tag">rev-01</span></div>
+            <div class="card-title"><span>x86-64 register trace</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">rev-01</span></div></div>
             <div class="code-panel">check_byte:
   movzx eax, byte ptr [rdi + rcx]
   xor   al, 0x5a
@@ -2599,7 +2733,7 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
   jne   reject</div>
             <div>
               <label class="field-label" for="rev-key-in">Candidate 4-character key</label>
-              <input id="rev-key-in" class="xray-input" maxlength="8" placeholder="Type candidate key..." value="${escapeHtml(ls.revInput)}" oninput="APP_STATE.labState.revInput=this.value;refreshRevTrace()" />
+              <input id="rev-key-in" class="xray-input" maxlength="8" placeholder="Type 4-character key..." value="${escapeHtml(ls.revInput)}" oninput="APP_STATE.labState.revInput=this.value;refreshRevTrace()" />
             </div>
             <div id="rev-trace-out" class="code-panel">${escapeHtml(computeRevTraceText(ls.revInput || ""))}</div>
           </div>
@@ -2610,9 +2744,17 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
         const pad = Math.max(0, parseInt(ls.pwnPadInput, 10) || 0), bFill = Math.min(pad, 32), rbpFill = Math.max(0, Math.min(pad - 32, 8));
         const chain = String(ls.pwnChainInput || "").trim(), ok = ls.pwnState === "ok";
         return `
-          <div class="step-note"><strong>Exercise pwn-01:</strong> Count how many padding bytes sit between <code>char buf[32]</code> and <code>saved RIP</code>, then see why x86-64 needs 16-byte stack alignment before calling <code>summit_win()</code>.</div>
+          <div class="primer-box">
+            <strong>How stack overflow &amp; 16-byte alignment work:</strong>
+            <div>Think of <code>saved RIP</code> as the CPU's "return bookmark". <code>read(0, buf, 128)</code> lets us write past <code>buf[32]</code>!</div>
+            <ol class="primer-steps">
+              <li>Add up the bytes before <code>saved RIP</code>: <code>char buf[32]</code> + <code>saved RBP (8B)</code>.</li>
+              <li>If you jump straight to <code>summit_win()</code> (<code>0x4011d6</code>), modern Linux crashes because the stack isn't 16-byte aligned (<code>RSP % 16 == 8</code>).</li>
+              <li>Fix it by chaining a <code>ret</code> gadget first: <code>0x40101a, 0x4011d6</code>!</li>
+            </ol>
+          </div>
           <div class="card">
-            <div class="card-title"><span>Stack layout and return chain</span><span class="meta-tag">pwn-01</span></div>
+            <div class="card-title"><span>Stack layout and return chain</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">pwn-01</span></div></div>
             <div class="code-panel">void vuln() {
   char buf[32];        // [rbp - 0x20]
   read(0, buf, 128);
@@ -2623,11 +2765,11 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
             <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
               <div>
                 <label class="field-label" for="pwn-pad-in">Padding bytes</label>
-                <input id="pwn-pad-in" class="xray-input" placeholder="e.g. 24" value="${escapeHtml(ls.pwnPadInput)}" oninput="APP_STATE.labState.pwnPadInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
+                <input id="pwn-pad-in" class="xray-input" placeholder="e.g. 32 + 8" value="${escapeHtml(ls.pwnPadInput)}" oninput="APP_STATE.labState.pwnPadInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
               </div>
               <div>
                 <label class="field-label" for="pwn-chain-in">Return address chain (hex)</label>
-                <input id="pwn-chain-in" class="xray-input" placeholder="e.g. 0x4011d6" value="${escapeHtml(ls.pwnChainInput)}" oninput="APP_STATE.labState.pwnChainInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
+                <input id="pwn-chain-in" class="xray-input" placeholder="e.g. 0x40101a, 0x4011d6" value="${escapeHtml(ls.pwnChainInput)}" oninput="APP_STATE.labState.pwnChainInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
               </div>
             </div>
             <div id="pwn-stack-preview">
@@ -2643,12 +2785,20 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
 
       if (id === "dfir") {
         return `
-          <div class="step-note"><strong>Exercise dfir-01:</strong> Read the hex file bytes below, find the PNG end marker <code>IEND</code> (<code>49 45 4E 44 AE 42 60 82</code>), and enter the offset where the hidden ZIP header (<code>50 4B 03 04</code>) starts.</div>
+          <div class="primer-box">
+            <strong>How to read a Hex Dump &amp; find hidden files:</strong>
+            <div>Image viewers stop reading a PNG after <code>IEND</code> (<code>49 45 4E 44 AE 42 60 82</code>), so attackers hide ZIP files right after it!</div>
+            <ol class="primer-steps">
+              <li>Each row starts at a hex offset (<code>0000</code>, <code>0010</code>, <code>0020</code>...) and has 16 columns (<code>00</code>..<code>0F</code>). Example: row <code>0010</code> + column <code>02</code> = <code>0x0012</code>.</li>
+              <li>Find the hidden ZIP magic bytes <code>50 4B 03 04</code> (<code>PK..</code>) right after <code>IEND</code>.</li>
+              <li>Add its row + column hex offset (e.g. <code>0x00xx</code>) and click <b>Carve from offset</b>.</li>
+            </ol>
+          </div>
           <div class="card">
-            <div class="card-title"><span>Hex dump container inspection</span><span class="meta-tag">dfir-01</span></div>
+            <div class="card-title"><span>Hex dump container inspection</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">dfir-01</span></div></div>
             <div class="code-panel" style="font-size:11px;line-height:17px;">${escapeHtml(formatDfirHexDump())}</div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="dfir-off-in" class="xray-input" placeholder="Start offset (e.g. 0x0000 or decimal)" value="${escapeHtml(ls.dfirOffsetInput)}" oninput="APP_STATE.labState.dfirOffsetInput=this.value" onkeydown="if(event.key==='Enter')runDfirCarve()" />
+              <input id="dfir-off-in" class="xray-input" placeholder="Start offset (e.g. 0x0012 or decimal)" value="${escapeHtml(ls.dfirOffsetInput)}" oninput="APP_STATE.labState.dfirOffsetInput=this.value" onkeydown="if(event.key==='Enter')runDfirCarve()" />
               <button class="btn btn-primary" style="white-space:nowrap;" onclick="runDfirCarve()">Carve from offset</button>
             </div>
             ${ls.dfirOutput ? `<div class="code-panel" style="${ls.dfirOk ? "border-color:var(--ok)" : "border-color:var(--bad)"}">${escapeHtml(ls.dfirOutput)}</div>` : ""}
@@ -2657,50 +2807,126 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
       }
 
       return `
-        <div class="step-note"><strong>Exercise osint-01:</strong> Use the git commands in the mini terminal below to check older commits and recover the key that was removed before <code>HEAD</code>.</div>
+        <div class="primer-box">
+          <strong>Why deleted secrets stay inside Git history:</strong>
+          <div>Deleting a password in a new commit only hides it from the latest files — Git keeps every old snapshot forever in <code>.git</code>!</div>
+          <ol class="primer-steps">
+            <li>Click any quick command below (or type it) to list past commits.</li>
+            <li>Inspect the commit that first added <code>telemetry.env</code> to recover the flag.</li>
+          </ol>
+        </div>
         <div class="card">
-          <div class="card-title"><span>Git commit archaeology terminal</span><span class="meta-tag">osint-01</span></div>
+          <div class="card-title"><span>Git commit archaeology terminal</span><div style="display:flex;gap:6px;align-items:center;">${reelsBtn}<span class="meta-tag">osint-01</span></div></div>
+          <div class="cmd-chips">
+            <button class="cmd-chip" onclick="runOsintQuickCmd('git log --oneline')">git log --oneline</button>
+            <button class="cmd-chip" onclick="runOsintQuickCmd('git log -p')">git log -p</button>
+            <button class="cmd-chip" onclick="runOsintQuickCmd('git log -S PEKOM{')">git log -S PEKOM{</button>
+            <button class="cmd-chip" onclick="runOsintQuickCmd('help')">help</button>
+          </div>
           <div id="osint-term-log" class="code-panel term-log">${escapeHtml(ls.osintLog.join("\n"))}</div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <input id="osint-cmd-in" class="xray-input" placeholder="git log --oneline | git show &lt;hash&gt; | git log -p" value="${escapeHtml(ls.osintCmdInput)}" oninput="APP_STATE.labState.osintCmdInput=this.value" onkeydown="if(event.key==='Enter')runOsintGitCmd()" />
+            <input id="osint-cmd-in" class="xray-input" placeholder="Type git log --oneline or click a command above" value="${escapeHtml(ls.osintCmdInput)}" oninput="APP_STATE.labState.osintCmdInput=this.value" onkeydown="if(event.key==='Enter')runOsintGitCmd()" />
             <button class="btn btn-primary" onclick="runOsintGitCmd()">Run</button>
           </div>
         </div>
         ${renderManualFlagSubmit("osint-01")}`;
     }
 
-    function renderDomainCases(domainId) {
+    function selectPracticeStage(domainId, idx) {
+      APP_STATE.practiceStage = APP_STATE.practiceStage || {};
+      APP_STATE.practiceStage[domainId] = idx;
+      playSfx("click");
+      renderWorkbenchBody();
+    }
+
+    function renderDomainPractices(domainId) {
+      APP_STATE.practiceStage = APP_STATE.practiceStage || {};
+      const order = { "Recruit": 0, "Operator": 1, "Apex": 2, "Daily AI": 3 };
       const list = (APP_STATE.data.cases || [])
         .filter((c) => c.domain_id === domainId)
         .slice()
-        .sort((a, b) => (a.tier === "Daily AI" ? 0 : 1) - (b.tier === "Daily AI" ? 0 : 1));
-      return list.map((c) => {
+        .sort((a, b) => (order[a.tier] ?? 9) - (order[b.tier] ?? 9));
+      if (!list.length) return `<div class="card"><p style="font-size:13px;color:var(--text-2);">No practices loaded for this domain yet.</p></div>`;
+
+      const stageStates = list.map((c, idx) => {
         const solved = APP_STATE.solvedIds.has(c.case_id);
         const isDaily = c.tier === "Daily AI";
-        const tierLabel = isDaily && c.updated_at ? `Daily AI · ${String(c.updated_at).slice(0, 10)}` : c.tier;
+        const prevSolved = idx === 0 || isDaily || APP_STATE.solvedIds.has(list[idx - 1].case_id);
+        return { c, idx, solved, isDaily, unlocked: prevSolved };
+      });
+
+      let activeIdx = APP_STATE.practiceStage[domainId];
+      if (activeIdx === undefined || activeIdx < 0 || activeIdx >= stageStates.length) {
+        const firstNext = stageStates.find((s) => s.unlocked && !s.solved);
+        activeIdx = firstNext ? firstNext.idx : 0;
+        APP_STATE.practiceStage[domainId] = activeIdx;
+      }
+
+      const active = stageStates[activeIdx];
+      const clearedCount = stageStates.filter((s) => s.solved).length;
+      const pills = stageStates.map((s) => {
+        const shortName = s.isDaily ? "Daily AI" : `Stage ${s.idx + 1}`;
+        const icon = s.solved ? "✓" : (s.unlocked ? (s.isDaily ? "★" : "▶") : "🔒");
+        return `<button class="stage-pill ${s.idx === activeIdx ? "is-active" : ""} ${s.solved ? "is-done" : ""} ${!s.unlocked ? "is-locked" : ""}" onclick="selectPracticeStage('${domainId}', ${s.idx})">
+          <span>${icon} ${shortName}</span>
+          <span style="font-size:10px;opacity:0.85;">${escapeHtml(s.c.tier)}</span>
+        </button>`;
+      }).join("");
+
+      if (!active.unlocked) {
+        const prev = stageStates[active.idx - 1];
         return `
-          <div class="card">
-            <div class="card-title">
-              <span>${escapeHtml(c.title)}</span>
-              <span class="meta-tag ${solved ? "is-solved" : (isDaily ? "is-daily" : "")}">${solved ? "Solved" : escapeHtml(tierLabel)} · ${c.xp} XP</span>
-            </div>
-            <div class="meta-row"><span>${escapeHtml(c.case_id)}</span><span>·</span><span>${escapeHtml(c.archetype)}</span></div>
-            <p style="font-size:13px;line-height:19px;color:var(--text-2);">${escapeHtml(c.brief)}</p>
-            <div class="step-note"><strong>SOP:</strong> ${escapeHtml(c.sop_steps)}</div>
-            <details style="font-size:12px;color:var(--text-2);">
-              <summary style="cursor:pointer;font-weight:500;">Hints and starter script</summary>
-              <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
-                <div>Hint 1: ${escapeHtml(c.hint_1)}</div>
-                <div>Hint 2: ${escapeHtml(c.hint_2)}</div>
-                <div>Script: <code>${escapeHtml(c.arsenal_script)}</code></div>
-              </div>
-            </details>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="flag-in-${c.case_id}" class="xray-input" placeholder="PEKOM{...}" />
-              <button class="btn btn-primary" onclick="verifyFlagSubmission('${c.case_id}', document.getElementById('flag-in-${c.case_id}').value)">Verify</button>
+          <div class="stage-bar">${pills}</div>
+          <div class="card" style="text-align:center;padding:22px 16px;">
+            <div style="font-size:26px;">🔒</div>
+            <div class="card-title" style="justify-content:center;"><span>Stage ${active.idx + 1} (${escapeHtml(active.c.tier)}) Locked</span></div>
+            <p style="font-size:13px;color:var(--text-2);line-height:19px;">Clear <strong>${escapeHtml(prev.c.case_id)} — ${escapeHtml(prev.c.title)}</strong> first to unlock this challenge!</p>
+            <div style="display:flex;justify-content:center;gap:8px;margin-top:6px;">
+              <button class="btn btn-primary btn-sm" onclick="selectPracticeStage('${domainId}', ${prev.idx})">Go to Stage ${prev.idx + 1}</button>
+              <button class="btn btn-sm" onclick="switchTab('lab')">Open X-ray lab</button>
             </div>
           </div>`;
-      }).join("");
+      }
+
+      const c = active.c;
+      const tierLabel = active.isDaily && c.updated_at ? `Daily AI · ${String(c.updated_at).slice(0, 10)}` : `Stage ${active.idx + 1} · ${c.tier}`;
+      const nextStage = stageStates.find((s) => s.idx > active.idx && s.unlocked);
+      return `
+        <div class="stage-bar">${pills}</div>
+        <div class="meta-row" style="justify-content:space-between;">
+          <span>Domain progression: ${clearedCount}/${list.length} cleared</span>
+          <span>${active.isDaily ? "Refreshes daily" : "Clear each stage to unlock the next"}</span>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>${escapeHtml(c.title)}</span>
+            <span class="meta-tag ${active.solved ? "is-solved" : (active.isDaily ? "is-daily" : "")}">${active.solved ? "Cleared ✓" : escapeHtml(tierLabel)} · ${c.xp} XP</span>
+          </div>
+          <div class="meta-row"><span>${escapeHtml(c.case_id)}</span><span>·</span><span>${escapeHtml(c.archetype)}</span></div>
+          <p style="font-size:13px;line-height:19px;color:var(--text-2);">${escapeHtml(c.brief)}</p>
+          <div class="step-note"><strong>Action plan:</strong> ${escapeHtml(c.sop_steps)}</div>
+          <details style="font-size:12px;color:var(--text-2);">
+            <summary style="cursor:pointer;font-weight:500;">Need a hint? (Click to expand)</summary>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+              <div><b>Hint 1:</b> ${escapeHtml(c.hint_1)}</div>
+              <div><b>Hint 2:</b> ${escapeHtml(c.hint_2)}</div>
+              <div><b>Helper script:</b> <code>${escapeHtml(c.arsenal_script)}</code></div>
+            </div>
+          </details>
+          ${active.solved
+            ? `<div class="flag-banner"><span>Cleared! ${escapeHtml(c.case_id)} verified (+${c.xp} XP)</span><span class="gi">check_circle</span></div>
+               ${nextStage ? `<button class="btn btn-primary btn-sm" onclick="selectPracticeStage('${domainId}', ${nextStage.idx})">Next Stage (${escapeHtml(nextStage.c.tier)}) →</button>` : ""}`
+            : `<div style="display:flex;gap:8px;align-items:center;">
+                 <input id="flag-in-${c.case_id}" class="xray-input" placeholder="Paste PEKOM{...} flag" onkeydown="if(event.key==='Enter')verifyFlagSubmission('${c.case_id}',this.value)" />
+                 <button class="btn btn-primary" onclick="verifyFlagSubmission('${c.case_id}', document.getElementById('flag-in-${c.case_id}').value)">Verify</button>
+               </div>`
+          }
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${active.idx === 0 ? `<button class="btn btn-sm" onclick="switchTab('lab')">Solve in X-ray lab</button>` : ""}
+            <button class="btn btn-sm" onclick="switchTab('coach')">Ask AI coach</button>
+            <button class="btn btn-sm" onclick="switchTab('reels')">Watch 60s Reels</button>
+          </div>
+        </div>`;
     }
 
     function copyToolCmd(toolId) {
@@ -2725,27 +2951,115 @@ Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlock
         </div>`).join("");
     }
 
+    function renderDomainReels(domainId) {
+      const list = (APP_STATE.data.reels || []).filter((r) => r.domain_id === domainId);
+      const qMap = {
+        web: "jwt sql injection web ctf #shorts",
+        crypto: "rsa aes xor cryptography ctf #shorts",
+        rev: "reverse engineering ghidra assembly #shorts",
+        pwn: "buffer overflow stack binary exploitation #shorts",
+        dfir: "wireshark forensics steganography ctf #shorts",
+        osint: "osint exiftool git recon ctf #shorts"
+      };
+      const searchUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(qMap[domainId] || "ctf hacking #shorts");
+      return `
+        <div class="step-note"><strong>60-Second Learning Reels:</strong> Watch quick vertical explainers for <b>${escapeHtml(ISLAND_BY_ID[domainId].short)}</b> in 9:16 mode or open directly on YouTube.</div>
+        <div class="reel-grid">
+          ${list.map((r) => `
+            <div class="reel-card">
+              <div class="reel-thumb-wrap" onclick="openReelPlayerModal('${escapeHtml(r.reel_id)}')">
+                <img src="https://i.ytimg.com/vi/${escapeHtml(r.video_id)}/hqdefault.jpg" alt="${escapeHtml(r.title)}" loading="lazy" />
+                <div class="reel-play-badge"><div class="reel-play-circle"><span class="gi">play_arrow</span></div></div>
+              </div>
+              <div class="reel-body">
+                <div style="font-size:12.5px;font-weight:500;line-height:17px;">${escapeHtml(r.title)}</div>
+                <div style="font-size:11px;color:var(--text-3);">${escapeHtml(r.creator)} · 9:16 Short</div>
+                <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openReelPlayerModal('${escapeHtml(r.reel_id)}')">Play 9:16</button>
+                  <a class="btn btn-sm" href="${escapeHtml(r.shorts_url)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube"><span class="gi">open_in_new</span></a>
+                </div>
+              </div>
+            </div>`).join("")}
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <a class="btn btn-sm" href="${searchUrl}" target="_blank" rel="noopener noreferrer"><span class="gi">search</span>Find more Shorts on YouTube</a>
+        </div>`;
+    }
+
+    function openReelPlayerModal(reelId) {
+      const r = (APP_STATE.data.reels || []).find((x) => x.reel_id === reelId);
+      if (!r) return;
+      stopSceneTutorial(true);
+      const modal = document.getElementById("report-modal"), scroll = document.getElementById("report-scroll");
+      scroll.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="meta-tag">${escapeHtml(r.domain_id.toUpperCase())} · 9:16 YouTube Short</span>
+          <button class="circle-close" onclick="closeModal('report-modal')"><span class="gi">close</span></button>
+        </div>
+        <div class="reel-player-frame">
+          <iframe src="https://www.youtube.com/embed/${escapeHtml(r.video_id)}?autoplay=1&rel=0" title="${escapeHtml(r.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:500;">${escapeHtml(r.title)}</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Creator: ${escapeHtml(r.creator)}</div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(r.shorts_url)}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>Watch on YouTube</a>
+          <button class="btn btn-sm" onclick="closeModal('report-modal')">Back to island</button>
+        </div>`;
+      modal.classList.add("is-open"); document.body.classList.add("has-modal");
+    }
+
+    let _COACH_PROMPTS = { web: "", agent: "" };
+    function copyCoachPrompt(kind) {
+      copyText(_COACH_PROMPTS[kind] || "", kind === "web" ? "Copied Web AI prompt" : "Copied Coding Agent prompt");
+    }
+
     function renderDomainCoach(domainId) {
       const skillMap = {
         summit_hq: "SKILL.md", web: "skills/web-exploitation/SKILL.md", crypto: "skills/cryptography/SKILL.md",
         rev: "skills/reverse-engineering/SKILL.md", pwn: "skills/pwn-binary-exploit/SKILL.md",
         dfir: "skills/dfir-forensics/SKILL.md", osint: "skills/osint-recon/SKILL.md"
       };
+      const contextMap = {
+        summit_hq: "I am preparing for the UM Cybersecurity Summit across Web, Crypto, Rev, Pwn, DFIR, and OSINT.",
+        web: "I am working on web-01 (JWT alg:none bypass where verifyAdmin checks hdr.alg === 'none' and empty signature) and real-world web CTF drills.",
+        crypto: "I am working on crypto-01 (AES-CBC IV bit-flipping to change 'role=guest;id=01' into 'role=admin;id=01') and RSA/padding oracle drills.",
+        rev: "I am working on rev-01 (x86-64 check loop doing xor al, 0x5a then rol al, 1 against [0x14, 0x3e, 0x22, 0xd6]).",
+        pwn: "I am working on pwn-01 (char buf[32], saved RBP 8B, saved RIP 8B, ret gadget 0x40101a, summit_win 0x4011d6 with 16-byte stack alignment).",
+        dfir: "I am working on dfir-01 (finding a hidden PKZIP 50 4B 03 04 appended after PNG IEND 49 45 4E 44 AE 42 60 82).",
+        osint: "I am working on osint-01 (recovering a deleted secret from older Git commits using git log / git show)."
+      };
       const skillPath = skillMap[domainId] || "SKILL.md";
-      const prompt = `Load ${skillPath} from pekom-ctf-devhub. Act as my Socratic PEKOM CTF Coach (never spoil the PEKOM{...} flag; guide me one diagnostic command at a time).`;
+      const webPrompt = `Act as my PEKOM CTF Coach (clear B2 English). Rules: NEVER spoil or give me the full PEKOM{...} flag or complete answer. Guide me ONE small diagnostic step at a time, ask what I observe, and after I finish, give me a new real-world CTF scenario to practice.\n\nCurrent topic: ${contextMap[domainId] || contextMap.summit_hq}`;
+      const agentPrompt = `Load ${skillPath} from pekom-ctf-devhub. Coach me one step at a time without spoiling the PEKOM{...} flag, and when I finish, search or create a new real-world practice scenario under labs/ for me.`;
+      _COACH_PROMPTS = { web: webPrompt, agent: agentPrompt };
       return `
         <div class="card">
-          <div class="card-title"><span>1+6 SKILL.md AI coach</span><span class="meta-tag">No-spoiler guide</span></div>
-          <p style="font-size:13px;line-height:19px;color:var(--text-2);">Clone the GitHub repo and open this skill file in Antigravity, Cursor, or Claude Code so the AI guides you step by step without giving away the answer:</p>
-          <div class="code-panel">git clone ${CONFIG.GITHUB_REPO_URL}.git
+          <div class="card-title"><span>1. Web AI Mode (Gemini / ChatGPT / Claude)</span><span class="meta-tag">No install needed</span></div>
+          <p style="font-size:12.5px;line-height:18px;color:var(--text-2);">Using official <b>Gemini</b>, <b>ChatGPT</b>, or <b>Claude Web</b>? Copy this ready-to-paste prompt (it already includes your current lab context + no-spoiler rules):</p>
+          <div class="code-panel" style="font-size:11.5px;max-height:120px;overflow-y:auto;">${escapeHtml(webPrompt)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="copyCoachPrompt('web')"><span class="gi">content_copy</span>Copy Web AI Prompt</button>
+            <a class="btn btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+            <a class="btn btn-sm" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+            <a class="btn btn-sm" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
+          </div>
+        </div>
+        <details class="card" style="cursor:pointer;">
+          <summary class="card-title" style="list-style:none;"><span>2. Coding Agent Mode (Antigravity / Cursor / Claude Code)</span><span class="meta-tag">Auto-creates real drills</span></summary>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;cursor:default;">
+            <p style="font-size:12.5px;line-height:18px;color:var(--text-2);">Using a Coding Agent? It can read <code>${escapeHtml(skillPath)}</code>, search live CTFs, and generate local real-world practice apps in <code>labs/</code>:</p>
+            <div class="code-panel">git clone ${CONFIG.GITHUB_REPO_URL}.git
 cd pekom-ctf-devhub
 python labs/generate_labs.py</div>
-          <div class="code-panel">${escapeHtml(prompt)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="copyText('${escapeHtml(prompt)}','Copied AI coach prompt')"><span class="gi">content_copy</span>Copy prompt</button>
-            <a class="btn" href="${CONFIG.GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>GitHub repo</a>
+            <div class="code-panel">${escapeHtml(agentPrompt)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="copyCoachPrompt('agent')"><span class="gi">content_copy</span>Copy Agent Prompt</button>
+              <a class="btn btn-sm" href="${CONFIG.GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer"><span class="gi">open_in_new</span>GitHub repo</a>
+            </div>
           </div>
-        </div>`;
+        </details>`;
     }
 
     function copyText(txt, toastMsg) {
@@ -3047,8 +3361,8 @@ python labs/generate_labs.py</div>
         }
       },
       {
-        title: "Daily AI tasks, Tools & AI coach",
-        text: "Switch tabs to try today's Daily AI challenge (updated daily from live security news), copy tool commands in Tools, or open the step-by-step SKILL.md AI coach.",
+        title: "Practices, Tools, Reels & AI coach",
+        text: "Clear Practices stage-by-stage (Recruit -> Operator -> Apex + Daily AI), copy commands in Tools, watch 9:16 Reels, or open the AI coach for Gemini/ChatGPT/Claude Web or Coding Agents.",
         highlight: "#drawer-tabs",
         run: () => {
           APP_STATE.focusedIslandId = "web";

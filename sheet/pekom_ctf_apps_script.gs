@@ -23,6 +23,7 @@ var TABS = {
   TOOLS: 'CTF_Tools_Arsenal',
   BALLOONS: 'Squad_Balloons',
   UPCOMING: 'Upcoming_CTFs',
+  REELS: 'CTF_Reels',
   EMAILS: 'Squad_Emails',
   SOLVES: 'Flag_Submissions',
   DAILY_KEYS: 'Daily_Answer_Keys'
@@ -453,7 +454,49 @@ function runDailyCtfPipeline() {
     ovSheet.getRange(2, 4).setValue(outRows.length - 1);
   }
 
+  refreshDailyReels_(ss, nowIso);
   return { ok: true, date_myt: dateMyt, signals_scraped: signals.length, total_cases: outRows.length - 1 };
+}
+
+function refreshDailyReels_(ss, nowIso) {
+  var queries = {
+    web: ['jwt sql injection web ctf #shorts', 'Quick 60s breakdown of web authentication, SQL, and HTTP bugs.'],
+    crypto: ['rsa aes xor cryptography ctf #shorts', 'Short visual guide to modular math, XOR, and cipher weaknesses.'],
+    rev: ['reverse engineering ghidra assembly #shorts', 'Fast walkthrough of reading assembly, strings, and binary checks.'],
+    pwn: ['buffer overflow stack binary exploitation #shorts', 'Bite-sized visual explanation of stack memory and return addresses.'],
+    dfir: ['wireshark forensics steganography ctf #shorts', '60-second demo of inspecting packets, file bytes, and hidden data.'],
+    osint: ['osint exiftool git recon ctf #shorts', 'Quick tip on finding clues in metadata, git history, and public records.']
+  };
+  var rows = [['reel_id', 'domain_id', 'title', 'creator', 'video_id', 'shorts_url', 'summary', 'updated_at']];
+  for (var i = 0; i < DOMAINS.length; i++) {
+    var dom = DOMAINS[i];
+    var q = queries[dom][0];
+    var sum = queries[dom][1];
+    try {
+      var html = UrlFetchApp.fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), {
+        headers: { 'User-Agent': 'Mozilla/5.0' }, muteHttpExceptions: true
+      }).getContentText();
+      var re = /"reelWatchEndpoint":\{"videoId":"([A-Za-z0-9_-]{11})"/g;
+      var seen = {}, count = 0, m;
+      while ((m = re.exec(html)) !== null && count < 4) {
+        var vid = m[1];
+        if (seen[vid]) continue;
+        seen[vid] = true;
+        try {
+          var oeResp = UrlFetchApp.fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/' + vid + '&format=json', { muteHttpExceptions: true });
+          if (oeResp.getResponseCode() !== 200) continue;
+          var oe = JSON.parse(oeResp.getContentText());
+          count++;
+          rows.push(['reel-' + dom + '-' + count, dom, String(oe.title || '').slice(0, 110), String(oe.author_name || 'YouTube').slice(0, 48), vid, 'https://www.youtube.com/shorts/' + vid, sum, nowIso]);
+        } catch (e2) {}
+      }
+    } catch (e) {}
+  }
+  if (rows.length > 1) {
+    var sheet = ss.getSheetByName(TABS.REELS) || ss.insertSheet(TABS.REELS);
+    sheet.clearContents();
+    sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  }
 }
 
 function syncCTFtimeFeed() {

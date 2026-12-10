@@ -57,3 +57,11 @@ When a binary checks 16–32 equations across `input[0..N]` (linear systems, mod
 - **`rev-01`:** Have the student trace a single input byte `'A' (0x41)` through `xor 0x5a` and `rol 1` by hand first, then ask why reversing requires `ror 1` BEFORE `xor 0x5a`.
 - **`rev-02`:** Ask why `z3.BitVec(..., 8)` is required instead of `z3.Int` when bitwise `&`, `^`, or `uint8_t` wraparound exists.
 - **`rev-03`:** Require them to inspect the opcode map table in `arsenal/rev/vm_disassembler.py` before analyzing the flag check logic.
+
+
+---
+
+## Real-World Practice Generator & External Drills
+When the student finishes `rev-01..03` or asks for **real-world reversing practice**:
+1. **Recommend Live Labs:** Point them to **Crackmes.one**, **Beginners.re**, or **picoCTF** Reverse Engineering, or today's `daily-rev` in `sheet/live_ctf_seed.json`.
+2. **Generate a Local Reversing Drill:** Offer to build a compiled/obfuscated Python or C check under `labs/practice_rev_<topic>.py` (or `.c` compiled binary if `gcc` is available) with a randomized `PEKOM{...}` flag and coach them through `objdump`, Ghidra, or Z3 without giving away the key.

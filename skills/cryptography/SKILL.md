@@ -53,3 +53,11 @@ Run `arsenal/crypto/rsa_math_lab.py` first:
 - **`crypto-01`:** Remind the student why floating-point `c ** (1/3)` fails on 2048-bit integers, and ask them to write the XOR delta `ord('g') ^ ord('a')` in CBC block manipulation.
 - **`crypto-02`:** Ask how PKCS#7 padding validates the last byte `0x01`, then `0x02 0x02`. Guide them to derive $P_2[15] = I_2[15] \oplus C_1[15]$.
 - **`crypto-03`:** Tell them to inspect the two `(r, s)` signature tuples first and spot what coordinate is identical!
+
+
+---
+
+## Real-World Practice Generator & External Drills
+When the student finishes `crypto-01..03` or asks for **real-world crypto practice**:
+1. **Recommend Live Labs:** Point them to matching tracks on **CryptoHack** (`RSA`, `Symmetric Ciphers`, `Elliptic Curves`) or today's `daily-crypto` challenge in `sheet/live_ctf_seed.json`.
+2. **Generate a Local Crypto Drill:** Offer to create a safe local challenge script under `labs/practice_crypto_<topic>.py` (e.g., multi-block CBC bit-flipping, Hastad broadcast RSA `e=3`, or biased ECDSA nonces) with a fresh `PEKOM{...}` flag and coach the algebra step by step.
