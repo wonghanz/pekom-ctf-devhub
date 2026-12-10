@@ -336,12 +336,20 @@
 
     .byte-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
     .byte-cell {
-      padding: 6px 2px; border-radius: 6px; text-align: center; font-family: var(--font-mono); font-size: 11px;
-      background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong); cursor: pointer;
-      transition: background-color 0.12s var(--ease), color 0.12s var(--ease);
+      padding: 5px 2px; border-radius: 6px; text-align: center; font-family: var(--font-mono); font-size: 11px;
+      background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: background-color 0.12s var(--ease), color 0.12s var(--ease), border-color 0.12s var(--ease);
     }
-    .byte-cell:hover { border-color: var(--text-2); color: var(--text-1); }
     .byte-cell.is-flipped { background: var(--primary-bg); color: var(--primary-ink); border-color: var(--primary-bg); }
+    .byte-cell-idx { font-size: 9.5px; opacity: 0.72; }
+    .byte-cell-ch { font-size: 12px; font-weight: 500; line-height: 16px; }
+    .byte-cell-edit {
+      width: 100%; border: none; border-top: 1px solid var(--border); background: transparent; color: inherit;
+      text-align: center; font-family: var(--font-mono); font-size: 11px; padding: 2px 0 0; outline: none; text-transform: lowercase;
+    }
+    .byte-cell.is-flipped .byte-cell-edit { border-top-color: rgba(255,255,255,0.22); }
+    .term-log { max-height: 190px; overflow-y: auto; }
 
     .stack-row {
       display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
@@ -706,6 +714,10 @@
       CALLSIGN: "pekom_ctf_callsign_v2"
     };
 
+    const CRYPTO_ORIG_PLAIN = "role=guest;id=01";
+    const CRYPTO_TARGET_PLAIN = "role=admin;id=01";
+    const CRYPTO_ORIG_IV = [0x4a, 0x19, 0x7c, 0x02, 0xe1, 0x33, 0x8b, 0x54, 0x1d, 0xa0, 0x66, 0x0f, 0x92, 0x28, 0x45, 0xc7];
+
     const APP_STATE = {
       data: JSON.parse(JSON.stringify(SEED_DATA)),
       dataSource: "seed",
@@ -720,10 +732,13 @@
       tourTimer: null,
       expandToken: 0,
       labState: {
-        jwtAlg: "HS256", jwtRole: "guest",
-        cbcFlipIndices: [], revInput: "",
-        pwnPad: 16, pwnAlignRet: false,
-        dfirCarved: false, osintCommit: "c3a9102"
+        webToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1bV95MV8wNDIiLCJyb2xlIjoiZ3Vlc3QiLCJzdW1taXQiOiIyMDI2In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+        webOutput: "", webOk: false, webB64In: "", webB64Out: "",
+        cbcIv: CRYPTO_ORIG_IV.map((b) => b.toString(16).padStart(2, "0")),
+        revInput: "",
+        pwnPadInput: "", pwnChainInput: "", pwnOutput: "", pwnState: "idle",
+        dfirOffsetInput: "", dfirOutput: "", dfirOk: false,
+        osintCmdInput: "", osintLog: ["$ # Repo cloned: summit-telemetry (5 commits). Type 'help' or 'git log --oneline'."]
       }
     };
 
@@ -1932,157 +1947,405 @@
       showToast("Balloon launched for " + callsign, "check");
     }
 
-    function renderFlagResultBox(caseId, domainId) {
-      const f = unlockLabFlag(domainId), already = APP_STATE.solvedIds.has(caseId);
+    function renderManualFlagSubmit(caseId) {
+      if (APP_STATE.solvedIds.has(caseId)) {
+        return `<div class="flag-banner"><span>Verified · ${escapeHtml(caseId)} solved</span><span class="gi">check_circle</span></div>`;
+      }
       return `
-        <div class="flag-banner">
-          <span>${escapeHtml(f)}</span>
-          <button class="btn btn-sm btn-primary" onclick="verifyFlagSubmission('${caseId}','${f}')">
-            ${already ? "Verified" : "Claim XP"}
-          </button>
+        <div class="card">
+          <div class="card-title"><span>Submit recovered flag</span><span class="meta-tag">${escapeHtml(caseId)}</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="xray-flag-${caseId}" class="xray-input" placeholder="Paste PEKOM{...} flag" onkeydown="if(event.key==='Enter')verifyFlagSubmission('${caseId}',this.value)" />
+            <button class="btn btn-primary" onclick="verifyFlagSubmission('${caseId}', document.getElementById('xray-flag-${caseId}').value)">Verify flag</button>
+          </div>
         </div>`;
+    }
+
+    function b64urlEncodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+    function b64urlDecodeUtf8(str) {
+      const clean = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+      const pad = clean.length % 4 ? clean + "=".repeat(4 - (clean.length % 4)) : clean;
+      const bin = atob(pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function runWebScratchpad(mode) {
+      const ls = APP_STATE.labState, el = document.getElementById("web-b64-out");
+      try {
+        ls.webB64Out = mode === "enc" ? b64urlEncodeUtf8(ls.webB64In) : b64urlDecodeUtf8(ls.webB64In.trim());
+      } catch (e) {
+        ls.webB64Out = "Error: invalid input for " + (mode === "enc" ? "Base64URL encode" : "Base64URL decode");
+      }
+      if (el) el.textContent = ls.webB64Out || "(empty)";
+    }
+
+    function submitWebLab() {
+      const ls = APP_STATE.labState, parts = String(ls.webToken || "").trim().split(".");
+      if (parts.length !== 3) {
+        ls.webOk = false; ls.webOutput = "HTTP/1.1 400 Bad Request\nJWT must have 3 dot-separated segments (header.payload.signature).";
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      let hdr, pay;
+      try {
+        hdr = JSON.parse(b64urlDecodeUtf8(parts[0]));
+        pay = JSON.parse(b64urlDecodeUtf8(parts[1]));
+      } catch (e) {
+        ls.webOk = false; ls.webOutput = "HTTP/1.1 400 Bad Request\nFailed to decode Base64URL JSON segments.";
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      const alg = String(hdr && hdr.alg || "");
+      if (alg.toLowerCase() !== "none") {
+        ls.webOk = false; ls.webOutput = `HTTP/1.1 403 Forbidden\nSignature verification failed for alg='${alg}' (HMAC secret unknown).`;
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      if (parts[2] !== "") {
+        ls.webOk = false; ls.webOutput = "HTTP/1.1 400 Bad Request\nUnsigned alg:none token must have an empty 3rd segment (keep trailing dot).";
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      if (!pay || pay.role !== "summit_admin") {
+        ls.webOk = false; ls.webOutput = `HTTP/1.1 403 Forbidden\nAuthenticated as role='${pay && pay.role ? pay.role : "missing"}'; endpoint requires 'summit_admin'.`;
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      ls.webOk = true;
+      ls.webOutput = `HTTP/1.1 200 OK\n${JSON.stringify({ status: "ok", role: "summit_admin", flag: unlockLabFlag("web") })}`;
+      playSfx("capture"); renderWorkbenchBody();
+    }
+
+    function computeCryptoDecrypted() {
+      const ls = APP_STATE.labState;
+      let out = "";
+      for (let i = 0; i < 16; i++) {
+        const parsed = /^[0-9a-fA-F]{1,2}$/.test(ls.cbcIv[i]) ? parseInt(ls.cbcIv[i], 16) : CRYPTO_ORIG_IV[i];
+        const b = CRYPTO_ORIG_PLAIN.charCodeAt(i) ^ CRYPTO_ORIG_IV[i] ^ parsed;
+        out += (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".";
+      }
+      return out;
+    }
+
+    function refreshCryptoPreview() {
+      const dec = computeCryptoDecrypted(), ok = dec === CRYPTO_TARGET_PLAIN;
+      const outEl = document.getElementById("crypto-live-out");
+      if (!outEl) return;
+      outEl.textContent = `Decrypted: "${dec}"\nTarget   : "${CRYPTO_TARGET_PLAIN}"` +
+        (ok ? `\n[+] Oracle 200 OK -> Flag: ${unlockLabFlag("crypto")}` : "");
+      outEl.style.borderColor = ok ? "var(--ok)" : "";
+    }
+
+    function updateCbcIvByte(idx, raw) {
+      const clean = String(raw || "").replace(/[^0-9a-fA-F]/g, "").slice(0, 2).toLowerCase();
+      APP_STATE.labState.cbcIv[idx] = clean;
+      const cell = document.getElementById("cbc-cell-" + idx);
+      const chEl = document.getElementById("cbc-ch-" + idx);
+      const val = clean.length ? parseInt(clean, 16) : CRYPTO_ORIG_IV[idx];
+      const b = CRYPTO_ORIG_PLAIN.charCodeAt(idx) ^ CRYPTO_ORIG_IV[idx] ^ val;
+      if (chEl) chEl.textContent = (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".";
+      if (cell) cell.classList.toggle("is-flipped", clean.length === 2 && val !== CRYPTO_ORIG_IV[idx]);
+      refreshCryptoPreview();
+    }
+
+    function computeRevTraceText(val) {
+      const targets = [0x14, 0x3e, 0x22, 0xd6];
+      const lines = targets.map((t, i) => {
+        if (i >= val.length) return `idx ${i}: (empty)               -> target 0x${t.toString(16).padStart(2, "0")}`;
+        const c = val.charCodeAt(i), x = c ^ 0x5a, r = ((x << 1) | (x >> 7)) & 0xff;
+        const ok = r === t;
+        return `idx ${i}: '${val[i]}' (0x${c.toString(16).padStart(2,"0")}) -> xor 0x5a=0x${x.toString(16).padStart(2,"0")} -> rol 1=0x${r.toString(16).padStart(2,"0")} [target 0x${t.toString(16).padStart(2,"0")} ${ok ? "MATCH" : "MISS"}]`;
+      });
+      if (val.length === 4 && targets.every((t, i) => { const x = val.charCodeAt(i) ^ 0x5a; return (((x << 1) | (x >> 7)) & 0xff) === t; })) {
+        lines.push(`\n[+] Key accepted. Flag: ${unlockLabFlag("rev")}`);
+      }
+      return lines.join("\n");
+    }
+
+    function refreshRevTrace() {
+      const el = document.getElementById("rev-trace-out");
+      if (el) el.textContent = computeRevTraceText(APP_STATE.labState.revInput || "");
+    }
+
+    function updatePwnStackPreview() {
+      const pad = Math.max(0, parseInt(APP_STATE.labState.pwnPadInput, 10) || 0);
+      const el = document.getElementById("pwn-stack-preview");
+      if (!el) return;
+      const chain = String(APP_STATE.labState.pwnChainInput || "").trim();
+      const bFill = Math.min(pad, 32), rbpFill = Math.max(0, Math.min(pad - 32, 8));
+      const ripReached = pad === 40 && chain.length > 0;
+      const ok = APP_STATE.labState.pwnState === "ok";
+      el.innerHTML = `
+        <div class="stack-row ${bFill > 0 ? "is-hit" : ""}"><span>[rbp-0x20..0x01] char buf[32]</span><span>${bFill}/32 B</span></div>
+        <div class="stack-row ${rbpFill > 0 ? "is-hit" : ""}"><span>[rbp+0x00..0x07] saved RBP (8B)</span><span>${rbpFill}/8 B</span></div>
+        <div class="stack-row ${ok ? "is-win" : (ripReached ? "is-hit" : "")}"><span>[rbp+0x08..0x0F] saved RIP (8B)</span><span>${pad > 40 ? "clobbered" : (pad === 40 ? (chain || "awaiting addr") : "main+0x44")}</span></div>`;
+    }
+
+    function runPwnLab() {
+      const ls = APP_STATE.labState;
+      const pad = parseInt(String(ls.pwnPadInput || "").trim(), 10);
+      if (!Number.isFinite(pad) || pad < 0) {
+        ls.pwnState = "err"; ls.pwnOutput = "Enter a valid non-negative integer padding length.";
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      const chain = String(ls.pwnChainInput || "").trim().split(/[\s,->]+/).filter(Boolean).map((s) => s.toLowerCase());
+      if (pad < 40) {
+        ls.pwnState = "idle"; ls.pwnOutput = `Process exited normally (${pad} bytes read; saved RIP untouched at main+0x44).`;
+        playSfx("click");
+      } else if (pad > 40) {
+        ls.pwnState = "err"; ls.pwnOutput = `SIGSEGV at 0x4141414141414141 — padding overflowed past saved RIP by ${pad - 40} bytes.`;
+        playSfx("error");
+      } else if (chain.length === 0) {
+        ls.pwnState = "err"; ls.pwnOutput = "SIGSEGV — saved RIP reached cleanly at 40 bytes, but no return address was supplied.";
+        playSfx("error");
+      } else if (chain.length === 1 && chain[0] === "0x4011d6") {
+        ls.pwnState = "err"; ls.pwnOutput = "SIGSEGV in do_system+1094: movaps xmmword ptr [rsp+0x40], xmm0 (RSP % 16 == 8). Stack misaligned by 8 bytes.";
+        playSfx("error");
+      } else if (chain.length === 2 && chain[0] === "0x40101a" && chain[1] === "0x4011d6") {
+        ls.pwnState = "ok"; ls.pwnOutput = `RSP % 16 == 0 -> ret (0x40101a) -> summit_win() (0x4011d6)\n[+] Flag verified: ${unlockLabFlag("pwn")}`;
+        playSfx("capture");
+      } else {
+        ls.pwnState = "err"; ls.pwnOutput = `SIGSEGV at ${chain[0]} — invalid return target or gadget sequence.`;
+        playSfx("error");
+      }
+      renderWorkbenchBody();
+    }
+
+    const DFIR_DUMP_BYTES = [
+      0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a, 0x00,0x00,0x00,0x0d,0x49,0x48,0x44,0x52,
+      0x00,0x00,0x00,0x20,0x00,0x00,0x00,0x20, 0x08,0x06,0x00,0x00,0x00,0x73,0x7a,0x7a,
+      0xf4,0x00,0x00,0x00,0x0c,0x49,0x44,0x41, 0x54,0x78,0x9c,0x63,0x60,0x60,0x60,0x00,
+      0x00,0x00,0x04,0x00,0x01,0x27,0x34,0x2b, 0x0a,0x00,0x00,0x00,0x00,0x49,0x45,0x4e,
+      0x44,0xae,0x42,0x60,0x82,0x50,0x4b,0x03, 0x04,0x14,0x00,0x00,0x00,0x08,0x00,0x1a,
+      0x5c,0x42,0x5b,0x00,0x00,0x00,0x00,0x0a, 0x00,0x00,0x00,0x73,0x65,0x63,0x72,0x65,
+      0x74,0x2e,0x74,0x78,0x74,0x50,0x4b,0x05, 0x06,0x00,0x00,0x00,0x00,0x01,0x00,0x01
+    ];
+
+    function formatDfirHexDump() {
+      const hdr = "Offs  00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  ASCII";
+      const rows = [hdr];
+      for (let off = 0; off < DFIR_DUMP_BYTES.length; off += 16) {
+        const chunk = DFIR_DUMP_BYTES.slice(off, off + 16);
+        const hex = chunk.map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+        const asc = chunk.map((b) => (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".").join("");
+        rows.push(`${off.toString(16).padStart(4, "0").toUpperCase()}  ${hex.padEnd(47, " ")}  ${asc}`);
+      }
+      return rows.join("\n");
+    }
+
+    function runDfirCarve() {
+      const ls = APP_STATE.labState, raw = String(ls.dfirOffsetInput || "").trim();
+      const off = /^0x[0-9a-f]+$/i.test(raw) ? parseInt(raw, 16) : (/^\d+$/.test(raw) ? parseInt(raw, 10) : NaN);
+      if (!Number.isFinite(off) || off < 0 || off + 4 > DFIR_DUMP_BYTES.length) {
+        ls.dfirOk = false; ls.dfirOutput = `Invalid offset '${raw}'. Enter a hex offset like 0x0000 or decimal within 0..${DFIR_DUMP_BYTES.length - 4}.`;
+        playSfx("error"); renderWorkbenchBody(); return;
+      }
+      const sig = DFIR_DUMP_BYTES.slice(off, off + 4).map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+      const hexOff = "0x" + off.toString(16).padStart(4, "0").toUpperCase();
+      if (off === 0x45) {
+        ls.dfirOk = true;
+        ls.dfirOutput = `Carved at ${hexOff} (${off}): magic ${sig} (PKZIP local header)\nExtracted secret.txt -> ${unlockLabFlag("dfir")}`;
+        playSfx("capture");
+      } else {
+        ls.dfirOk = false;
+        ls.dfirOutput = `Offset ${hexOff} (${off}) starts with ${sig} — not a PKZIP header (50 4B 03 04).`;
+        playSfx("error");
+      }
+      renderWorkbenchBody();
+    }
+
+    function getOsintCommits() {
+      return [
+        { hash: "c3a9102", msg: "chore: move telemetry key to runtime env", diff: "--- a/telemetry.env\n+++ b/telemetry.env\n- SUMMIT_AUDIT_KEY=<REMOVED>\n+ SUMMIT_AUDIT_KEY=${ENV_KEY}" },
+        { hash: "a91e40b", msg: "docs: update PEKOM workshop readme", diff: "--- a/README.md\n+++ b/README.md\n+ Setup instructions for Year 1 trainees." },
+        { hash: "8d2b114", msg: "fix: increase gviz timeout to 10s", diff: "--- a/sync.js\n+++ b/sync.js\n- const TIMEOUT = 4000;\n+ const TIMEOUT = 10000;" },
+        { hash: "7f3c91d", msg: "feat: seed summit telemetry probe", diff: `--- /dev/null\n+++ b/telemetry.env\n+ ENDPOINT=https://metrics.pekom.um.edu.my\n+ SUMMIT_AUDIT_KEY=${unlockLabFlag("osint")}` },
+        { hash: "104ab9e", msg: "init: repository scaffold", diff: "--- /dev/null\n+++ b/.gitignore\n+ node_modules/" }
+      ];
+    }
+
+    function runOsintGitCmd() {
+      const ls = APP_STATE.labState, raw = String(ls.osintCmdInput || "").trim();
+      if (!raw) return;
+      ls.osintLog.push("$ " + raw);
+      ls.osintCmdInput = "";
+      const commits = getOsintCommits(), lower = raw.toLowerCase();
+      if (lower === "clear") {
+        ls.osintLog = [];
+      } else if (lower === "help") {
+        ls.osintLog.push("Supported commands: git log --oneline | git log | git log -p | git show <hash> | git log -S <term> | clear");
+      } else if (lower === "git log --oneline") {
+        commits.forEach((c) => ls.osintLog.push(`${c.hash} ${c.msg}`));
+      } else if (lower === "git log") {
+        commits.forEach((c) => ls.osintLog.push(`commit ${c.hash}\n  ${c.msg}`));
+      } else if (lower === "git log -p") {
+        commits.forEach((c) => ls.osintLog.push(`commit ${c.hash} — ${c.msg}\n${c.diff}`));
+      } else if (lower.startsWith("git show ")) {
+        const prefix = raw.slice(9).trim().toLowerCase();
+        const hit = commits.find((c) => c.hash.startsWith(prefix));
+        ls.osintLog.push(hit ? `commit ${hit.hash} — ${hit.msg}\n${hit.diff}` : `fatal: bad object '${prefix}'`);
+      } else if (lower.startsWith("git log -s ")) {
+        const needle = raw.slice(11).trim().replace(/^['"]|['"]$/g, "");
+        const hits = commits.filter((c) => c.diff.includes(needle) || c.msg.includes(needle));
+        if (hits.length) hits.forEach((c) => ls.osintLog.push(`commit ${c.hash} — ${c.msg}\n${c.diff}`));
+        else ls.osintLog.push(`No commits matched '${needle}'.`);
+      } else {
+        ls.osintLog.push(`Unknown command '${raw}'. Type 'help' for supported git inspection commands.`);
+      }
+      if (ls.osintLog.length > 40) ls.osintLog = ls.osintLog.slice(-40);
+      renderWorkbenchBody();
+      const logEl = document.getElementById("osint-term-log"); if (logEl) logEl.scrollTop = logEl.scrollHeight;
+      const inEl = document.getElementById("osint-cmd-in"); if (inEl) inEl.focus();
     }
 
     function renderDomainXRayLab(id) {
       const ls = APP_STATE.labState;
       if (id === "web") {
-        const hdr = { alg: ls.jwtAlg, typ: "JWT" }, pay = { sub: "um_y1_042", role: ls.jwtRole, summit: "2026" };
-        const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-        const solved = ls.jwtAlg.toLowerCase() === "none" && ls.jwtRole === "summit_admin";
         return `
-          <div class="step-note"><strong>Exercise web-01:</strong> Legacy backends sometimes trust <code>header.alg</code> before checking the signature. Set <code>alg</code> to <code>none</code> and <code>role</code> to <code>summit_admin</code>.</div>
+          <div class="step-note"><strong>Exercise web-01:</strong> Read the server verification logic below, inspect the raw JWT string, and craft an accepted token without knowing the HMAC secret.</div>
           <div class="card">
-            <div class="card-title"><span>JWT header and claim inspector</span><span class="meta-tag">web-01</span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div>
-                <label class="field-label">Header algorithm</label>
-                <select class="field-select" onchange="APP_STATE.labState.jwtAlg=this.value;renderWorkbenchBody()">
-                  <option value="HS256" ${ls.jwtAlg==="HS256"?"selected":""}>HS256 (signed)</option>
-                  <option value="none" ${ls.jwtAlg==="none"?"selected":""}>none (unsigned)</option>
-                </select>
+            <div class="card-title"><span>HTTP Bearer JWT forge</span><span class="meta-tag">web-01</span></div>
+            <div class="code-panel">function verifyAdmin(token) {
+  const [h, p, sig] = token.split(".");
+  const hdr = JSON.parse(b64uDecode(h)), pay = JSON.parse(b64uDecode(p));
+  if (hdr.alg.toLowerCase() !== "none" && !verifyHmac(h + "." + p, sig, SECRET)) return 403;
+  if (hdr.alg.toLowerCase() === "none" && sig !== "") return 400;
+  return pay.role === "summit_admin" ? 200 : 403;
+}</div>
+            <details style="font-size:12px;color:var(--text-2);">
+              <summary style="cursor:pointer;font-weight:500;">Base64URL encoder / decoder scratchpad</summary>
+              <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+                <input class="xray-input" placeholder="Paste Base64URL segment or JSON..." value="${escapeHtml(ls.webB64In)}" oninput="APP_STATE.labState.webB64In=this.value" />
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" onclick="runWebScratchpad('dec')">Decode Base64URL</button>
+                  <button class="btn btn-sm" onclick="runWebScratchpad('enc')">Encode Base64URL</button>
+                </div>
+                <div id="web-b64-out" class="code-panel">${escapeHtml(ls.webB64Out || "(output appears here)")}</div>
               </div>
-              <div>
-                <label class="field-label">Payload role</label>
-                <select class="field-select" onchange="APP_STATE.labState.jwtRole=this.value;renderWorkbenchBody()">
-                  <option value="guest" ${ls.jwtRole==="guest"?"selected":""}>guest</option>
-                  <option value="summit_admin" ${ls.jwtRole==="summit_admin"?"selected":""}>summit_admin</option>
-                </select>
-              </div>
+            </details>
+            <div>
+              <label class="field-label" for="web-jwt-in">Authorization Bearer JWT</label>
+              <textarea id="web-jwt-in" class="xray-input" rows="3" style="height:auto;padding:8px 10px;" oninput="APP_STATE.labState.webToken=this.value">${escapeHtml(ls.webToken)}</textarea>
             </div>
-            <div class="code-panel">Header : ${escapeHtml(JSON.stringify(hdr))}
-Payload: ${escapeHtml(JSON.stringify(pay))}
-Token  : ${b64(hdr)}.${b64(pay)}.${ls.jwtAlg === "none" ? "" : "SflKxwRJ..."}</div>
-            ${solved ? renderFlagResultBox("web-01", "web") : `<div class="meta-row"><span>403 Forbidden · role ${escapeHtml(ls.jwtRole)} · alg ${escapeHtml(ls.jwtAlg)}</span></div>`}
-          </div>`;
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" onclick="submitWebLab()">Send to /api/admin</button>
+              <button class="btn btn-sm" onclick="APP_STATE.labState.webToken='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1bV95MV8wNDIiLCJyb2xlIjoiZ3Vlc3QiLCJzdW1taXQiOiIyMDI2In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';APP_STATE.labState.webOutput='';APP_STATE.labState.webOk=false;renderWorkbenchBody()">Reset</button>
+            </div>
+            ${ls.webOutput ? `<div class="code-panel" style="${ls.webOk ? "border-color:var(--ok)" : "border-color:var(--bad)"}">${escapeHtml(ls.webOutput)}</div>` : ""}
+          </div>
+          ${renderManualFlagSubmit("web-01")}`;
       }
 
       if (id === "crypto") {
-        const targetPlain = "user=um01;role=admin;", origPlain = "user=um01;role=guest;";
-        const bytes = origPlain.split("").map((ch, i) => ({
-          idx: i, orig: ch, target: targetPlain[i], outCh: ls.cbcFlipIndices.includes(i) ? targetPlain[i] : ch,
-          flipped: ls.cbcFlipIndices.includes(i)
-        }));
-        const currentStr = bytes.map((b) => b.outCh).join(""), solved = currentStr === targetPlain;
+        const dec = computeCryptoDecrypted(), ok = dec === CRYPTO_TARGET_PLAIN;
         return `
-          <div class="step-note"><strong>Exercise crypto-01:</strong> In AES-CBC, <code>P[i] = D_K(C[i]) XOR IV[i]</code>. Toggle IV bytes 15 through 19 to mutate <code>guest</code> into <code>admin</code>.</div>
+          <div class="step-note"><strong>Exercise crypto-01:</strong> Using <code>P'[i] = P[i] ^ IV[i] ^ IV'[i]</code>, edit the 2-hex-digit IV bytes below to mutate decrypted plaintext from <code>role=guest;id=01</code> to <code>role=admin;id=01</code>.</div>
           <div class="card">
-            <div class="card-title"><span>AES-CBC XOR diffusion matrix</span><span class="meta-tag">crypto-01</span></div>
+            <div class="card-title"><span>AES-CBC 16-byte IV editor</span><span class="meta-tag">crypto-01</span></div>
             <div class="byte-grid">
-              ${bytes.map((b) => `<button type="button" class="byte-cell ${b.flipped ? "is-flipped" : ""}" onclick="toggleCbcByte(${b.idx})"><div>${b.idx}</div><div>${escapeHtml(b.outCh)}</div></button>`).join("")}
+              ${CRYPTO_ORIG_IV.map((origByte, i) => {
+                const curHex = ls.cbcIv[i];
+                const parsed = /^[0-9a-fA-F]{1,2}$/.test(curHex) ? parseInt(curHex, 16) : origByte;
+                const b = CRYPTO_ORIG_PLAIN.charCodeAt(i) ^ origByte ^ parsed;
+                const ch = (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".";
+                const flipped = curHex.length === 2 && parsed !== origByte;
+                return `<div id="cbc-cell-${i}" class="byte-cell ${flipped ? "is-flipped" : ""}">
+                  <div class="byte-cell-idx">${i}</div>
+                  <div id="cbc-ch-${i}" class="byte-cell-ch">${escapeHtml(ch)}</div>
+                  <input class="byte-cell-edit" maxlength="2" aria-label="IV byte ${i}" value="${escapeHtml(curHex)}" oninput="updateCbcIvByte(${i}, this.value)" />
+                </div>`;
+              }).join("")}
             </div>
-            <div class="code-panel">Decrypted: "${escapeHtml(currentStr)}"
-Target   : "${targetPlain}"</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="APP_STATE.labState.cbcFlipIndices=[];renderWorkbenchBody()">Reset IV</button>
-              <button class="btn btn-sm btn-primary" onclick="APP_STATE.labState.cbcFlipIndices=[15,16,17,18,19];renderWorkbenchBody()">Apply delta (15..19)</button>
-            </div>
-            ${solved ? renderFlagResultBox("crypto-01", "crypto") : ""}
-          </div>`;
+            <div id="crypto-live-out" class="code-panel" style="${ok ? "border-color:var(--ok)" : ""}">Decrypted: "${escapeHtml(dec)}"
+Target   : "${CRYPTO_TARGET_PLAIN}"${ok ? `\n[+] Oracle 200 OK -> Flag: ${unlockLabFlag("crypto")}` : ""}</div>
+            <div><button class="btn btn-sm" onclick="APP_STATE.labState.cbcIv=CRYPTO_ORIG_IV.map((b)=>b.toString(16).padStart(2,'0'));renderWorkbenchBody()">Reset IV</button></div>
+          </div>
+          ${renderManualFlagSubmit("crypto-01")}`;
       }
 
       if (id === "rev") {
-        const expected = "PEK1";
-        const encoded = expected.split("").map((c) => { const x = c.charCodeAt(0) ^ 0x5A; return ((x << 1) | (x >> 7)) & 0xFF; });
-        const solved = ls.revInput.trim() === expected;
         return `
-          <div class="step-note"><strong>Exercise rev-01:</strong> Assembly transforms each byte via <code>xor al, 0x5a</code> then <code>rol al, 1</code> against <code>[${encoded.map((n)=>"0x"+n.toString(16)).join(", ")}]</code>. Invert in reverse order.</div>
+          <div class="step-note"><strong>Exercise rev-01:</strong> Study the x86-64 check loop (<code>xor al, 0x5a</code> then <code>rol al, 1</code>) and manually invert the target bytes <code>[0x14, 0x3e, 0x22, 0xd6]</code> to recover the 4-character key.</div>
           <div class="card">
-            <div class="card-title"><span>x86-64 bitwise keygen</span><span class="meta-tag">rev-01</span></div>
+            <div class="card-title"><span>x86-64 register trace</span><span class="meta-tag">rev-01</span></div>
             <div class="code-panel">check_byte:
   movzx eax, byte ptr [rdi + rcx]
   xor   al, 0x5a
   rol   al, 1
-  cmp   al, byte ptr [rsi + rcx]
+  cmp   al, byte ptr [rsi + rcx]   ; target = [0x14, 0x3e, 0x22, 0xd6]
   jne   reject</div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input class="xray-input" placeholder="4-char key" value="${escapeHtml(ls.revInput)}" oninput="APP_STATE.labState.revInput=this.value" />
-              <button class="btn btn-primary" onclick="renderWorkbenchBody()">Verify</button>
-              <button class="btn btn-sm" onclick="APP_STATE.labState.revInput='${expected}';renderWorkbenchBody()">Invert</button>
+            <div>
+              <label class="field-label" for="rev-key-in">Candidate 4-character key</label>
+              <input id="rev-key-in" class="xray-input" maxlength="8" placeholder="Type candidate key..." value="${escapeHtml(ls.revInput)}" oninput="APP_STATE.labState.revInput=this.value;refreshRevTrace()" />
             </div>
-            ${solved ? renderFlagResultBox("rev-01", "rev") : ""}
-          </div>`;
+            <div id="rev-trace-out" class="code-panel">${escapeHtml(computeRevTraceText(ls.revInput || ""))}</div>
+          </div>
+          ${renderManualFlagSubmit("rev-01")}`;
       }
 
       if (id === "pwn") {
-        const pad = Number(ls.pwnPad || 16), aligned = !!ls.pwnAlignRet, ripReached = pad >= 40, shellOk = ripReached && aligned;
+        const pad = Math.max(0, parseInt(ls.pwnPadInput, 10) || 0), bFill = Math.min(pad, 32), rbpFill = Math.max(0, Math.min(pad - 32, 8));
+        const chain = String(ls.pwnChainInput || "").trim(), ok = ls.pwnState === "ok";
         return `
-          <div class="step-note"><strong>Exercise pwn-01:</strong> Fill <code>buf[32]</code> + <code>saved RBP (8B)</code> = 40 bytes to reach <code>saved RIP</code>, then include a <code>ret</code> gadget so <code>RSP % 16 == 0</code> before <code>system()</code>.</div>
+          <div class="step-note"><strong>Exercise pwn-01:</strong> Calculate how many padding bytes reach <code>saved RIP</code> from <code>char buf[32]</code>, then inspect why System V x86-64 ABI requires stack alignment before calling <code>summit_win()</code>.</div>
           <div class="card">
-            <div class="card-title"><span>64-bit stack frame and alignment</span><span class="meta-tag">pwn-01</span></div>
-            <label class="field-label">Padding length: <span class="mono">${pad} bytes</span></label>
-            <input type="range" min="0" max="48" step="4" value="${pad}" oninput="APP_STATE.labState.pwnPad=Number(this.value);renderWorkbenchBody()" style="width:100%;" />
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
-              <input type="checkbox" ${aligned ? "checked" : ""} onchange="APP_STATE.labState.pwnAlignRet=this.checked;renderWorkbenchBody()" />
-              <span>Prepend <code>ret</code> gadget (<code>0x40101a</code>) before <code>summit_win()</code> (<code>0x4011d6</code>)</span>
-            </label>
-            <div>
-              <div class="stack-row ${pad > 0 ? "is-hit" : ""}"><span>[0x00..0x1F] char buf[32]</span><span>${Math.min(pad, 32)}/32 B</span></div>
-              <div class="stack-row ${pad > 32 ? "is-hit" : ""}"><span>[0x20..0x27] saved RBP (8B)</span><span>${Math.max(0, Math.min(pad - 32, 8))}/8 B</span></div>
-              <div class="stack-row ${shellOk ? "is-win" : (ripReached ? "is-hit" : "")}">
-                <span>[0x28..0x2F] saved RIP</span>
-                <span>${ripReached ? (aligned ? "0x40101a -> 0x4011d6" : "0x4011d6 (unaligned)") : "main+0x44"}</span>
+            <div class="card-title"><span>Stack layout and return chain</span><span class="meta-tag">pwn-01</span></div>
+            <div class="code-panel">void vuln() {
+  char buf[32];        // [rbp - 0x20]
+  read(0, buf, 128);
+}
+// saved RBP @ [rbp + 0x00] (8 bytes)
+// saved RIP @ [rbp + 0x08] (8 bytes)
+// Symbols: ret gadget = 0x40101a | summit_win() = 0x4011d6</div>
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+              <div>
+                <label class="field-label" for="pwn-pad-in">Padding bytes</label>
+                <input id="pwn-pad-in" class="xray-input" placeholder="e.g. 24" value="${escapeHtml(ls.pwnPadInput)}" oninput="APP_STATE.labState.pwnPadInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
+              </div>
+              <div>
+                <label class="field-label" for="pwn-chain-in">Return address chain (hex)</label>
+                <input id="pwn-chain-in" class="xray-input" placeholder="e.g. 0x4011d6" value="${escapeHtml(ls.pwnChainInput)}" oninput="APP_STATE.labState.pwnChainInput=this.value;updatePwnStackPreview()" onkeydown="if(event.key==='Enter')runPwnLab()" />
               </div>
             </div>
-            ${ripReached && !aligned ? `<div class="code-panel" style="border-color:var(--bad);color:#fca5a5;">SIGSEGV in do_system+1094: movaps xmmword ptr [rsp+0x40], xmm0 (RSP % 16 == 8)</div>` : ""}
-            ${shellOk ? renderFlagResultBox("pwn-01", "pwn") : ""}
-          </div>`;
+            <div id="pwn-stack-preview">
+              <div class="stack-row ${bFill > 0 ? "is-hit" : ""}"><span>[rbp-0x20..0x01] char buf[32]</span><span>${bFill}/32 B</span></div>
+              <div class="stack-row ${rbpFill > 0 ? "is-hit" : ""}"><span>[rbp+0x00..0x07] saved RBP (8B)</span><span>${rbpFill}/8 B</span></div>
+              <div class="stack-row ${ok ? "is-win" : (pad === 40 && chain ? "is-hit" : "")}"><span>[rbp+0x08..0x0F] saved RIP (8B)</span><span>${pad > 40 ? "clobbered" : (pad === 40 ? (chain || "awaiting addr") : "main+0x44")}</span></div>
+            </div>
+            <div><button class="btn btn-primary" onclick="runPwnLab()">Run payload</button></div>
+            ${ls.pwnOutput ? `<div class="code-panel" style="${ok ? "border-color:var(--ok)" : (ls.pwnState === "err" ? "border-color:var(--bad)" : "")}">${escapeHtml(ls.pwnOutput)}</div>` : ""}
+          </div>
+          ${renderManualFlagSubmit("pwn-01")}`;
       }
 
       if (id === "dfir") {
         return `
-          <div class="step-note"><strong>Exercise dfir-01:</strong> PNG ends at <code>IEND</code> (<code>49 45 4E 44 AE 42 60 82</code>). Carve the appended PKZIP stream starting at <code>50 4B 03 04</code>.</div>
+          <div class="step-note"><strong>Exercise dfir-01:</strong> Inspect the raw file dump below, locate the PNG <code>IEND</code> trailer (<code>49 45 4E 44 AE 42 60 82</code>), and enter the exact offset where the appended PKZIP magic signature (<code>50 4B 03 04</code>) begins.</div>
           <div class="card">
-            <div class="card-title"><span>PNG + PKZIP polyglot hex carver</span><span class="meta-tag">dfir-01</span></div>
-            <div class="code-panel">0x0000: 89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52  (.PNG........IHDR)
-0x0075: 49 45 4E 44 AE 42 60 82 50 4B 03 04 14 00 00 00  (IEND.B\`.PK..)
-0x0085: 08 00 .. .. 73 65 63 72 65 74 2F 66 6C 61 67 2E 74  (secret/flag.t)</div>
-            <button class="btn btn-primary" onclick="APP_STATE.labState.dfirCarved=true;renderWorkbenchBody()">Carve PKZIP at 0x007D</button>
-            ${ls.dfirCarved ? renderFlagResultBox("dfir-01", "dfir") : ""}
-          </div>`;
+            <div class="card-title"><span>Hex dump container inspection</span><span class="meta-tag">dfir-01</span></div>
+            <div class="code-panel" style="font-size:11px;line-height:17px;">${escapeHtml(formatDfirHexDump())}</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="dfir-off-in" class="xray-input" placeholder="Start offset (e.g. 0x0000 or decimal)" value="${escapeHtml(ls.dfirOffsetInput)}" oninput="APP_STATE.labState.dfirOffsetInput=this.value" onkeydown="if(event.key==='Enter')runDfirCarve()" />
+              <button class="btn btn-primary" style="white-space:nowrap;" onclick="runDfirCarve()">Carve from offset</button>
+            </div>
+            ${ls.dfirOutput ? `<div class="code-panel" style="${ls.dfirOk ? "border-color:var(--ok)" : "border-color:var(--bad)"}">${escapeHtml(ls.dfirOutput)}</div>` : ""}
+          </div>
+          ${renderManualFlagSubmit("dfir-01")}`;
       }
 
-      const commits = {
-        c3a9102: { title: "c3a9102 (HEAD) — chore: remove debug token", diff: "- SUMMIT_TOKEN=<REDACTED_IN_HEAD>\n+ SUMMIT_TOKEN=USE_ENV_VAR" },
-        b10482a: { title: "b10482a — feat: add summit telemetry endpoint", diff: "+ const TOKEN = UNLOCK_VIA_COMMIT_INSPECTION;" }
-      };
-      const viewedOld = ls.osintCommit === "b10482a";
       return `
-        <div class="step-note"><strong>Exercise osint-01:</strong> Removing a secret in <code>HEAD</code> leaves prior blobs inside Git history. Inspect commit <code>b10482a</code>.</div>
+        <div class="step-note"><strong>Exercise osint-01:</strong> Audit this repository's Git commit history using the mini terminal to recover the telemetry key scrubbed prior to <code>HEAD</code>.</div>
         <div class="card">
-          <div class="card-title"><span>Git commit archaeology (git log -p)</span><span class="meta-tag">osint-01</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm ${!viewedOld ? "btn-primary" : ""}" onclick="APP_STATE.labState.osintCommit='c3a9102';renderWorkbenchBody()">HEAD (c3a9102)</button>
-            <button class="btn btn-sm ${viewedOld ? "btn-primary" : ""}" onclick="APP_STATE.labState.osintCommit='b10482a';renderWorkbenchBody()">Parent (b10482a)</button>
+          <div class="card-title"><span>Git commit archaeology terminal</span><span class="meta-tag">osint-01</span></div>
+          <div id="osint-term-log" class="code-panel term-log">${escapeHtml(ls.osintLog.join("\n"))}</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="osint-cmd-in" class="xray-input" placeholder="git log --oneline | git show &lt;hash&gt; | git log -p" value="${escapeHtml(ls.osintCmdInput)}" oninput="APP_STATE.labState.osintCmdInput=this.value" onkeydown="if(event.key==='Enter')runOsintGitCmd()" />
+            <button class="btn btn-primary" onclick="runOsintGitCmd()">Run</button>
           </div>
-          <div class="code-panel">${escapeHtml(commits[ls.osintCommit].title)}\n\n${escapeHtml(commits[ls.osintCommit].diff)}</div>
-          ${viewedOld ? renderFlagResultBox("osint-01", "osint") : ""}
-        </div>`;
-    }
-
-    function toggleCbcByte(idx) {
-      const arr = APP_STATE.labState.cbcFlipIndices, pos = arr.indexOf(idx);
-      if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
-      playSfx("click"); renderWorkbenchBody();
+        </div>
+        ${renderManualFlagSubmit("osint-01")}`;
     }
 
     function renderDomainCases(domainId) {
