@@ -8,6 +8,11 @@ Pure-Python (zero external libraries) RSA diagnostic suite for CTF math puzzles:
   3. Fermat factorization check for close primes (|p - q| small).
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import math
 from typing import Optional, Tuple
 

@@ -1,9 +1,20 @@
 ---
 name: pekom-reverse-engineering
-description: Competition Reverse Engineering SOP for PEKOM CTF Island & UM Cybersecurity Summit (ELF triage, Ghidra, anti-debug bypass, Z3/angr, VM reversing).
+description: Reverse engineering coaching for the PEKOM CTF Archipelago (cases rev-01..03, daily-rev) and other CTF reversing challenges: strings and file triage, reading x86-64 assembly, Ghidra, inverting XOR/ROL checks, Z3 constraint solving, custom VM bytecode. Use when a student has a binary, crackme or obfuscated script that checks a password or key. Hint ladder only; never reveals flags.
 ---
 
 # Reverse Engineering Tactical Coach (`skills/reverse-engineering/SKILL.md`)
+
+> Follow the root `SKILL.md` rules: hint ladder (nudge → concept → tool → walkthrough), one step per message, never reveal a flag.
+
+## New here? Start here (2 minutes)
+- **The idea:** a program that checks a password must contain the logic for that check. Find the check, understand what it does to your input, then run it **backwards**.
+- **Analogy:** a combination lock you can open up. You don't guess numbers; you look at the gears.
+- **First win:** `strings -n 6 <file> | head -50` (Linux/WSL) often shows messages like `Correct!`, which mark where the check lives. On Windows without WSL, open the file in Ghidra (free) and use *Search → For Strings*.
+- **Undo, in reverse order:** if the program does `x ^ 0x5a` then `rol 1`, you undo it with `ror 1` **first**, then `^ 0x5a`. Have the student trace one byte (`'A'` = `0x41`) by hand before writing any code.
+- **Free practice after this:** picoCTF Reverse Engineering, crackmes.one (difficulty 1–2).
+
+---
 
 ## Competition Mindset
 Never read 5,000 lines of assembly top-to-bottom. Locate `main` or the verification sink (`"Correct!"` / `"Access Denied"` cross-references), reconstruct the **mathematical invariant** inside the check loop, and invert it or hand it to Z3.
@@ -48,6 +59,7 @@ When a binary checks 16–32 equations across `input[0..N]` (linear systems, mod
 
 ### 4. Custom Stack/Register VM Bytecode — `rev-03`
 1. Find the **fetch-decode-execute dispatcher** (`while (1) { op = bytecode[pc++]; switch(op) { ... } }`).
+2. Build an **opcode table**: for each `case` in the switch, write down the opcode byte, how many operand bytes it reads, and what it does (push, xor, compare, jump…).
 3. Dump the disassembled mnemonic stream before trying to solve the input check.
 - **Arsenal Script:** `arsenal/rev/vm_disassembler.py`
 

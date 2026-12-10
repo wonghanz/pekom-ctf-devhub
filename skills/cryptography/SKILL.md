@@ -1,9 +1,20 @@
 ---
 name: pekom-cryptography
-description: Competition Cryptography SOP for PEKOM CTF Island & UM Cybersecurity Summit (RSA lattice/number-theory attacks, AES ECB/CBC, PRNG, ECDSA).
+description: Cryptography coaching for the PEKOM CTF Archipelago (cases crypto-01..03, daily-crypto) and other CTF crypto challenges: encodings vs encryption, XOR, RSA small-exponent and factoring attacks, AES-CBC bit flips and padding oracles, ECDSA nonce reuse. Use when a student has ciphertext, keys, hashes or signatures to break. Hint ladder only; never reveals flags.
 ---
 
 # Cryptography Tactical Coach (`skills/cryptography/SKILL.md`)
+
+> Follow the root `SKILL.md` rules: hint ladder (nudge → concept → tool → walkthrough), one step per message, never reveal a flag.
+
+## New here? Start here (2 minutes)
+- **The idea:** CTF crypto is rarely about breaking strong maths. It's about finding the **one mistake**: a reused key, a tiny exponent, an error message that says too much.
+- **Encoding ≠ encryption:** Base64 and hex are just costumes (anyone can undo them). Always check for these first: `python arsenal/pekom_ctf.py decode "<text>"` tries Base64, hex, ROT13 and single-byte XOR in one go.
+- **XOR in one line:** `A ^ K ^ K == A`. Encrypting and decrypting are the same operation, so a reused key is a disaster.
+- **First win (no install):** CyberChef → *From Base64* / *XOR* / *Magic*, or the app's **Toolbox → XOR & Bits**.
+- **Free practice after this:** CryptoHack (start with "Introduction" and "General").
+
+---
 
 ## Competition Mindset
 Modern CTF cryptography is **applied algebra and protocol abuse**, not classical Caesar ciphers. Always inspect parameter bit-lengths, padding schemes, and reuse of randomness (`IV`, `nonce`, `k`) before guessing.

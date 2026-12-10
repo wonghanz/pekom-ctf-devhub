@@ -1,9 +1,20 @@
 ---
 name: pekom-dfir-forensics
-description: Competition Digital Forensics (DFIR) SOP for PEKOM CTF Island & UM Cybersecurity Summit (polyglot carving, tshark/PCAP reassembly, Volatility 3 RAM analysis).
+description: Digital forensics (DFIR) coaching for the PEKOM CTF Archipelago (cases dfir-01..03, daily-dfir) and other CTF forensics challenges: magic bytes, hidden/carved files, steganography, PCAP and DNS exfiltration, Volatility memory dumps. Use when a student has a suspicious file, image, packet capture, log or memory image. Hint ladder only; never reveals flags.
 ---
 
 # Digital Forensics (DFIR) Tactical Coach (`skills/dfir-forensics/SKILL.md`)
+
+> Follow the root `SKILL.md` rules: hint ladder (nudge → concept → tool → walkthrough), one step per message, never reveal a flag.
+
+## New here? Start here (2 minutes)
+- **The idea:** never trust a file's name or how it looks. Trust its **bytes**. Every file type starts with a signature ("magic bytes"), and data can hide after the end of a picture or inside network traffic.
+- **Analogy:** a detective at a crime scene. The PNG you see is the room; the evidence is in what doesn't belong.
+- **First win:** `python arsenal/pekom_ctf.py magic labs/dist/dfir_polyglot.png` lists every file signature inside the image. Ask: why would a ZIP header appear *after* the PNG's `IEND`?
+- **No terminal?** Drop the file into CyberChef → *To Hexdump*, or use the Forensics X-Ray Lab in the app.
+- **Free practice after this:** picoCTF Forensics, CyberDefenders (blue-team labs).
+
+---
 
 ## Competition Mindset
 Forensics is **chain-of-custody pattern correlation**. Never trust file extensions or rendered previews—inspect raw magic bytes, container boundaries, packet payloads, and kernel memory structures.

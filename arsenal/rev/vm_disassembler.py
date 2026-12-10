@@ -7,6 +7,11 @@ decodes custom opcodes into human-readable mnemonics, and reconstructs the
 expected input bytes.
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import argparse
 import os
 import struct

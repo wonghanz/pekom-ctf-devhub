@@ -1,65 +1,106 @@
-# PEKOM CTF Archipelago & DevHub (Universiti Malaya)
+# PEKOM CTF Archipelago (Universiti Malaya)
 
-An open-world **3D 6-Domain CTF Training Archipelago** + **1+6 Modular `SKILL.md` Socratic AI Coach** + **Live Google Sheets / Google Sites Ecosystem** built to prepare Universiti Malaya Year 1–4 students for the **UM Cybersecurity Summit** and CTFtime competitions.
+Learn cybersecurity by capturing flags across 7 islands. One island per hacking skill, plus an AI coach that gives hints, never answers.
 
----
+Built for UM Year 1–4 students preparing for the **UM Cybersecurity Summit** and CTFtime competitions. No experience needed.
 
-## Live Links
-- **3D Archipelago Web App (GitHub Pages):** https://wonghanz.github.io/pekom-ctf-devhub/
-- **Live Google Sheet (`PEKOM CTF Island & DevHub Live`):** https://docs.google.com/spreadsheets/d/1nyeGzarGdHRWovM9oIFlmAHolF4cVg1GUWrecjxwUVY/edit
-- **Google Sites Draft:** https://sites.google.com/d/1t0L3D7EWybGjrUdAbCBjdQuEdOmPKkHE/edit
-- **Apps Script Auto-Pilot:** https://script.google.com/d/1-PkbNF2bwe9tNzTqzzg1BuBQZpAo3o1uMJXpTXmyZ96N7MSG5Vua0FHw/edit
+**▶ Play now:** https://wonghanz.github.io/pekom-ctf-devhub/
 
 ---
 
-## Architecture: Why This Isn't a Boring Textbook
+## Start in 3 steps
 
-1. **7-Island 3D WebGL Ocean + Custom GLSL Shader (`index.html`)**
-   - **PEKOM Summit Citadel (`summit_hq`):** Live 6-Axis Skill Mastery Radar, UM Summit Countdown, CTFtime Upcoming Qualifiers, and Squad Hot-Air Balloon Launchpad.
-   - **6 Domain Islands:** `Web`, `Crypto`, `Rev`, `Pwn`, `DFIR`, and `OSINT`.
-   - **6 Bespoke Interactive X-Ray Workbenches:** Edit JWT headers live, flip AES-CBC XOR bytes, step through x86-64 bitwise checks, overflow a 64-bit stack frame (`movaps` 16-byte ABI alignment!), carve a PNG+PKZIP polyglot, and audit Git commit history.
-   - **Beginner 60s First Flag Flow:** One click from the top HUD takes any Year 1 newcomer straight to `web-01` with step-by-step live guidance and a 3D shockwave celebration when captured.
+| You have… | Do this |
+| :--- | :--- |
+| **5 minutes, just a browser** | Open the link above → *Solve the 2AM case* (finds your hacker class) → sail to your island → solve its Recruit case with the X-Ray Lab. Try the **Daily Byte** puzzle too. |
+| **30 minutes and a laptop** | Clone the repo and run the starter kit below. Then open the folder in your AI assistant and say *"I'm on web-01, help me"*. |
+| **A solved flag** | Verify it, write a spoiler-free writeup, and get listed in the [Hall of Fame](writeups/HALL_OF_FAME.md). |
 
-2. **1+6 Modular `SKILL.md` Socratic AI Coach**
-   Drop this repository into Antigravity, Cursor, Claude Code, or Codex:
-   - Root Router: [`SKILL.md`](SKILL.md) — Enforces the **Anti-Spoiler Socratic SOP** (never gives away `PEKOM{...}` flags; guides one tool command at a time).
-   - 6 Domain Coaches under `skills/`:
-     - [`skills/web-exploitation/SKILL.md`](skills/web-exploitation/SKILL.md)
-     - [`skills/cryptography/SKILL.md`](skills/cryptography/SKILL.md)
-     - [`skills/reverse-engineering/SKILL.md`](skills/reverse-engineering/SKILL.md)
-     - [`skills/pwn-binary-exploit/SKILL.md`](skills/pwn-binary-exploit/SKILL.md)
-     - [`skills/dfir-forensics/SKILL.md`](skills/dfir-forensics/SKILL.md)
-     - [`skills/osint-recon/SKILL.md`](skills/osint-recon/SKILL.md)
+```bash
+git clone https://github.com/wonghanz/pekom-ctf-devhub.git
+cd pekom-ctf-devhub
+python arsenal/pekom_ctf.py doctor      # checks your tools and tells you how to install missing ones
+python labs/generate_labs.py            # builds the practice files in labs/dist/
+```
 
-3. **Hands-On Educational Starter Kits (`arsenal/`) & Local Practice Artifacts (`labs/`)**
-   ```bash
-   git clone https://github.com/wonghanz/pekom-ctf-devhub.git
-   cd pekom-ctf-devhub
-   python labs/generate_labs.py
-   python arsenal/pekom_ctf.py doctor
-   ```
-   Unified Swiss-Army CLI (`arsenal/pekom_ctf.py`) + per-domain starter kits:
-   ```bash
-   python arsenal/pekom_ctf.py decode "<base64_or_hex>"
-   python arsenal/pekom_ctf.py magic labs/dist/dfir_polyglot.png
-   python arsenal/pekom_ctf.py verify dfir-01 "PEKOM{df1r_p0lygl0t_c4rv3d}"
-   python arsenal/pekom_ctf.py writeup web-01 my-callsign
-   ```
+> **On Windows?** The browser labs work everywhere. For terminal tools (`strings`, `gdb`, `tshark`…), install WSL once with `wsl --install` in PowerShell, then restart. Use `python` instead of `python3` if needed.
 
-## GitHub Ecosystem & Engagement Branches
+---
 
-| Branch | Purpose | How Students Participate |
+## The islands
+
+| Island | Skill | Recruit case (start here) |
 | :--- | :--- | :--- |
-| `main` | Core 3D Web App, `1+6 SKILL.md`, `48` curated open-source tools & daily workflow | Default clone + GitHub Pages (`?reset=1` resets local state) |
-| `track/beginner-bootcamp` | 7-day Year 1 onboarding sprint to Summit readiness | Switch branch for guided daily Y1 checkpoints |
-| `community/writeups` | Spoiler-free student CTF writeups & Hall of Fame PRs | Run `pekom_ctf.py writeup`, open PR (checked by GitHub Actions) |
-| `community/tool-drops` | Student & senior curated CTF tool scripts and cheatsheets | Drop helper scripts or curated GitHub tools via PR |
+| Summit Harbour | Home base: progress, Summit countdown, squads | none |
+| Neon Web City | Web exploitation | `web-01` JWT alg:none Admin Bypass |
+| Cipher Crystal Dunes | Cryptography | `crypto-01` Small RSA Root & CBC Byte Flip |
+| Reverse Gearworks | Reverse engineering | `rev-01` x86-64 Bitwise Key Check |
+| Pwn Overflow Volcano | Binary exploitation | `pwn-01` Stack Overflow & 16-Byte Alignment |
+| Forensics Evidence Jungle | Digital forensics | `dfir-01` Carve a ZIP Hidden Inside a PNG |
+| OSINT Recon Glacier | Open-source intelligence | `osint-01` Find Secrets in Old Git Commits |
 
-4. **Zero-Touch Live Google Sheet & Apps Script (`sheet/`)**
-   - `sheet/pekom_ctf_pipeline.py` builds the 5-tab workbook (`Summit_Overview`, `CTF_Cases` [24 rows incl. 6 Daily AI], `CTF_Tools_Arsenal` [48 open-source tools], `Squad_Balloons`, `Upcoming_CTFs`) with SHA-256 flag hashes only.
-   - `.github/workflows/daily-ctf-refresh.yml` and `sheet/pekom_ctf_apps_script.gs` refresh `Daily AI` questions & CTFtime events daily.
+Each island has 3 core cases (Recruit 100 XP → Operator 250 XP → Apex 450 XP) and a new **Daily AI** case every day.
 
 ---
 
-## Quick Google Sites Embed
-See [GOOGLE_SITES_AND_DEPLOY_GUIDE.md](GOOGLE_SITES_AND_DEPLOY_GUIDE.md) for 30-second Google Sites setup (`By URL` via GitHub Pages or full-file `Embed Code`).
+## The AI coach (`SKILL.md`)
+
+The coach is a set of instructions for your AI assistant. It explains ideas in plain English, gives hints one step at a time (nudge → concept → tool → walkthrough), and **never hands you the flag**.
+
+| Your tool | Setup |
+| :--- | :--- |
+| **Claude Code** | Open the repo folder. `CLAUDE.md` loads the coach automatically. |
+| **Codex, Cursor, Antigravity, Copilot** | Open the repo folder. They read `AGENTS.md`, which points to the coach. |
+| **ChatGPT, Gemini, Claude.ai (web)** | Upload [`SKILL.md`](SKILL.md) plus the guide for your island (below) and say *"Coach me on web-01 using these rules."* |
+
+Domain guides, one per island:
+[web](skills/web-exploitation/SKILL.md) ·
+[crypto](skills/cryptography/SKILL.md) ·
+[rev](skills/reverse-engineering/SKILL.md) ·
+[pwn](skills/pwn-binary-exploit/SKILL.md) ·
+[forensics](skills/dfir-forensics/SKILL.md) ·
+[OSINT](skills/osint-recon/SKILL.md)
+
+Only practise on PEKOM labs, in-scope CTF targets, or machines you own. In a live competition, check whether the event allows AI help.
+
+---
+
+## Starter kit (`arsenal/`)
+
+`arsenal/pekom_ctf.py` is a Swiss-army CLI (Python standard library only):
+
+```bash
+python arsenal/pekom_ctf.py decode "UEVLT017aGVsbG99"          # tries Base64, hex, ROT13, XOR
+python arsenal/pekom_ctf.py magic labs/dist/dfir_polyglot.png  # finds files hidden inside files
+python arsenal/pekom_ctf.py verify dfir-01 "PEKOM{your_flag}"  # checks a flag offline via SHA-256
+python arsenal/pekom_ctf.py writeup dfir-01 your-callsign      # creates a spoiler-free writeup file
+```
+
+Each `arsenal/<domain>/` folder has small, readable lab scripts. Several have a `TODO (Year 1 Exercise)` gap for you to fill in.
+
+---
+
+## Contribute on GitHub
+
+| Branch | What it's for | How to join |
+| :--- | :--- | :--- |
+| `main` | The app, coach, starter kit and daily pipeline | Clone, play, open issues |
+| `track/beginner-bootcamp` | A 7-day plan from zero to Summit-ready | `git checkout track/beginner-bootcamp` and read `BOOTCAMP_ROADMAP.md` |
+| `community/writeups` | Spoiler-free writeups and the Hall of Fame | `writeup` command → redact the flag as `PEKOM{REDACTED}` → open a PR |
+| `community/tool-drops` | Student-made helper scripts and cheat sheets | Add your script under `arsenal/<domain>/` → open a PR |
+
+Every writeup PR is checked by GitHub Actions: it needs the `## Challenge`, `## Methodology` and `## Key Takeaway` sections, and it fails if a real flag is left unredacted.
+
+Have an idea for a challenge or tool? [Open an issue](https://github.com/wonghanz/pekom-ctf-devhub/issues/new?template=propose-challenge.md).
+
+---
+
+## For organisers
+
+- **Live Google Sheet:** https://docs.google.com/spreadsheets/d/1nyeGzarGdHRWovM9oIFlmAHolF4cVg1GUWrecjxwUVY/edit
+- **Google Sites draft:** https://sites.google.com/d/1t0L3D7EWybGjrUdAbCBjdQuEdOmPKkHE/edit
+- **Apps Script:** https://script.google.com/d/1-PkbNF2bwe9tNzTqzzg1BuBQZpAo3o1uMJXpTXmyZ96N7MSG5Vua0FHw/edit
+- `sheet/pekom_ctf_pipeline.py` builds the workbook (cases, 48 tools, squads, upcoming CTFs). It stores only SHA-256 flag hashes.
+- `.github/workflows/daily-ctf-refresh.yml` generates the 6 Daily AI cases every morning (08:00 MYT). Add a `GEMINI_API_KEY` repository secret for AI-written questions; without it, built-in templates are used.
+- Embedding in Google Sites: see [GOOGLE_SITES_AND_DEPLOY_GUIDE.md](GOOGLE_SITES_AND_DEPLOY_GUIDE.md).
+- URL switches: `?reset=1` clears local progress, `?notour=1` skips the intro, `?hour=22` previews night mode.

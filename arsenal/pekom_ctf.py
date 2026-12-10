@@ -10,6 +10,11 @@ Unified offline toolkit for Universiti Malaya (PEKOM) Y1/Y2 trainees:
   python arsenal/pekom_ctf.py writeup <case_id> "<callsign>"
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import argparse
 import base64
 import codecs

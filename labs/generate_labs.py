@@ -10,6 +10,11 @@ Run:
   python labs/generate_labs.py
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import base64
 import hashlib
 import io
@@ -151,12 +156,20 @@ def generate_all() -> dict:
 
     # 6. OSINT-01..03
     o1 = _flag("0s1nt", "g1t_r3fl0g_l3ak")
-    o2 = _flag("0s1nt", "um_fsktm_ex1f_gps")
+    # osint-02 is a reasoning chain, not a copy-paste: the metadata gives a DMS
+    # location and a UTC timestamp. Solvers must (1) read the metadata, (2) convert
+    # DMS -> decimal and identify the faculty on a map, (3) convert UTC -> MYT (UTC+8).
+    o2 = "PEKOM{fsktm_1430}"
     o3 = _flag("0s1nt", "crtsh_st4g1ng_p1v0t")
     osint_png = make_minimal_png([
         ("Author", "PEKOM Reconnaissance Unit"),
-        ("GPSHint", "3.1281 N, 101.6507 E (FSKTM Universiti Malaya)"),
-        ("UserComment", o2),
+        ("Model", "Pixel 8 Pro"),
+        ("DateTimeOriginal", "2026:03:14 06:30:00"),
+        ("OffsetTimeOriginal", "+00:00"),
+        ("GPSLatitude", "3 deg 7' 41.16\" N"),
+        ("GPSLongitude", "101 deg 39' 2.52\" E"),
+        ("UserComment", "Meet me at the faculty where this was taken. Camera clock was never changed from UTC. "
+                        "Flag: PEKOM{<faculty acronym in Malay, lowercase>_<Malaysia local time as HHMM>}"),
     ])
     with open(os.path.join(DIST_DIR, "osint_exif_note.png"), "wb") as f:
         f.write(osint_png)

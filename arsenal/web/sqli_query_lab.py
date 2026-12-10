@@ -9,6 +9,11 @@ Demonstrates two core concepts for UM Year 1 competitors:
      instead of O(N) brute-force (~95 checks/char) in sanctioned CTF labs.
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import sqlite3
 from typing import Callable, Tuple
 

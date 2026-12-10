@@ -7,6 +7,11 @@ labs/dist/dfir_dns_capture.log), deduplicates UDP retransmissions while
 preserving packet order, and decodes hex-encoded subdomain chunks.
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import argparse
 import re
 

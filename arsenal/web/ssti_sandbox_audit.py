@@ -7,6 +7,11 @@ like Jinja2, why rendering untrusted user input as a template string exposes
 server globals, and how SandboxedEnvironment + static escaping remediates it.
 """
 
+import sys as _sys
+try:  # keep output readable on Windows consoles (e.g. GBK/cp1252)
+    _sys.stdout.reconfigure(errors="replace")
+except Exception:
+    pass
 import html
 from typing import List
 
