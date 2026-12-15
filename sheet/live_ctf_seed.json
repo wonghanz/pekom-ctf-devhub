@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-14T12:22:35Z",
+  "updated_at": "2026-12-15T18:15:14Z",
   "overview": {
-    "updated_at": "2026-12-14T12:22:35Z",
+    "updated_at": "2026-12-15T18:15:14Z",
     "summit_date": "2027-03-14T09:00:00+08:00",
     "readiness_mode": "SUMMIT PREP ACTIVE",
     "total_cases": 24,
@@ -25,7 +25,7 @@
       "flag_sha256": "cb73f7a0baa55c8ab8869439c762df65fc17f6be6964aaae8b3270a8f826e24b",
       "arsenal_script": "arsenal/web/jwt_inspector.py",
       "reference_url": "https://portswigger.net/web-security/jwt",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "web-02",
@@ -41,7 +41,7 @@
       "flag_sha256": "e5cb988ce47b26e486f253d283ccff34f006baf41110e57ce938246d9930fc71",
       "arsenal_script": "arsenal/web/sqli_query_lab.py",
       "reference_url": "https://portswigger.net/web-security/sql-injection/blind",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "web-03",
@@ -57,7 +57,7 @@
       "flag_sha256": "cc32ddbac386df529eb52bc84d483494ca086bf62edd4a0bb61627eda7b30a30",
       "arsenal_script": "arsenal/web/ssti_sandbox_audit.py",
       "reference_url": "https://book.hacktricks.wiki/en/pentesting-web/ssti-server-side-template-injection/jinja2-ssti.html",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "crypto-01",
@@ -73,7 +73,7 @@
       "flag_sha256": "f7f388b95ca02414b597dadfe87da57c0570b1490d476bb1e30d5217d07a9832",
       "arsenal_script": "arsenal/crypto/rsa_math_lab.py",
       "reference_url": "https://cryptohack.org/courses/public-key/rsa_starter_1/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "crypto-02",
@@ -89,7 +89,7 @@
       "flag_sha256": "be055f4b5234d877684ff9fce5370ef38b884db384215009eb21dd93c5cc892f",
       "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
       "reference_url": "https://cryptohack.org/challenges/aes/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "crypto-03",
@@ -105,7 +105,7 @@
       "flag_sha256": "1ceb4ac22beea1bb361e22a392db2a3c8e5d081d7da89f5f505436d056320e25",
       "arsenal_script": "arsenal/crypto/ecdsa_audit_lab.py",
       "reference_url": "https://cryptohack.org/courses/elliptic/ecc0/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "rev-01",
@@ -121,7 +121,7 @@
       "flag_sha256": "0dae97b49b0885c32f813b4a7d6201dc7456c1174a63f303f744c96ed7580274",
       "arsenal_script": "arsenal/rev/elf_inspector.sh",
       "reference_url": "https://beginners.re/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "rev-02",
@@ -137,7 +137,7 @@
       "flag_sha256": "59b30ec70976bb1e964e96b3d7f0c61960ff04c1f2006a461f3958416b2f38c8",
       "arsenal_script": "arsenal/rev/z3_constraint_solver.py",
       "reference_url": "https://ericpony.github.io/z3py-tutorial/guide-examples.htm",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "rev-03",
@@ -153,7 +153,7 @@
       "flag_sha256": "85bdc1af0e2f6e017059d2c964bde5119a6e5f28e7319229da2c129e4ba0e09f",
       "arsenal_script": "arsenal/rev/vm_disassembler.py",
       "reference_url": "https://ghidra-sre.org/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "pwn-01",
@@ -169,7 +169,7 @@
       "flag_sha256": "b0a4ff76c45dd0b323e5cd5d58e707815b76217549ec6018b999d159334fa3c2",
       "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
       "reference_url": "https://pwn.college/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "pwn-02",
@@ -185,7 +185,7 @@
       "flag_sha256": "90735073fef4dac1caeecdf55af8866419b1ab2d00b1686f56e8c593fe116a3d",
       "arsenal_script": "arsenal/pwn/format_string_audit.py",
       "reference_url": "https://ir0nstone.gitbook.io/notes/binexp/stack/format-string",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "pwn-03",
@@ -201,7 +201,7 @@
       "flag_sha256": "85261c00867132846c641f32ef96d711b43820ff7b5c9e495a5f12539e6dc812",
       "arsenal_script": "arsenal/pwn/binary_checksec.sh",
       "reference_url": "https://ropemporium.com/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "dfir-01",
@@ -217,7 +217,7 @@
       "flag_sha256": "d115e23c8dbcea881488934acbba0df84a3394df43af598cc1544b45ed5a3b53",
       "arsenal_script": "arsenal/dfir/polyglot_carver.py",
       "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "dfir-02",
@@ -233,7 +233,7 @@
       "flag_sha256": "5305da915bf99e90a43db80fbbea5be244ce08956ec9228c65305991670b0927",
       "arsenal_script": "arsenal/dfir/pcap_dns_inspector.py",
       "reference_url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "dfir-03",
@@ -249,7 +249,7 @@
       "flag_sha256": "2008c4def047f1be4b1c3e03e425ce60b49660158566e6f95d57731c6e4f6fd8",
       "arsenal_script": "arsenal/dfir/vol3_triage_guide.sh",
       "reference_url": "https://volatility3.readthedocs.io/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "osint-01",
@@ -265,7 +265,7 @@
       "flag_sha256": "c735fcb454ecff585eecbed9b9fde8171721c414578025fd00e148f794eab80b",
       "arsenal_script": "arsenal/osint/git_history_audit.sh",
       "reference_url": "https://git-scm.com/docs/git-log",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "osint-02",
@@ -281,7 +281,7 @@
       "flag_sha256": "a2a58b22568775aecc693b5adcb9175801481accdd6d180519edaaae39d32028",
       "arsenal_script": "arsenal/osint/exif_metadata_audit.py",
       "reference_url": "https://exiftool.org/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "osint-03",
@@ -297,103 +297,103 @@
       "flag_sha256": "5f608e8312c878d66b31344ff0e7fef6d30544671d96aeaf3bebfbf6deff7409",
       "arsenal_script": "arsenal/osint/ct_log_inspector.py",
       "reference_url": "https://crt.sh/",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-web",
       "domain_id": "web",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Decode a JWT Token (CVE-2020-29583 — Zyxel Mul)",
+      "title": "Daily AI [2026-12-16]: Decode a JWT Token (CVE-2020-29583 — Zyxel Mul)",
       "archetype": "Web / Base64URL Decode",
-      "brief": "Based on today's news (CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co): decode the Base64URL payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTE0Iiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzk1M2UzMH0ifQ` to read today's hidden flag.",
+      "brief": "Based on today's news (CVE-2020-29583 — Zyxel Multiple Products Use of Hard-Co): decode the Base64URL payload `eyJzdWIiOiJ1bV95MSIsImRhdGUiOiIyMDI2LTEyLTE2Iiwic2NvcGUiOiJhdWRpdCIsInRva2VuIjoiUEVLT017ZGFpbHlfd2ViXzBjZDFkNH0ifQ` to read today's hidden flag.",
       "sop_steps": "1. Copy the Base64URL string | 2. Decode it to plain UTF-8 text (you can use Toolbox -> Codec) | 3. Submit the token value",
       "hint_1": "Use the browser Toolbox (Codec -> B64URL Dec) or Python base64.urlsafe_b64decode.",
       "hint_2": "Base64URL uses '-' and '_' instead of '+' and '/', and leaves out trailing '='.",
       "arsenal_script": "arsenal/web/jwt_inspector.py",
       "reference_url": "https://portswigger.net/web-security/jwt",
-      "flag_sha256": "d9be77d45cdbdeef921fba9badd50750355fdd501d41e37f1c190a835f2c6393",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "5d58795113e58927c9db35b772afe577b70be4197c2b11861e8fb424e36fb209",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-crypto",
       "domain_id": "crypto",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Simple XOR Cipher (CVE-2019-8394 — Zoho Manag)",
+      "title": "Daily AI [2026-12-16]: Simple XOR Cipher (CVE-2019-8394 — Zoho Manag)",
       "archetype": "Crypto / Single-Byte XOR",
-      "brief": "Read the original message from hex `7c6967636157484d454055734f5e555c58437315191f491f1c51`. Every byte was XORed with the single key `0x2c`.",
-      "sop_steps": "1. Turn the hex string into bytes | 2. XOR each byte with 0x2c | 3. Read the PEKOM{...} flag",
-      "hint_1": "Use Toolbox -> XOR & Bits with key 2c, or run: bytes([b ^ 0x2c for b in bytes.fromhex(h)]).",
+      "brief": "Read the original message from hex `34212f2b291f00050d081d3b07161d14100b3b54070055005019`. Every byte was XORed with the single key `0x64`.",
+      "sop_steps": "1. Turn the hex string into bytes | 2. XOR each byte with 0x64 | 3. Read the PEKOM{...} flag",
+      "hint_1": "Use Toolbox -> XOR & Bits with key 64, or run: bytes([b ^ 0x64 for b in bytes.fromhex(h)]).",
       "hint_2": "You can also paste the hex into CyberChef (From Hex -> XOR).",
       "arsenal_script": "arsenal/crypto/cbc_block_visualizer.py",
       "reference_url": "https://gchq.github.io/CyberChef/",
-      "flag_sha256": "27dd1bde37fc8172e58c002bea581a0c1dcbf93b4381dbdb045c74999c345d7e",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "7150d837d4a2ec4de1e9b538cc0d29981cac6957e4626c7d2b3839e4a254fd6b",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-rev",
       "domain_id": "rev",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Reverse a 4-Byte Key [0xda, 0x1c, 0x1c, 0x04]",
+      "title": "Daily AI [2026-12-16]: Reverse a 4-Byte Key [0x20, 0x3a, 0x2c, 0xc6]",
       "archetype": "Rev / Reverse Bit Math",
-      "brief": "A program checks each letter with `xor 0x5a` then `rol 1` to match `[0xda, 0x1c, 0x1c, 0x04]`. Reverse the steps to find the 4-letter KEY and submit `PEKOM{daily_rev_<KEY>}`.",
+      "brief": "A program checks each letter with `xor 0x5a` then `rol 1` to match `[0x20, 0x3a, 0x2c, 0xc6]`. Reverse the steps to find the 4-letter KEY and submit `PEKOM{daily_rev_<KEY>}`.",
       "sop_steps": "1. Rotate each byte right by 1 bit | 2. XOR the result with 0x5a | 3. Put the 4 letters inside PEKOM{daily_rev_<KEY>}",
       "hint_1": "Undo the last step first: rotate right 1 bit (`((b >> 1) | ((b & 1) << 7)) & 0xFF`), then XOR 0x5a.",
       "hint_2": "All 4 characters are uppercase letters or digits.",
       "arsenal_script": "arsenal/rev/vm_disassembler.py",
       "reference_url": "https://beginners.re/",
-      "flag_sha256": "e254366366c971d0148826dddfde8a4825c39cd7e015ae7395ca4b48830aa877",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "d66d742e478637314569c41bc54b30e9fd813fe78031ce1068f7888cc11923f5",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-pwn",
       "domain_id": "pwn",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Stack Padding Math (buf[32])",
+      "title": "Daily AI [2026-12-16]: Stack Padding Math (buf[24])",
       "archetype": "Pwn / 64-Bit Stack Layout",
-      "brief": "In 64-bit Linux, `char buf[32]` sits right below saved RBP (8 bytes) and the return address. Find total padding bytes to reach the return address, then submit `PEKOM{daily_pwn_off<BYTES>_953e}`.",
-      "sop_steps": "1. Add buf size (32) + saved RBP (8) | 2. Check the sum (32 + 8) | 3. Replace <BYTES> in the flag",
+      "brief": "In 64-bit Linux, `char buf[24]` sits right below saved RBP (8 bytes) and the return address. Find total padding bytes to reach the return address, then submit `PEKOM{daily_pwn_off<BYTES>_0cd1}`.",
+      "sop_steps": "1. Add buf size (24) + saved RBP (8) | 2. Check the sum (24 + 8) | 3. Replace <BYTES> in the flag",
       "hint_1": "On 64-bit x86-64, saved RBP always takes 8 bytes right before the saved return address.",
       "hint_2": "Write the total byte count as a plain number with no spaces.",
       "arsenal_script": "arsenal/pwn/stack_frame_lab.py",
       "reference_url": "https://pwn.college/",
-      "flag_sha256": "1c13759c68f5ae5d17528dd20ea03dd8dcf53b0fc923720f97bc7a2244665a54",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "7581ad06cc24c35fe442d7e1ebfe39843c1a63b76b98140771efa5d6a9442d44",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-dfir",
       "domain_id": "dfir",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Find Hidden ZIP Offset (CVE-2020-10189 — Zoho Ma)",
+      "title": "Daily AI [2026-12-16]: Find Hidden ZIP Offset (CVE-2020-10189 — Zoho Ma)",
       "archetype": "DFIR / File Magic Offset",
-      "brief": "A PNG file ends after byte 71. Find the 4-digit hex address (`0x....`) where the hidden ZIP starts next, and submit `PEKOM{daily_dfir_0x...._953e}`.",
-      "sop_steps": "1. Take the next byte (72) and convert it to hex | 2. Pad it to 4 lowercase hex digits (`0x00xx`) | 3. Put it in the flag",
-      "hint_1": "The byte right after index 71 is decimal 72.",
-      "hint_2": "Use Toolbox -> Hash & Radix on 72 (or Python hex(72)).",
+      "brief": "A PNG file ends after byte 47. Find the 4-digit hex address (`0x....`) where the hidden ZIP starts next, and submit `PEKOM{daily_dfir_0x...._0cd1}`.",
+      "sop_steps": "1. Take the next byte (48) and convert it to hex | 2. Pad it to 4 lowercase hex digits (`0x00xx`) | 3. Put it in the flag",
+      "hint_1": "The byte right after index 47 is decimal 48.",
+      "hint_2": "Use Toolbox -> Hash & Radix on 48 (or Python hex(48)).",
       "arsenal_script": "arsenal/dfir/polyglot_carver.py",
       "reference_url": "https://en.wikipedia.org/wiki/List_of_file_signatures",
-      "flag_sha256": "7b612cac149ce6dc470bf64f7214c8bcf767442ffc45bd429046e43e327bef19",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "32c8a1a0af437110df4557d9c46b18bb357357c382ebbed0104d77f3fb3ec3e4",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "case_id": "daily-osint",
       "domain_id": "osint",
       "tier": "Daily AI",
       "xp": 150,
-      "title": "Daily AI [2026-12-14]: Check Leaked Release Note",
+      "title": "Daily AI [2026-12-16]: Check Leaked Release Note",
       "archetype": "OSINT / Config Leak Check",
-      "brief": "Inspect this old release note from commit `c7957d3` (`AUDIT_KEY=PEKOM{daily_osint_c7957d3}`) and submit the leaked key.",
+      "brief": "Inspect this old release note from commit `867d3cb` (`AUDIT_KEY=PEKOM{daily_osint_867d3cb}`) and submit the leaked key.",
       "sop_steps": "1. Read the AUDIT_KEY value from the snippet | 2. Check that it matches PEKOM{daily_osint_<7hex>} | 3. Submit the flag",
-      "hint_1": "Look at the value right after `AUDIT_KEY=` using commit hash `c7957d3`.",
+      "hint_1": "Look at the value right after `AUDIT_KEY=` using commit hash `867d3cb`.",
       "hint_2": "In real Git repos, use `git log --all -p` to find deleted keys.",
       "arsenal_script": "arsenal/osint/git_history_audit.sh",
       "reference_url": "https://git-scm.com/docs/git-log",
-      "flag_sha256": "41a70cc630a72517b23b6642905d318a467c6141132e409bea6c8e90a7b1078b",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "flag_sha256": "a002c8739e71ef3a5ec769d725951e138bb93ee3625e8a1a955a472a4f68b7eb",
+      "updated_at": "2026-12-15T18:15:14Z"
     }
   ],
   "tools": [
@@ -880,7 +880,7 @@
   ],
   "balloons": [
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "PEKOM-Cmdr",
       "domain_id": "pwn",
       "batch": "Y3",
@@ -889,7 +889,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "FSKTM-Kestrel",
       "domain_id": "web",
       "batch": "Y1",
@@ -898,7 +898,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "Lattice-Adi",
       "domain_id": "crypto",
       "batch": "Y2",
@@ -907,7 +907,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "Byte-Aina",
       "domain_id": "rev",
       "batch": "Y1",
@@ -916,7 +916,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "Pcap-Zaf",
       "domain_id": "dfir",
       "batch": "Y1",
@@ -925,7 +925,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "Orbital-Maya",
       "domain_id": "osint",
       "batch": "Y2",
@@ -934,7 +934,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "ZeroDay-Rafi",
       "domain_id": "pwn",
       "batch": "Y1",
@@ -943,7 +943,7 @@
       "source": "summit-core"
     },
     {
-      "timestamp": "2026-12-14T12:22:35Z",
+      "timestamp": "2026-12-15T18:15:14Z",
       "callsign": "SSTI-Nadia",
       "domain_id": "web",
       "batch": "Y1",
@@ -960,7 +960,7 @@
       "weight": 22.9,
       "start_utc": "2026-12-17T19:00:00+00:00",
       "duration_hrs": 36,
-      "ctftime_url": "https://shellmates.club/"
+      "ctftime_url": "https://bsides-algiers-2k26.shellmates.club/"
     },
     {
       "event_id": "3523",
@@ -1030,12 +1030,12 @@
     {
       "reel_id": "reel-web-1",
       "domain_id": "web",
-      "title": "JWT Tampering Explained in Seconds! 🔐 | Ethical Hacking #Shorts",
-      "creator": "WhiteHatWay",
-      "video_id": "soKG5rbfQbE",
-      "shorts_url": "https://www.youtube.com/shorts/soKG5rbfQbE",
+      "title": "JWT vs Sessions Explained: What Happens When You Log Out? #Shorts #techshorts #softwareengineering",
+      "creator": "ByteCraft | Tech & System Design in 60s",
+      "video_id": "wJXNAkS_DxM",
+      "shorts_url": "https://www.youtube.com/shorts/wJXNAkS_DxM",
       "summary": "Quick 60s breakdown of web authentication, SQL, and HTTP bugs.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-web-2",
@@ -1045,227 +1045,227 @@
       "video_id": "vB6vBQzaRNw",
       "shorts_url": "https://www.youtube.com/shorts/vB6vBQzaRNw",
       "summary": "Quick 60s breakdown of web authentication, SQL, and HTTP bugs.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-web-3",
       "domain_id": "web",
-      "title": "How SQL injection gets past a login #shorts",
-      "creator": "Certova",
-      "video_id": "7I2Vg8PCQco",
-      "shorts_url": "https://www.youtube.com/shorts/7I2Vg8PCQco",
+      "title": "JWT Token vs Session Cookies 🔐 | Authentication Explained in 60 Seconds #Shorts",
+      "creator": "WhiteHatWay",
+      "video_id": "rWzUOcny08A",
+      "shorts_url": "https://www.youtube.com/shorts/rWzUOcny08A",
       "summary": "Quick 60s breakdown of web authentication, SQL, and HTTP bugs.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-web-4",
       "domain_id": "web",
-      "title": "Stop Storing JWTs in localStorage #Shorts",
-      "creator": "TechGAIn",
-      "video_id": "4IZZQiyvois",
-      "shorts_url": "https://www.youtube.com/shorts/4IZZQiyvois",
+      "title": "SQL injection: the trick in the form #shorts",
+      "creator": "Tokenomicon",
+      "video_id": "PN-YTQGsNLg",
+      "shorts_url": "https://www.youtube.com/shorts/PN-YTQGsNLg",
       "summary": "Quick 60s breakdown of web authentication, SQL, and HTTP bugs.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-crypto-1",
       "domain_id": "crypto",
-      "title": "Encryption Explained 🔐 AES, RSA, Public & Private Keys, TLS & Certificates! #shorts",
-      "creator": "CodeWithRick",
-      "video_id": "pYtt-DgtpmI",
-      "shorts_url": "https://www.youtube.com/shorts/pYtt-DgtpmI",
+      "title": "Why RSA is hard to break #shorts",
+      "creator": "Bash IT | AI training",
+      "video_id": "WN93tJ0xrD4",
+      "shorts_url": "https://www.youtube.com/shorts/WN93tJ0xrD4",
       "summary": "Short visual guide to modular math, XOR, and cipher weaknesses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-crypto-2",
+      "domain_id": "crypto",
+      "title": "5 Cryptography Essentials Explained: AES, RSA, ECC & More #Shorts",
+      "creator": "The Cyber Triad Company",
+      "video_id": "3Vfkrpztvd0",
+      "shorts_url": "https://www.youtube.com/shorts/3Vfkrpztvd0",
+      "summary": "Short visual guide to modular math, XOR, and cipher weaknesses.",
+      "updated_at": "2026-12-15T18:15:14Z"
+    },
+    {
+      "reel_id": "reel-crypto-3",
       "domain_id": "crypto",
       "title": "XOR Encryption in 40 Seconds",
       "creator": "itscybershadow",
       "video_id": "sJ7q1rn3drM",
       "shorts_url": "https://www.youtube.com/shorts/sJ7q1rn3drM",
       "summary": "Short visual guide to modular math, XOR, and cipher weaknesses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
-      "reel_id": "reel-crypto-3",
+      "reel_id": "reel-crypto-4",
       "domain_id": "crypto",
       "title": "7 Sites to Learn Cryptography · Stop Memorizing AES and RSA #shorts",
       "creator": "Kerem Tech",
       "video_id": "sDtAUSDTeCY",
       "shorts_url": "https://www.youtube.com/shorts/sDtAUSDTeCY",
       "summary": "Short visual guide to modular math, XOR, and cipher weaknesses.",
-      "updated_at": "2026-12-14T12:22:35Z"
-    },
-    {
-      "reel_id": "reel-crypto-4",
-      "domain_id": "crypto",
-      "title": "Is There a Shortcut Through RSA Encryption?",
-      "creator": "One Minute Theorem",
-      "video_id": "Ow0p3N9usTU",
-      "shorts_url": "https://www.youtube.com/shorts/Ow0p3N9usTU",
-      "summary": "Short visual guide to modular math, XOR, and cipher weaknesses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-rev-1",
-      "domain_id": "rev",
-      "title": "Part 5: Reverse Engineering: Converting assembly code to C code  Ghidra Decompiler #shorts #short",
-      "creator": "Debasish Mandal",
-      "video_id": "WFVohTmllRs",
-      "shorts_url": "https://www.youtube.com/shorts/WFVohTmllRs",
-      "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
-      "updated_at": "2026-12-14T12:22:35Z"
-    },
-    {
-      "reel_id": "reel-rev-2",
       "domain_id": "rev",
       "title": "Part 2: Reverse Engineering with Ghidra : Importing Files for Reversing #Shorts #short #shortvideo",
       "creator": "Debasish Mandal",
       "video_id": "v_1LHWiU6YA",
       "shorts_url": "https://www.youtube.com/shorts/v_1LHWiU6YA",
       "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
+    },
+    {
+      "reel_id": "reel-rev-2",
+      "domain_id": "rev",
+      "title": "Part 5: Reverse Engineering: Converting assembly code to C code  Ghidra Decompiler #shorts #short",
+      "creator": "Debasish Mandal",
+      "video_id": "WFVohTmllRs",
+      "shorts_url": "https://www.youtube.com/shorts/WFVohTmllRs",
+      "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-rev-3",
-      "domain_id": "rev",
-      "title": "Learn Reverse Engineering for Free: 7 Best Courses in 2026 #shorts",
-      "creator": "Kerem Tech",
-      "video_id": "-NDkJKzSlc8",
-      "shorts_url": "https://www.youtube.com/shorts/-NDkJKzSlc8",
-      "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
-      "updated_at": "2026-12-14T12:22:35Z"
-    },
-    {
-      "reel_id": "reel-rev-4",
       "domain_id": "rev",
       "title": "What is Ghidra? Free Reverse Engineering Tool #Shorts #cybersecurity #soc #viral #websecurity",
       "creator": "NEXVANTA NOW",
       "video_id": "nW4tziQ6tu4",
       "shorts_url": "https://www.youtube.com/shorts/nW4tziQ6tu4",
       "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
+    },
+    {
+      "reel_id": "reel-rev-4",
+      "domain_id": "rev",
+      "title": "Reverse Engineering Made EASY with Ghidra! 🔍 | Beginner Tutorial",
+      "creator": "Cyber Ryan | Cyber Security",
+      "video_id": "4DpV0zdJEk0",
+      "shorts_url": "https://www.youtube.com/shorts/4DpV0zdJEk0",
+      "summary": "Fast walkthrough of reading assembly, strings, and binary checks.",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-pwn-1",
       "domain_id": "pwn",
-      "title": "Why a Buffer Overflow is Dangerous...",
-      "creator": "xyve",
-      "video_id": "U1EHxA0g2kg",
-      "shorts_url": "https://www.youtube.com/shorts/U1EHxA0g2kg",
+      "title": "Exploiting Buffer Overflow: How Attackers Take Control",
+      "creator": "İlker",
+      "video_id": "4NHGJJbFt6s",
+      "shorts_url": "https://www.youtube.com/shorts/4NHGJJbFt6s",
       "summary": "Bite-sized visual explanation of stack memory and return addresses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-pwn-2",
-      "domain_id": "pwn",
-      "title": "Bytes to Escape the Labyrinth! 🔓 | HTB Labyrinth #shorts  #ai #ytshorts  #ctf",
-      "creator": "HackerGPT",
-      "video_id": "62xPSJq4H18",
-      "shorts_url": "https://www.youtube.com/shorts/62xPSJq4H18",
-      "summary": "Bite-sized visual explanation of stack memory and return addresses.",
-      "updated_at": "2026-12-14T12:22:35Z"
-    },
-    {
-      "reel_id": "reel-pwn-3",
       "domain_id": "pwn",
       "title": "How a Buffer Overflow Attack Actually Works",
       "creator": "KodeKloud",
       "video_id": "4yjZV1Xt_OU",
       "shorts_url": "https://www.youtube.com/shorts/4yjZV1Xt_OU",
       "summary": "Bite-sized visual explanation of stack memory and return addresses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
+    },
+    {
+      "reel_id": "reel-pwn-3",
+      "domain_id": "pwn",
+      "title": "Why a Buffer Overflow is Dangerous...",
+      "creator": "xyve",
+      "video_id": "U1EHxA0g2kg",
+      "shorts_url": "https://www.youtube.com/shorts/U1EHxA0g2kg",
+      "summary": "Bite-sized visual explanation of stack memory and return addresses.",
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-pwn-4",
       "domain_id": "pwn",
-      "title": "Buffer overflow attack on my own 8-bit CPU #shorts",
-      "creator": "EUP That's Me!",
-      "video_id": "85CvWsqPf1k",
-      "shorts_url": "https://www.youtube.com/shorts/85CvWsqPf1k",
+      "title": "Binary Exploitation vs. Web Security",
+      "creator": "LiveOverflow",
+      "video_id": "FbeaklEkMgM",
+      "shorts_url": "https://www.youtube.com/shorts/FbeaklEkMgM",
       "summary": "Bite-sized visual explanation of stack memory and return addresses.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-dfir-1",
+      "domain_id": "dfir",
+      "title": "Putting Secret Information in an Audio File #cybersecurity #steganography #digitalforensics",
+      "creator": "Cyber Ryan | Cyber Security",
+      "video_id": "R0BGB3WHDqs",
+      "shorts_url": "https://www.youtube.com/shorts/R0BGB3WHDqs",
+      "summary": "60-second demo of inspecting packets, file bytes, and hidden data.",
+      "updated_at": "2026-12-15T18:15:14Z"
+    },
+    {
+      "reel_id": "reel-dfir-2",
       "domain_id": "dfir",
       "title": "Day 34: Wireshark TCP/HTTP Stream Analysis & Forensics! 🧵 #cybersecurity #shorts",
       "creator": "Cyber With Kiran",
       "video_id": "u_fdLjb3590",
       "shorts_url": "https://www.youtube.com/shorts/u_fdLjb3590",
       "summary": "60-second demo of inspecting packets, file bytes, and hidden data.",
-      "updated_at": "2026-12-14T12:22:35Z"
-    },
-    {
-      "reel_id": "reel-dfir-2",
-      "domain_id": "dfir",
-      "title": "Hiding files INSIDE images 🖼️ Steghide demo 👀 #shorts  #cybersecurity  #steganography  #ctf",
-      "creator": "JESAL V J",
-      "video_id": "qCWIYgHluUU",
-      "shorts_url": "https://www.youtube.com/shorts/qCWIYgHluUU",
-      "summary": "60-second demo of inspecting packets, file bytes, and hidden data.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-dfir-3",
       "domain_id": "dfir",
-      "title": "CompTIA Security+ SY0-801 | Series A Q32 | Wireshark #Shorts",
-      "creator": "WolfSec",
-      "video_id": "uhre8W2tiRQ",
-      "shorts_url": "https://www.youtube.com/shorts/uhre8W2tiRQ",
+      "title": "Day 56/100: What Is Steganography? #Shorts",
+      "creator": "CodexSec",
+      "video_id": "UztPWkEarRY",
+      "shorts_url": "https://www.youtube.com/shorts/UztPWkEarRY",
       "summary": "60-second demo of inspecting packets, file bytes, and hidden data.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-dfir-4",
       "domain_id": "dfir",
-      "title": "#Wireshark #NetworkTrafficAnalysis #EthicalHacking #PacketAnalysis #NexiformTechnologies",
-      "creator": "Nexiform technologies",
-      "video_id": "u7jOWnfZ5YU",
-      "shorts_url": "https://www.youtube.com/shorts/u7jOWnfZ5YU",
+      "title": "Can You Beat AI at Wireshark in 26 Seconds? #Shorts",
+      "creator": "Bootable USBs",
+      "video_id": "6gP-Ezq39ds",
+      "shorts_url": "https://www.youtube.com/shorts/6gP-Ezq39ds",
       "summary": "60-second demo of inspecting packets, file bytes, and hidden data.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-osint-1",
       "domain_id": "osint",
-      "title": "7 Steganography Tools Every Analyst Should Know #shorts",
-      "creator": "Kerem Tech",
-      "video_id": "Ydl1z_B6lQk",
-      "shorts_url": "https://www.youtube.com/shorts/Ydl1z_B6lQk",
+      "title": "Can a Photo Reveal Your Location? 👀 #osint  #shorts #viral #cybersecurity",
+      "creator": "HrdkByte",
+      "video_id": "Ouvqwf_IuVU",
+      "shorts_url": "https://www.youtube.com/shorts/Ouvqwf_IuVU",
       "summary": "Quick tip on finding clues in metadata, git history, and public records.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-osint-2",
       "domain_id": "osint",
-      "title": "5 OSINT Tools to Analyze Photos & Find Hidden Clues 🔎# #coding #osintcurious #exiftool #osint #recon",
-      "creator": "Codei Abhi",
-      "video_id": "_b3ZynaSK8k",
-      "shorts_url": "https://www.youtube.com/shorts/_b3ZynaSK8k",
+      "title": "Day 69/100: One Clue That Can Help Solve an OSINT CTF #Shorts",
+      "creator": "CodexSec",
+      "video_id": "nEUQ1PnmN9c",
+      "shorts_url": "https://www.youtube.com/shorts/nEUQ1PnmN9c",
       "summary": "Quick tip on finding clues in metadata, git history, and public records.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-osint-3",
       "domain_id": "osint",
-      "title": "753+ OSINT & Security Tools With One-Command Install #OpenSource #GitHub #DeveloperTools #Shorts",
-      "creator": "Nadeem Khan",
-      "video_id": "6Mpta_Pg-1I",
-      "shorts_url": "https://www.youtube.com/shorts/6Mpta_Pg-1I",
+      "title": "Exiftool: Analyzing Metadata for OSINT",
+      "creator": "The Cyber Terminal",
+      "video_id": "GTRild1GGIg",
+      "shorts_url": "https://www.youtube.com/shorts/GTRild1GGIg",
       "summary": "Quick tip on finding clues in metadata, git history, and public records.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     },
     {
       "reel_id": "reel-osint-4",
       "domain_id": "osint",
-      "title": "best OSINT tool for kali linux 2025 #shorts #linux #cybersecurity #kali",
-      "creator": "Flash Tech",
-      "video_id": "m7VitaCT9es",
-      "shorts_url": "https://www.youtube.com/shorts/m7VitaCT9es",
+      "title": "I Tried a GitHub OSINT Tool… Results Were Scary 😳🔥 #shorts",
+      "creator": "Ahmatrix Tech",
+      "video_id": "JMba1mY5TKw",
+      "shorts_url": "https://www.youtube.com/shorts/JMba1mY5TKw",
       "summary": "Quick tip on finding clues in metadata, git history, and public records.",
-      "updated_at": "2026-12-14T12:22:35Z"
+      "updated_at": "2026-12-15T18:15:14Z"
     }
   ]
 }
